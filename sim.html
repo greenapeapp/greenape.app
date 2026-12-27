@@ -135,8 +135,9 @@ function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel){cfg={...copy(PLAN)
  if(!(o.ver>=3))cfg.rods=cfg.rods.map((r,i)=>{const{o,br,bl,pos}=PLAN.rods[i];return{...r,o,br,bl,pos}});
  // ver 4: neue Standardlängen, selber eingestellte bleiben
  else if(o.ver<4)cfg.rods=cfg.rods.map((r,i)=>r.bl===[22,22,15,15,9,9][i]?{...r,bl:PLAN.rods[i].bl}:r)}}catch(e){}}
-try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}},300)};
+let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
+if(!GAST)try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let sT;const save=()=>{if(GAST)return;clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}},300)};
 window.claude?.hot?.snapshot?.(()=>cfg);take(window.claude?.hot?.data);
 
 /* ---------- Tiefen ---------- */
@@ -263,17 +264,46 @@ function drawRods(){rodG.clear();const seg=(a,b,r)=>{const A=new THREE.Vector3(.
  cfg.rods.forEach((r,i)=>{if(!r.on)return;const s=Math.sign(r.o)||1;i<6?seg([-.7-(i>>1)*.45,.7,.85*s],[-tipX(i),r.h,r.o],.022):seg([-2.3,.7,.7*s],[-SX,r.h,r.o],.018)});
  if(cfg.reel.on){seg([-QX,.66,-.8],[-QX,.9,-.8],.035);seg([-QX,.88,-.7],[-QX,1,QO],.03);const d=add(new THREE.CylinderGeometry(.15,.15,.12,18),M(0xc9a24a),[-QX+.1,.98,-.88],rodG);d.rotation.z=Math.PI/2}}
 // Wasseroberfläche und Seegrund
-const wat=add(new THREE.PlaneGeometry(3400,3400,1,1),new THREE.MeshBasicMaterial({color:0x2c8792,transparent:true,opacity:.3,side:2,depthWrite:false}));wat.rotation.x=-Math.PI/2;
-const WL=[];{const m=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.35});for(let i=0;i<46;i++){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.01,0),new THREE.Vector3(0,.01,1.5+(i*7%5))]);const l=new THREE.Line(g,m);l.userData={x:(i*37)%110,z:((i*53)%80)-40};scene.add(l);WL.push(l)}}
+// Wasser: eine Fläche, Wellen entstehen nur im Shader (Neigung der Oberfläche, keine echte Höhe). Spiegelt den Himmel, Sonnenglanz, Kielwelle und Schaum am Rumpf.
+// uA = Deckkraft, damit die Köder von oben sichtbar bleiben. Die Glanz-Sonne steht den Ansichten gegenüber, unabhängig vom Licht aufs Boot
+const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0}};
+const RAUSCH=`float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}`;
+const wasser=()=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec2 uP;uniform float uH,uT,uA,uV,uK;
+${RAUSCH}
+vec2 steig(vec2 q){float n=no(q);return vec2(no(q+vec2(.35,0.))-n,no(q+vec2(0.,.35))-n)/.35;}
+void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=cos(uH),t=uT;vec2 w=uP+vec2(vB.x*s+vB.z*c,vB.x*c-vB.z*s),g=vec2(0.);
+ float ph=no(w*.06)*7.,ruhe=.55+.75*no(w*.018+3.),f1=1./(1.+a*a/9000.),f2=1.-smoothstep(15.,70.,a);
+ g+=vec2(.8,.6)*.05*cos(dot(w,vec2(.8,.6))*.75+t*1.5+ph);g+=vec2(.95,-.31)*.045*cos(dot(w,vec2(.95,-.31))*1.35-t*2.+ph*1.3);g+=vec2(.2,.98)*.04*cos(dot(w,vec2(.2,.98))*2.3+t*2.6-ph);
+ g+=steig(w*1.1+vec2(t*.35,-t*.25))*.15;if(f2>0.)g+=steig(w*3.7+vec2(-t*.7,t*.55))*.11*f2;
+ g*=ruhe*f1;
+ // Kielwelle: d = Strecke hinter dem Heck, y = Abstand zur Bahn (uK biegt sie in Kurven)
+ float d=-vB.x-2.7,y=abs(vB.z-uK*d*d),k=0.,sch=0.;vec2 kg=vec2(0.);
+ if(d>-5.6){float dd=max(d+4.4,0.),m=.34*dd+.35,ab=exp(-max(d,0.)/32.)*uV,q=(y-m)/(.35+.035*dd),arm=exp(-q*q);
+  float zug=cos(dd*2.1+y*1.6)*arm*ab;kg=vec2(zug*.26,sign(vB.z-uK*d*d)*zug*.32);
+  float kv=exp(-pow(y/(.42+.045*max(d,0.)),2.))*step(0.,d)*ab;kg.x+=cos(d*3.2)*kv*.12;
+  float fl=no(vec2(w*3.1)+t*.2)*.65+no(w*8.3-t*.3)*.35;
+  sch=kv*exp(-max(d,0.)/11.)*smoothstep(.3,.75,fl)*1.1+arm*ab*exp(-dd/9.)*smoothstep(.45,.8,fl)*.7;
+  float r=(abs(vB.x+.1)<3.)?abs(abs(vB.z)-.93*sqrt(max(.02,1.-pow(max(0.,(vB.x)/3.),2.6)))):9.;sch+=exp(-r*r*60.)*uV*smoothstep(.25,.7,fl)*.8;}
+ vec3 N=normalize(vec3(-(g.x*s+g.y*c)-kg.x,1.,-(g.x*c-g.y*s)-kg.y)),so=normalize(vec3(-.72,.3,-.62));
+ if(cameraPosition.y<0.){ // von unten: helles Netz, gegen die Ferne dunkel
+  float e=1.-abs(no(w*.9+g*3.+t*.25)-no(w*1.05-g*2.-t*.2))*2.6,li=pow(clamp(e,0.,1.),5.)*(1.-smoothstep(10.,110.,a)),st=clamp(-v.y,0.,1.);
+  gl_FragColor=vec4(mix(vec3(.13,.45,.5),vec3(.78,.97,.95),clamp(li*.8+st*.45+sch*.5,0.,1.)),clamp(.2+li*.4+st*.25+sch*.5,0.,.85));return;}
+ float co=max(dot(N,v),0.),F=.02+.98*pow(1.-co,5.);vec3 R=reflect(-v,N);R.y=abs(R.y);
+ vec3 hi=mix(vec3(.80,.92,.93),vec3(.33,.62,.74),pow(clamp(R.y,0.,1.),.55)),tief=mix(vec3(.05,.30,.34),vec3(.12,.47,.50),clamp(.5+(g.x+g.y)*3.,0.,1.));
+ float gl=pow(max(dot(R,so),0.),420.)*.75*smoothstep(4.,30.,length(vB.xz))+pow(max(dot(R,so),0.),24.)*.07;
+ vec3 col=mix(tief,hi,clamp(F*1.15,0.,1.))+vec3(1.,.95,.82)*gl;float al=uA+(1.-uA)*clamp(F*.85+gl+length(kg)*.9,0.,.92);
+ float w2=clamp(sch,0.,.95);col=mix(col,vec3(.96,.99,.98),w2);al=max(al,w2);
+ float fe=smoothstep(120.,900.,a);col=mix(col,vec3(.55,.77,.79),fe*.8);al=mix(al,1.,fe*.7);gl_FragColor=vec4(col,al);}`});
 const FX=44,FZ=28,CL=3.2,fg=new THREE.BufferGeometry(),fp=new Float32Array((FX+1)*(FZ+1)*3),fc=new Float32Array(fp.length);
 {const q=[];for(let i=0;i<FX;i++)for(let j=0;j<FZ;j++){const a=i*(FZ+1)+j,b=a+FZ+1;q.push(a,a+1,b,b,a+1,b+1)}fg.setIndex(q);fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('color',new THREE.BufferAttribute(fc,3))}
 // Seegrund: Sand, gegen unten Schlick. Die Struktur hängt am See, nicht am Boot (uP Ort, uH Kurs), und verschwindet in der Ferne, damit nichts flimmert
 const uP={value:new THREE.Vector2()},uH={value:0};
+wU.uP=uP;wU.uH=uH;const wat=add(new THREE.PlaneGeometry(3400,3400,1,1),wasser());wat.rotation.x=-Math.PI/2;
 const boden=(m,loch,sand)=>{m.extensions={derivatives:true};m.onBeforeCompile=s=>{s.uniforms.uP=uP;s.uniforms.uH=uH;
   s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 vB;void main() {').replace('#include <project_vertex>','#include <project_vertex>\nvB=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 vB;uniform vec2 uP;uniform float uH;
-float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}
+${RAUSCH}
 void main() {${loch?'if(vB.x>-99.&&vB.x<36.&&abs(vB.z)<43.)discard;':''}`);
   if(sand)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 {float s=sin(uH),c=cos(uH);vec2 w=uP+vec2(vB.x*s+vB.z*c,vB.x*c-vB.z*s);float a=length(vB-cameraPosition),n1=1.-smoothstep(25.,90.,a),n2=1.-smoothstep(120.,500.,a);
@@ -325,8 +355,7 @@ function draw3(){
   const tip=l.ball?[-QX,1,QO]:[-l.x0,R.h,R.o];
    if(R?.br){const a=V(l.bb,l.o,0),v=V(l.bb-1,l.o,0),y=playing?Math.sin(performance.now()/420+l.i*1.7)*.05:0;a[1]=.04+y;out.push(a);l.br.position.set(...a);l.br.rotation.y=-Math.atan2(v[2]-a[2],v[0]-a[0])-(Math.sign(R.o)||1)*.35;setLine(l.tw,[a,tip]);l.tw.material.opacity=sel&&sel!==l?.55:1}else out.push(tip);setLine(l.ln,out);
   if(l.ld){const s=q.pts[Math.min(n-1,Math.round(cfg.rods[l.i].gap/(q.pts[1]?q.pts[1][2]:1)))];l.ld.position.set(...V(l.b-s[0],l.o,(l.z-s[1])*f))}
-  l.ln.material.opacity=sel&&sel!==l?.55:1});
- WL.forEach(l=>{const x=((l.userData.x-S)%110+110)%110;l.position.set(x-85,0,l.userData.z)})}
+  l.ln.material.opacity=sel&&sel!==l?.55:1})}
 const v3=new THREE.Vector3();
 function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
  lures.forEach(l=>{if(!l.on||!l.p){l.el.hidden=true;return}v3.set(...l.p).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02;l.el.hidden=!ok;if(ok)ps.push({l,x:(v3.x+1)/2*W+9,y:(1-v3.y)/2*Hh-10})});
@@ -454,7 +483,7 @@ function wennAmSee(){if(!geoOk||cfg.mode==='gps')return;navigator.geolocation.ge
 const idb=()=>new Promise((a,b)=>{const r=indexedDB.open('grueaeneaff',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
 async function keep(){try{const d=await idb(),t=d.transaction('t','readwrite').objectStore('t');tiles.forEach((v,k)=>t.put(v,k))}catch(e){}}
 async function restore(){try{const d=await idb(),s=d.transaction('t').objectStore('t'),k=s.getAllKeys(),v=s.getAll();v.onsuccess=()=>{k.result.forEach((x,i)=>tiles.set(x,v.result[i]));tileNote()}}catch(e){}}
-const tileNote=t=>{$('filew').hidden=!tiles.size;$('filen').textContent=(t||'')+(tiles.size?tiles.size+(tiles.size===1?' Kachel ist':' Kacheln sind')+' auf diesem Gerät gespeichert.':'Noch keine Kacheln geladen.')};
+const tileNote=t=>{$('filew').hidden=GAST||!tiles.size;$('file').parentNode.hidden=GAST;$('filen').textContent=(t||'')+(tiles.size?tiles.size+(tiles.size===1?' Kachel ist':' Kacheln sind')+' auf diesem Gerät gespeichert.':'Noch keine Kacheln geladen.')};
 function parse(u){ // Uint8Array, ESRI ASCII GRID oder XYZ
  const sum=new Map(),addp=(e,n,h)=>{const dd=LEVEL-h;if(!(h>200&&h<LEVEL+3))return;const k=Math.floor(e/1000)+'_'+Math.floor(n/1000);let t=sum.get(k);if(!t)sum.set(k,t={s:new Float64Array(TN*TN),c:new Uint16Array(TN*TN)});const i=Math.floor((n%1000)/TC)*TN+Math.floor((e%1000)/TC);t.s[i]+=Math.max(0,dd);t.c[i]++};
  let i=0;const N=u.length,num=()=>{let c;while(i<N&&!((c=u[i])>=48&&c<=57||c===45||c===46))i++;if(i>=N)return NaN;let s=1,v=0,f=0;if(u[i]===45){s=-1;i++}for(;i<N;i++){c=u[i];if(c>=48&&c<=57){if(f){v+=(c-48)*f;f/=10}else v=v*10+c-48}else if(c===46)f=.1;else break}
@@ -508,7 +537,7 @@ function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;
  if(cfg.mode==='gps')fahrGps(dt);
  else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}
  boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
- drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wat.material.opacity=up?clamp(.92-(d-12)/40,.14,.88):.25}gl.render(scene,cam);labels()}
+ drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}gl.render(scene,cam);labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
 // Handy: Wischen in den Reglern klappt sie von selbst auf, nicht nur der Knopf

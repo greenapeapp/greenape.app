@@ -66,9 +66,10 @@ function kacheln(lay){const px=1/V.s;let z=17;for(const k in RES)if(RES[k]>=px*.
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const b=kachel(lay,zz,x,y);if(!b.ok)continue;const l=X(2420000+x*g),t=Y(1350000-y*g);c.drawImage(b.im,l,t,g*V.s+.6,g*V.s+.6)}}}
 /* ---------- Ansicht ---------- */
 const kv=$('k'),c=kv.getContext('2d'),off=document.createElement('canvas'),oc=off.getContext('2d');let W=0,HH=0,dpr=1,plan=0,V={e:2708450,n:1229650,s:.03,a:'tief',l:true},ort=null,punkt=null,folgen=false,meldung='';
-const KEY='greenape-karte';let gemerkt=false;try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&[o.e,o.n,o.s].every(Number.isFinite)&&LAY[o.a]){V={...V,...o};gemerkt=true}}catch(e){}
+const KEY='greenape-karte';let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
+let gemerkt=false;if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&[o.e,o.n,o.s].every(Number.isFinite)&&LAY[o.a]){V={...V,...o};gemerkt=true}}catch(e){}
 const X=e=>W/2+(e-V.e)*V.s,Y=n=>HH/2-(n-V.n)*V.s,E=x=>V.e+(x-W/2)/V.s,N=y=>V.n-(y-HH/2)/V.s;
-let st=0;const neu=()=>{if(!plan)plan=requestAnimationFrame(mal)},merk=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}},400)};
+let st=0;const neu=()=>{if(!plan)plan=requestAnimationFrame(mal)},merk=()=>{if(GAST)return;clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}},400)};
 new MutationObserver(neu).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); // Hell oder dunkel kommt von der Hülle
 function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,2680000,2716500);V.n=clamp(V.n,1225000,1248500);merk();neu()}
 function see(beide){Object.assign(V,beide?{e:2698800,n:1237000,s:Math.min(W/33000,HH/22500)}:{e:2708450,n:1229650,s:Math.min(W/12300,HH/5200)});grenzen()}
@@ -129,7 +130,7 @@ async function wach(){const w=offen&&!document.hidden&&amWasser&&wid!=null;if(w=
  try{const l=await navigator.wakeLock.request('screen');if(!wlWill||wl)return l.release();wl=l;l.onrelease=()=>{if(wl===l)wl=null}}catch(e){}}
 /* ---------- Strecke von heute: [Sekunden, Ost, Nord], nur auf diesem Gerät ---------- */
 const SKEY='greenape-spur',heute=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let spur={tag:heute(),p:[]},spurM=0;
-try{const o=JSON.parse(localStorage.getItem(SKEY));if(o?.tag===heute()&&Array.isArray(o.p))spur=o}catch(e){}
+if(!GAST)try{const o=JSON.parse(localStorage.getItem(SKEY));if(o?.tag===heute()&&Array.isArray(o.p))spur=o}catch(e){}
 // Lücke: lange kein GPS und dabei weitergekommen, zum Beispiel bei gesperrtem Handy
 const luecke=(a,b)=>b[0]-a[0]>90&&Math.hypot(b[1]-a[1],b[2]-a[2])>80,stueck=(a,b)=>Math.hypot(b[1]-a[1],b[2]-a[2]);
 const laenge=()=>{spurM=0;for(let i=1;i<spur.p.length;i++)spurM+=stueck(spur.p[i-1],spur.p[i])};laenge();
