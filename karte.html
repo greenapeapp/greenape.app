@@ -115,7 +115,7 @@ function gps(){if(wid!=null)return;if(!navigator.geolocation||!isSecureContext){
   ort={e,n,t,g:o.accuracy,v,k:v>.3&&Number.isFinite(o.heading)?o.heading:null};
   if(nahe(e,n,150)){amWasser=true;landSeit=0}else if(!landSeit)landSeit=t;else if(t-landSeit>6e5)amWasser=false;
   if(!aufSee(e,n)){const sag=gpsAn;amWasser=false;stopp();if(sag)melde('Du bist nicht am See. Die Karte zeigt nur Zürichsee und Obersee.');return}
-  if(spurAn)spurPunkt(e,n,o.accuracy,v,t);hin();
+  if(spurAn&&o.accuracy<=40&&nahe(e,n,40))parent.postMessage({app:'greenape',k:'fahrt',e,n,v,t,wd:tiefe(e,n)},'*');if(spurAn)spurPunkt(e,n,o.accuracy,v,t);hin();
   if(folgen){V.e=e;V.n=n;if(erst)V.s=Math.max(V.s,.25);erst=false;merk()}knopf();zeig();neu();if(!amWasser)regel()},
  er=>{if(er.code===1){if(gpsAn)melde('Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.');spurAn=false;stopp()}else if(!ort&&gpsAn)melde('Kein GPS-Signal. Ich versuche es weiter.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 function pause(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}}

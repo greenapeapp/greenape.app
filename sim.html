@@ -41,6 +41,8 @@ section{padding:18px 0;border-bottom:1px solid var(--line)}
 @media(max-width:899px){html,body{height:100%;overflow:hidden}main{height:100%;display:flex;flex-direction:column}#stage{position:relative;flex:1;height:auto;min-height:0}
 #panel{flex:none;height:196px;overflow-y:auto;overscroll-behavior:contain;transition:height .25s;padding-bottom:16px}#panel.up{height:56%}#panel input[type=range]{touch-action:pan-y}
 #grip{display:block;position:sticky;top:0;z-index:3;width:calc(100% + 32px);margin:0 -16px;border:0;border-top:2px solid var(--green);border-radius:0;background:var(--bg);min-height:40px;font-size:15px}#panel section:first-of-type{padding-top:4px}}
+/* Kamerafahrt für die Startseite: nur das Bild, ohne Knöpfe */
+html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;height:100%;min-height:0;z-index:50}body.kino #labels,body.kino #modus,body.kino #mh,body.kino #top,body.kino #kw,body.kino #views,body.kino #panel{visibility:hidden}
 </style><main>
 <div id="stage"><div id="labels"></div>
 <div id="modus"><div role="group" aria-label="Simulation oder Live-GPS"><button data-l="sim" aria-pressed="true">Simulation</button><button data-l="gps" aria-pressed="false">Live-GPS</button></div></div><p id="mh" role="status" hidden></p>
@@ -275,7 +277,7 @@ function drawRods(){rodG.clear();const seg=(a,b,r)=>{const A=new THREE.Vector3(.
 // Wasseroberfläche und Seegrund
 // Wasser: eine Fläche, Wellen entstehen nur im Shader (Neigung der Oberfläche, keine echte Höhe). Spiegelt den Himmel, Sonnenglanz, Kielwelle und Schaum am Rumpf.
 // uA = Deckkraft, damit die Köder von oben sichtbar bleiben. Die Glanz-Sonne steht den Ansichten gegenüber, unabhängig vom Licht aufs Boot
-const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()}};
+const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()}},LU={tN:{value:null},tF:{value:null},uL:{value:0}};Object.assign(wU,LU); // LU: Luftbilder nah und fern, uL blendet sie ein
 const FERN=!!(GN&&GF);
 const RAUSCH=`float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}`;
@@ -307,7 +309,22 @@ void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=co
  float w2=clamp(sch,0.,.95);col=mix(col,vec3(.96,.99,.98),w2);al=max(al,w2);
  float fe=smoothstep(120.,900.,a);col=mix(col,vec3(.55,.77,.79),fe*.8);al=mix(al,1.,max(fe*.7,smoothstep(500.,1300.,a)));gl_FragColor=vec4(col,al);}`});
 // Land: Wiesen, Wald, Fels und Schnee nach Höhe und Steilheit, Licht von Südwesten, gegen die Ferne im Dunst. w Ort, h Höhe über dem See, N Richtung der Fläche (Nord, oben, Ost)
-const LAND=`vec3 land(vec2 w,float h,vec3 N,float a){float gr=no(w*.0023)*.5+no(w*.009+5.)*.3+no(w*.031+9.)*.2,st=1.-N.y,na=1.-smoothstep(600.,4000.,a),fl=no(w*vec2(.011,.008)+20.);
+const LAND=`uniform sampler2D tN,tF;uniform float uL;
+// Luftbild auf dem Gelände: nah 10 m, fern 25 m pro Bildpunkt. In der Nähe kommt feine Struktur dazu, weil das Bild dort zu grob ist
+vec3 luft(vec2 w,float h,vec3 N,float a){vec2 u=(w+vec2(19000.,8000.))/vec2(40960.,16000.),r=min(u,1.-u)*vec2(40960.,16000.);
+ vec3 c=mix(texture2D(tF,(w+vec2(40000.,50000.))/vec2(94000.,80000.)).rgb,texture2D(tN,u).rgb,smoothstep(0.,400.,min(r.x,r.y)));
+ float l=dot(c,vec3(.3,.59,.11)),gruen=smoothstep(.0,.06,c.g-max(c.r,c.b)),wald=(1.-smoothstep(.16,.30,l)),nah=1.-smoothstep(500.,2600.,a);
+ // Seewasser am Ufer des Bildes zu Schilf
+ c=mix(c,vec3(.34,.36,.20),(1.-smoothstep(1.5,5.,h))*smoothstep(-.03,.02,c.b-c.r)*(1.-smoothstep(.2,.45,l)));
+ // Wald ist auf den Bildern teils kahl und braun: einheitlich grün, die Helligkeit bleibt
+ wald*=smoothstep(1.5,5.,h)*(1.-smoothstep(1300.,1600.,h))*(1.-smoothstep(.02,.07,c.b-c.r));c=mix(c,mix(vec3(.10,.165,.075),vec3(.155,.185,.07),no(w*.006))*(.45+l*3.2),wald*.85);
+ float f=(no(w*.09)-.5)*.5+(no(w*.31+3.)-.5)*.35+(no(w*1.1+7.)-.5)*.2*(1.-smoothstep(200.,900.,a));c*=1.+f*nah*(.35+wald*1.1);
+ c=pow(max(c,0.),vec3(.80))*1.12;l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.18)*mix(vec3(1.),vec3(1.03,1.02,.90),gruen);
+ float st=1.-N.y;c=mix(c,vec3(.95,.97,1.),smoothstep(1500.,2000.,h+no(w*.004)*350.-st*700.)*.9);
+ c*=.60+.58*max(dot(N,normalize(vec3(-.5,.62,-.45))),0.);
+ return mix(c,vec3(.71,.83,.87),1.-exp(-a/26000.));}
+vec3 malen(vec2 w,float h,vec3 N,float a){
+float gr=no(w*.0023)*.5+no(w*.009+5.)*.3+no(w*.031+9.)*.2,st=1.-N.y,na=1.-smoothstep(600.,4000.,a),fl=no(w*vec2(.011,.008)+20.);
  vec3 c=mix(vec3(.40,.55,.24),vec3(.60,.64,.34),smoothstep(.45,.75,fl));c=mix(c,vec3(.52,.47,.33),smoothstep(.72,.8,fl)*.6*(1.-smoothstep(60.,200.,h)));
  float wa=smoothstep(.5,.56,gr+st*1.3+smoothstep(100.,700.,h)*.12)*(1.-smoothstep(1250.,1500.,h+gr*200.))*smoothstep(1.5,5.,h);
  c=mix(c,vec3(.13,.27,.15)*(1.+(no(w*.07)-.5)*.7*na),wa);
@@ -315,13 +332,14 @@ const LAND=`vec3 land(vec2 w,float h,vec3 N,float a){float gr=no(w*.0023)*.5+no(
  c=mix(c,vec3(.95,.97,1.),smoothstep(1650.,2050.,h+gr*350.-st*500.));
  c=mix(c,vec3(.62,.58,.42),(1.-smoothstep(.8,2.2,h))*.55);
  c*=.42+.75*max(dot(N,normalize(vec3(-.5,.62,-.45))),0.);
- return mix(c,vec3(.71,.83,.87),1.-exp(-a/21000.));}`;
+ return mix(c,vec3(.71,.83,.87),1.-exp(-a/21000.));}
+vec3 land(vec2 w,float h,vec3 N,float a){vec3 c=vec3(0.);if(uL<1.)c=malen(w,h,N,a);if(uL>0.)c=mix(c,luft(w,h,N,a),uL);return c;}`;
 const FX=44,FZ=28,CL=3.2,fg=new THREE.BufferGeometry(),fp=new Float32Array((FX+1)*(FZ+1)*3),fc=new Float32Array(fp.length);
 {const q=[];for(let i=0;i<FX;i++)for(let j=0;j<FZ;j++){const a=i*(FZ+1)+j,b=a+FZ+1;q.push(a,a+1,b,b,a+1,b+1)}fg.setIndex(q);fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('color',new THREE.BufferAttribute(fc,3))}
 // Seegrund: Sand, gegen unten Schlick. Die Struktur hängt am See, nicht am Boot (uP Ort, uH Kurs), und verschwindet in der Ferne, damit nichts flimmert
 const uP={value:new THREE.Vector2()},uH={value:0};
 wU.uP=uP;wU.uH=uH;const wat=add(new THREE.PlaneGeometry(3400,3400,1,1),wasser());wat.rotation.x=-Math.PI/2;
-const boden=(m,loch,sand)=>{m.extensions={derivatives:true};m.onBeforeCompile=s=>{s.uniforms.uP=uP;s.uniforms.uH=uH;
+const boden=(m,loch,sand)=>{m.extensions={derivatives:true};m.onBeforeCompile=s=>{s.uniforms.uP=uP;s.uniforms.uH=uH;Object.assign(s.uniforms,LU);
   s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 vB;void main() {').replace('#include <project_vertex>','#include <project_vertex>\nvB=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 vB;uniform vec2 uP;uniform float uH;
 ${RAUSCH}
@@ -350,21 +368,51 @@ const WN=120,WC=25,wg=new THREE.BufferGeometry(),wp=new Float32Array((WN+1)*(WN+
 function drawWeit(c){const e0=Math.round(c.e/100)*100,n0=Math.round(c.n/100)*100,s=[e0,n0,cfg.src,cfg.src==='man'?cfg.man:'',tiles.size].join();
  if(s!==wSig){wSig=s;wE=e0;wNo=n0;let k=0;for(let i=0;i<=WN;i++)for(let j=0;j<=WN;j++){const x=(i-WN/2)*WC,z=(j-WN/2)*WC;let d=mapDepth(e0+z,n0+x);if(isNaN(d))d=0;else if(cfg.src==='man')d=cfg.man;
    wp[k]=x;wp[k+1]=d<.1?landH(e0+z,n0+x):-d;wp[k+2]=z;grund(d);wc[k]=tc.r;wc[k+1]=tc.g;wc[k+2]=tc.b;k+=3}
-  wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true;wg.computeVertexNormals()}
+  wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true;wg.computeVertexNormals();dorfSetz(e0,n0)}
+ if(!dLen&&LU.uL.value>=1)dorfSetz(wE,wNo);
  const p=local({e:wE,n:wNo});weit.position.set(p[0],0,p[1]);weit.rotation.y=H;uP.value.set(c.e-2700000,c.n-1230000);uH.value=H;wU.uB.value.set(wE-2700000,wNo-1230000);if(fernG){const q=local({e:2700000,n:1230000});fernG.position.set(q[0],0,q[1]);fernG.rotation.y=H}}
+// Bäume und Häuser rund ums Boot (bis 3,4 km), gesetzt nach dem Luftbild: dunkle Punkte sind Wald, graue Flächen Siedlung. Nah in der Hauptszene, weiter weg gröber in der fernen Szene.
+// Lage und Grösse sind also ungefähr, kein genaues Abbild
+const DR=3400,DN=1650,DZ=matchMedia('(pointer:coarse)').matches?2600:4500; // DZ: höchstens so viele Bäume pro Art, auf dem Handy weniger
+let dorf=null,dE=0,dNo=0,dLen=null;
+function dorfBau(){const bau=(teile)=>{const p=[],n=[],w=[];for(const [g,wand] of teile){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);for(let i=0;i<q.attributes.position.count;i++)w.push(wand)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('aW',new THREE.Float32BufferAttribute(w,1));return g};
+ const laub=new THREE.SphereGeometry(.5,6,4);{const a=laub.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=1+.22*Math.sin(x*11+z*7)*Math.cos(y*9+x*5);a.setXYZ(i,x*r,y*r*.95+.5,z*r)}laub.computeVertexNormals()}
+ const tanne=[[new THREE.ConeGeometry(.24,.62,6,1,true).translate(0,.42,0),0],[new THREE.ConeGeometry(.17,.5,6,1,true).translate(0,.75,0),0]];
+ const dach=new THREE.BufferGeometry();{const A=[-.56,.62,-.58],B=[.56,.62,-.58],C=[.56,.62,.58],D=[-.56,.62,.58],E=[-.56,1.02,0],F=[.56,1.02,0];dach.setAttribute('position',new THREE.Float32BufferAttribute([D,C,F,D,F,E,B,A,E,B,E,F,A,D,E,C,B,F].flat(),3));dach.computeVertexNormals()}
+ const wand=new THREE.BoxGeometry(1,.64,1).translate(0,.32,0),mat=new THREE.ShaderMaterial({side:2,vertexShader:`attribute float aW;varying vec3 vC;void main(){vec4 q=instanceMatrix*vec4(position,1.);vec3 n=normalize(mat3(instanceMatrix)*normal);vec4 p=modelMatrix*q;
+  float li=.50+.62*max(dot(n,normalize(vec3(-.5,.62,-.45))),0.);vec3 c=mix(instanceColor*mix(.55,1.12,clamp(position.y,0.,1.)),vec3(.80,.78,.72),aW);vC=mix(c*li,vec3(.71,.83,.87),1.-exp(-length(cameraPosition-p.xyz)/26000.));gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:'varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}'});
+ const satz=(n,h,l)=>[bau([[l,0]]),bau(tanne),bau([[wand,1],[dach,0]])].map((g,i)=>{const m=new THREE.InstancedMesh(g,mat,i===2?h:n);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.count*3),3);m.count=0;m.frustumCulled=false;return m});
+ const nah=satz(DZ,1600,laub),fern=satz(DZ,1600,new THREE.IcosahedronGeometry(.5,0).translate(0,.45,0));for(const m of nah)weit.add(m);for(const m of fern)fernG.add(m);const c=document.createElement('canvas');c.width=c.height=2*DR/10;return{nah,fern,x:c.getContext('2d',{willReadFrequently:true})}}
+function dorfSetz(e0,n0){if(!LU.tN.value||!fernG||lahm>1)return;if(!dorf)dorf=dorfBau();if(dLen&&Math.hypot(e0-dE,n0-dNo)<250)return dorfOrt();dLen=1;dE=e0;dNo=n0;
+ const W=2*DR/10,x=dorf.x;x.fillStyle='#246';x.fillRect(0,0,W,W);x.drawImage(LU.tN.value.image,-(e0-DR-2681000)/10,-(1238000-n0-DR)/10);const b=x.getImageData(0,0,W,W).data,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P=new THREE.Vector3(),G=new THREE.Vector3(),C=new THREE.Color();
+ // Zufall hängt am Ort, damit die Bäume beim Neurechnen stehen bleiben
+ const zu=(a,c,k)=>{const s=Math.sin(a*12.9898+c*78.233+k*37.719)*43758.5453;return s-Math.floor(s)},art=(i,j)=>{if(i<0||j<0||i>=W||j>=W)return 0;const k=(j*W+i)*4,r=b[k],g=b[k+1],u=b[k+2],l=.3*r+.59*g+.11*u,s=Math.max(r,g,u)-Math.min(r,g,u);return u>r+7&&l<75?0:l<66?1:s<26&&l>78?2:0};
+ const liste=[[],[]],hs=[[],[]];for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const t=art(i,j);if(!t)continue;const E=Math.floor((e0-DR)/10)+i,N=Math.floor((n0+DR)/10)-j,dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),f=r>DN?1:0;
+  if(t===1){if(f&&(E%2||N%2))continue;if(art(i-1,j)===1||art(i+1,j)===1||art(i,j-1)===1||art(i,j+1)===1)liste[f].push([E,N,dx*dx+dn*dn])}
+  else if(!(E%2)&&!(N%2)){let q=0;for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)if(art(i+a,j+c)===2)q++;if(q>4&&zu(E,N,9)<.55)hs[f].push([E,N,dx*dx+dn*dn])}}
+ for(const f of[0,1]){const ms=f?dorf.fern:dorf.nah,z=[0,0,0],setz=(m,k,e,n,y,g,h,d,w,far)=>{P.set(f?n-1230000:n-n0,y,f?e-2700000:e-e0);M.compose(P,Q.setFromAxisAngle(Y,w),G.set(g,h,d));m.setMatrixAt(k,M);m.setColorAt(k,far)};
+  liste[f].sort((a,b)=>a[2]-b[2]);const platz=DZ*1.7,schritt=Math.max(1,liste[f].length/platz);for(let q=0;q<liste[f].length;q+=schritt){const [E,N]=liste[f][Math.floor(q)],e=E*10+zu(E,N,1)*10-5,n=N*10+zu(E,N,2)*10-5;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1.2)continue;const ta=zu(E,N,3)<.25+Math.min(.55,y/900)?1:0,m=ms[ta];if(z[ta]>=DZ)continue;const br=(f?17:10)*(.8+zu(E,N,4)*.6),ho=(ta?24:15)*(.7+zu(E,N,5)*.6),hell=.8+zu(E,N,6)*.45;C.setRGB(ta?.14*hell:.24*hell,ta?.25*hell:.35*hell,ta?.12*hell:.12*hell);setz(m,z[ta]++,e,n,y-1.5,ta?br*1.7:br,ho,ta?br*1.7:br,zu(E,N,7)*6.3,C)}
+  hs[f].sort((a,b)=>a[2]-b[2]);for(const [E,N] of hs[f]){if(z[2]>=1600)break;const e=E*10+zu(E,N,1)*6,n=N*10+zu(E,N,2)*6;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1||y>500)continue;const v=zu(E,N,3);C.setRGB(...(v<.5?[.42,.25,.18]:v<.8?[.34,.29,.26]:[.38,.38,.39]));setz(ms[2],z[2]++,e,n,y-1,11+zu(E,N,4)*7,10+zu(E,N,5)*6,10+zu(E,N,6)*4,zu(Math.floor(E/20),Math.floor(N/20),7)*3.1,C)}
+  ms.forEach((m,i)=>{m.count=z[i];m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true})}
+ dorfOrt()}
+function dorfOrt(){for(const m of dorf.nah)m.position.set(dNo-wNo,0,dE-wE)}
 // Ferne Landschaft: eigene Szene, zuerst gezeichnet, mit eigener Kamera (sonst flimmern die Berge). Das nahe Feld (3 x 3 km) bleibt dort ausgespart
 let fernG=null,fernS=null,fernK=null;if(FERN&&gl){fernS=new THREE.Scene();fernK=new THREE.PerspectiveCamera(42,1,15,90000);fernG=new THREE.Group();fernS.add(fernG);
  const lm=new THREE.ShaderMaterial({uniforms:wU,side:2,vertexShader:'varying vec3 vL,vN,vW;void main(){vL=position;vN=normal;vec4 p=modelMatrix*vec4(position,1.);vW=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader:`varying vec3 vL,vN,vW;uniform vec2 uB;\n${RAUSCH}\n${LAND}\nvoid main(){vec2 w=vec2(vL.z,vL.x),b=abs(w-uB);if(max(b.x,b.y)<1500.)discard;vec3 N=normalize(vN);if(N.y<0.)N=-N;gl_FragColor=vec4(land(w,vL.y,N,length(cameraPosition-vW)),1.);}`});
- const feld=(q,y,weg)=>{const p=new Float32Array(q.nx*q.ny*3),I=[];for(let j=0,k=0;j<q.ny;j++)for(let i=0;i<q.nx;i++,k++){const e=q.E0+i*q.c,n=q.N0+j*q.c;p[k*3]=n-1230000;p[k*3+1]=y(e,n,q.g[k]);p[k*3+2]=e-2700000}
-  for(let j=0;j<q.ny-1;j++)for(let i=0;i<q.nx-1;i++){const a=j*q.nx+i,b=a+q.nx;if(weg(q.E0+i*q.c,q.N0+j*q.c,q.c)||p[a*3+1]<0&&p[a*3+4]<0&&p[b*3+1]<0&&p[b*3+4]<0)continue;I.push(a,b,a+1,a+1,b,b+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,lm);m.frustumCulled=false;fernG.add(m)};
+ const feld=(q,y,weg)=>{const p=new Float32Array(q.nx*q.ny*3),I=new Map();for(let j=0,k=0;j<q.ny;j++)for(let i=0;i<q.nx;i++,k++){const e=q.E0+i*q.c,n=q.N0+j*q.c;p[k*3]=n-1230000;p[k*3+1]=y(e,n,q.g[k]);p[k*3+2]=e-2700000}
+  for(let j=0;j<q.ny-1;j++)for(let i=0;i<q.nx-1;i++){const a=j*q.nx+i,b=a+q.nx;if(weg(q.E0+i*q.c,q.N0+j*q.c,q.c)||p[a*3+1]<0&&p[a*3+4]<0&&p[b*3+1]<0&&p[b*3+4]<0)continue;const s=(j>>5)*64+(i>>5);if(!I.has(s))I.set(s,[]);I.get(s).push(a,b,a+1,a+1,b,b+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex([...I.values()].flat());g.computeVertexNormals();
+  // In Blöcke geteilt: gezeichnet wird nur, was im Bild liegt
+  for(const l of I.values()){const t=new THREE.BufferGeometry();t.setAttribute('position',g.attributes.position);t.setAttribute('normal',g.attributes.normal);t.setIndex(l);const x=new THREE.Box3(),v=new THREE.Vector3();for(const k of l)x.expandByPoint(v.fromArray(p,k*3));t.boundingSphere=x.getBoundingSphere(new THREE.Sphere());fernG.add(new THREE.Mesh(t,lm))}};
  const N=GN,E1=N.E0+(N.nx-1)*N.c,N1=N.N0+(N.ny-1)*N.c;feld(N,(e,n,h)=>mapDepth(e,n)>0?-4:Math.max(.8,h),()=>false);feld(GF,(e,n,h)=>h-(e>N.E0&&e<E1&&n>N.N0&&n<N1?40:0),(e,n,c)=>e>=N.E0&&e+c<=E1&&n>=N.N0&&n+c<=N1);
  const wf=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000,1,1),wasser(true));wf.rotation.x=-Math.PI/2;wf.frustumCulled=false;fernS.add(wf);
  // Himmel mit ein paar Wolken, dreht mit dem Kurs
  const hi=new THREE.Mesh(new THREE.SphereGeometry(80000,32,16),new THREE.ShaderMaterial({uniforms:wU,side:1,depthWrite:false,depthTest:false,vertexShader:'varying vec3 vR;void main(){vR=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
-  fragmentShader:`varying vec3 vR;uniform float uH,uT;\n${RAUSCH}\nvoid main(){vec3 r=normalize(vR);float y=max(r.y,0.),s=sin(uH),c=cos(uH);vec3 k=mix(vec3(.78,.89,.91),vec3(.27,.55,.76),pow(y,.5));vec2 q=vec2(r.x*s+r.z*c,r.x*c-r.z*s)/(y+.12)*1.3+uT*.002;float n=no(q)*.5+no(q*2.1+3.)*.27+no(q*4.3+7.)*.15+no(q*9.1)*.08;k=mix(k,vec3(.97,.98,.98),smoothstep(.52,.78,n)*smoothstep(.02,.16,y)*.8);gl_FragColor=vec4(k,1.);}`}));hi.renderOrder=-1;hi.frustumCulled=false;fernS.add(hi);gl.autoClear=false}
-function bild(){if(!fernS)return gl.render(scene,cam);gl.clear();if(cam.position.y>0){fernK.aspect=cam.aspect;fernK.position.copy(cam.position);fernK.quaternion.copy(cam.quaternion);fernK.updateProjectionMatrix();gl.render(fernS,fernK);gl.clearDepth()}gl.render(scene,cam)}
+  fragmentShader:`varying vec3 vR;uniform float uH,uT;\n${RAUSCH}\nvoid main(){vec3 r=normalize(vR);float y=max(r.y,0.),s=sin(uH),c=cos(uH);vec3 k=mix(vec3(.78,.89,.91),vec3(.27,.55,.76),pow(y,.5));vec2 q=vec2(r.x*s+r.z*c,r.x*c-r.z*s)/(y+.12)*1.3+uT*.002;float n=no(q)*.5+no(q*2.1+3.)*.27+no(q*4.3+7.)*.15+no(q*9.1)*.08;k=mix(k,vec3(.97,.98,.98),smoothstep(.52,.78,n)*smoothstep(.02,.16,y)*.8);gl_FragColor=vec4(k,1.);}`}));hi.renderOrder=-1;hi.frustumCulled=false;fernS.add(hi);gl.autoClear=false;
+ // Luftbilder erst nach dem ersten Bild laden, bis dahin gilt die gemalte Landschaft
+ let da=0;const lad=(f,u)=>new THREE.TextureLoader().load(f,t=>{t.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());u.value=t;gl.initTexture(t);if(++da===2)LU.uL.value=.001},undefined,()=>console.warn('Luftbild fehlt',f));setTimeout(()=>{lad('gelaende-nah.jpg',LU.tN);lad('gelaende-fern.jpg',LU.tF)},300)}
+function bild(){if(dorf)for(const m of dorf.nah)m.visible=cam.position.y>0&&lahm<2;if(!fernS)return gl.render(scene,cam);gl.clear();if(cam.position.y>0){fernK.aspect=cam.aspect;fernK.position.copy(cam.position);fernK.quaternion.copy(cam.quaternion);fernK.updateProjectionMatrix();gl.render(fernS,fernK);gl.clearDepth()}gl.render(scene,cam)}
 function drawFloor(){const c=at(0),sh=Math.sin(H),ch=Math.cos(H);let k=0;for(let i=0;i<=FX;i++){const x=-100+i*CL-(S%CL);for(let j=0;j<=FZ;j++){const z=(j-FZ/2)*CL;
   let d;if(cfg.src==='man')d=x>0?cfg.man:at(-x).d;else{d=mapDepth(c.e+sh*x+ch*z,c.n+ch*x-sh*z);if(isNaN(d))d=0}
   fp[k]=x;fp[k+1]=-d+(d<.1?.15:0);fp[k+2]=z;grund(d);fc[k]=tc.r;fc[k+1]=tc.g;fc[k+2]=tc.b;k+=3}}
@@ -398,12 +446,17 @@ function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
  ps.sort((a,b)=>a.y-b.y);const done=[];ps.forEach(p=>{const w=(p.l.ball?92:p.l.k!=null?84:78)+(p.l.hit&&W>600?44:0);p.x=Math.min(p.x,W-w-4);p.y=Math.max(54,p.y);let t=0;while(t++<30){const c=done.find(q=>Math.abs(q.y-p.y)<21&&p.x<q.x+q.w+3&&q.x<p.x+w+3);if(!c)break;p.y=c.y+21}p.w=w;done.push(p);
   p.l.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';p.l.el.lastChild.textContent=(p.l.hit&&W>600?'Grund ':'')+fm(p.l.zs)+' m';p.l.el.classList.toggle('hit',p.l.hit);p.l.el.classList.toggle('sel',sel===p.l)})}
 const VW={all:['Übersicht',[14,15,52],[-23,-4,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22,75,.1],[-22,0,0]],lure:['Köder folgen']};let view='all';
-$('views').innerHTML=Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
+$('views').innerHTML=(parent!==window?'<button data-c>Cockpit</button>':'')+Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 function setView(k){view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
  if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot'&&k!=='vor')cam.position.sub(t).multiplyScalar(f).add(t)}
  // Köder folgen: 7 m hinter dem Köder, Blick über ihn zum Boot. Tiefe Köder leicht von unten, damit das Boot im Bild bleibt
  else if(sel?.p){const[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
-$('views').onclick=e=>e.target.dataset.v&&setView(e.target.dataset.v);
+$('views').onclick=e=>{if('c'in e.target.dataset)return parent.postMessage({app:'greenape',k:'cockpit'},'*');if(e.target.dataset.v)setView(e.target.dataset.v)};
+// Startseite und Cockpit: langsam ums Boot, tief über dem Wasser, damit Berge und Ufer im Hintergrund stehen
+let kino=false,kiW=2.05,kiT=0;function kinoAn(an){if(kino===an)return;kino=an;document.body.classList.toggle('kino',an);if(!an)setView(view)}
+function kinoFahrt(dt){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){kiW+=dt*.075;kiT+=dt}const a=stage.clientWidth/(stage.clientHeight||1),r=(a<.8?16.5:a<1.3?12.5:10)*(1+.14*Math.sin(kiT*.11)),y=2.3+1.1*Math.sin(kiT*.083);
+ orb.target.set(-.2,1,0);cam.position.set(-.2+Math.cos(kiW)*r,y,Math.sin(kiW)*r);cam.lookAt(-.2,1+r*(a<.8?.14:.05),0)}
+
 let nullG=false; // Startet die App auf einer anderen Seite, ist die Fläche zuerst null gross. Danach die Ansicht neu setzen
 if(gl)new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h){nullG=true;return}gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(nullG){nullG=false;setView(view)}}).observe(stage);
 
@@ -571,12 +624,12 @@ function fahrGps(dt){if(!fix)return;vNow=fix.v*3.6;const d=Math.hypot(fix.e-pos.
 // Ist eine andere Seite der App offen, zeichnet der Simulator nicht. Mit GPS rechnet er trotzdem weiter, damit die Warnung kommt
 setInterval(()=>{const now=performance.now();if(now-tl>1500&&cfg.mode==='gps'){fahrGps(Math.min(2,(now-tl)/1000));tl=now-1000}else if(now-tl>1500)return;warner()},500);
 // Schwaches Gerät: zeichnet es über 3 s unter 22 Bildern pro Sekunde, zeichnet es in zwei Stufen gröber
-let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>.045?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>3){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false)}};
-function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);
+let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>.045?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>3){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false);if(lahm>1&&dorf)for(const m of[...dorf.nah,...dorf.fern])m.visible=false}};
+function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL.value>0&&LU.uL.value<1)LU.uL.value=Math.min(1,LU.uL.value+dt*1.2);
  if(cfg.mode==='gps')fahrGps(dt);
  else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}
  boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
- drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
+ drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}if(kino)kinoFahrt(dt);else orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
 // Handy: Wischen in den Reglern klappt sie von selbst auf, nicht nur der Knopf
@@ -600,7 +653,7 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='raus'){if(m.i===8){if(m.L>0)cfg.reel.L=+m.L;einAus(8,true)}else if(cfg.rods[m.i]&&m.rod){const r=cfg.rods[m.i];montier(m.i,m.rod,true);if(m.L>0)r.L=+m.L;if(m.lead>=0)r.lead=+m.lead;r.zt=+m.zt||null;einAus(m.i,true)}}
  if(m.k==='frage')parent.postMessage({app:'greenape',k:'antwort',id:m.id,...rat(m)},'*');
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
- if(m.k==='ort')wennAmSee();if(m.k==='ruhe')kwRuhe();if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
+ if(m.k==='ort')wennAmSee();if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
  if(m.k==='pick'&&lures[m.i]){pick(lures[m.i],true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
 const loop=n=>{tick(n);requestAnimationFrame(loop)};
 if(!window.__still)requestAnimationFrame(loop);
