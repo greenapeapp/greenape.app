@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .lb b{display:inline-block;min-width:18px;text-align:center;border-radius:9px;margin-right:4px;color:#06262c;padding:0 4px}
 .lb.hit{background:#c23a00}.lb.sel{outline:2px solid #fff}
 #modus{position:absolute;left:10px;right:10px;top:8px;z-index:2;display:flex;justify-content:center;pointer-events:none}#modus>div{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(3,28,34,.86);pointer-events:auto;width:100%;max-width:380px}#modus button{flex:1;background:none;border-color:transparent;color:#cfe0e2;padding:0 8px}#modus button[aria-pressed=true]{background:#ffd23c;color:#231a00}#modus [data-l=gps][aria-pressed=true]{background:#3fce68;color:#04210c}#mh{position:absolute;left:10px;right:10px;top:134px;z-index:2;max-width:380px;margin:auto;background:#fff;color:#231a00;border-radius:8px;padding:8px 12px;font-size:15px;font-weight:600;text-align:center}
-#top{position:absolute;left:0;right:0;top:58px;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;color:#062b33}
+#top{position:absolute;left:0;right:0;top:58px;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,25,32,.95),0 0 10px rgba(0,25,32,.75)}
 #top h1{font-size:20px;line-height:1.1}#top div:last-child{text-align:right;font-weight:600;font-size:14px;line-height:1.3}#top strong{font-size:22px}
 #kw{position:absolute;left:10px;right:10px;bottom:66px;z-index:3;display:flex;align-items:center;gap:10px;max-width:560px;margin:auto;padding:8px 8px 8px 14px;border-radius:10px;background:#ffd23c;color:#231a00;font-weight:600;line-height:1.3}#kw span{flex:1}#kw b{display:block;font-size:19px}#kw.rot{background:#c81e1e;color:#fff}#kw button{background:rgba(255,255,255,.9);color:#231a00;border-color:transparent}
 #views{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:6px;overflow-x:auto}
@@ -83,13 +83,13 @@ section{padding:18px 0;border-bottom:1px solid var(--line)}
 <p class="dim" style="margin-top:6px"><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swissbathy3d" style="color:inherit">Download bei swisstopo</a>, als ESRI ASCII GRID oder XYZ. ZIP-Dateien nicht entpacken. Die Kacheln decken den unteren Zürichsee bis Rapperswil ab, nicht den Obersee.</p></section>
 <section style="border:0"><h2>So wird gerechnet</h2>
 <p class="dim">Die Ködertiefen sind berechnet, nicht gemessen. Gerechnet wird mit Gewicht, Wasserwiderstand von Schnur und Köder, Tempo und Kurven. Gewicht, Widerstand und Tauchkraft der Köder sowie Zugkraft der Brettchen, Schnurdicke, Rollenblei und Bootsmasse (5,8 × 1,9 m) sind Annahmen. Strömung ist nicht enthalten. Miss mit einer Tiefenprobe nach und gleiche jeden Köder einzeln ab.</p>
-<p class="dim" style="margin-top:8px">Seetiefen: © swisstopo. Zürichsee aus swissBATHY3D (Aufnahme 2014), Obersee und Flachwasser aus Tiefenlinien (alle 10 m) und Tiefenpunkten der Landeskarte berechnet. Dort sind Abweichungen von mehreren Metern möglich. Keine Seekarte, nicht zum Navigieren. Uferlinie vereinfacht, Bundesamt für Statistik.</p>
+<p class="dim" style="margin-top:8px">Seetiefen und Gelände: © swisstopo. Zürichsee aus swissBATHY3D (Aufnahme 2014), Obersee und Flachwasser aus Tiefenlinien (alle 10 m) und Tiefenpunkten der Landeskarte berechnet. Dort sind Abweichungen von mehreren Metern möglich. Keine Seekarte, nicht zum Navigieren. Uferlinie vereinfacht, Bundesamt für Statistik.</p>
 <button id="reset" style="margin-top:12px">Alles auf Plan zurücksetzen</button></section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="tiefen.js"></script>
+<script src="tiefen.js"></script><script src="gelaende.js"></script>
 <script src="figuren.js"></script>
 <script>
 {
@@ -115,7 +115,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Montage aus dem Plan ---------- */
 const HE='#9be15d',FO='#ff9db0';
-const PLAN={v:2.25,turn:0,margin:1,vor:60,ton:true,mode:'route',off:'300',ver:4,src:'map',man:35,x:10,
+const PLAN={v:2.25,turn:0,margin:1,vor:60,ton:true,mode:'route',off:'tief',ver:5,src:'map',man:35,x:1,
  rods:[
  {n:'Nays TRN 190',pos:'Vorne links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-2.3,br:1,bl:15,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
  {n:'Strike Pro Hecht-Dekor',pos:'Vorne rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:2.3,br:1,bl:15,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
@@ -123,24 +123,28 @@ const PLAN={v:2.25,turn:0,margin:1,vor:60,ton:true,mode:'route',off:'300',ver:4,
  {n:'Silber-Wobbler',pos:'Mitte rechts',lo:1,hi:3,L:30,lead:0,gap:1.75,d:.25,o:2.1,br:1,bl:10,h:1.4,t:0,kD:.5,kV:.08,w:0,len:.12},
  {n:'Perlmutt-Spange',pos:'Hinten links',lo:3,hi:5,L:32,lead:20,gap:1.75,d:.25,o:-1.9,br:1,bl:5,h:1.4,t:1,kD:.4,kV:0,w:.12,len:.1},
  {n:'Silber-blau Curltail',pos:'Hinten rechts',lo:4,hi:6,L:35,lead:25,gap:1.75,d:.25,o:1.9,br:1,bl:5,h:1.4,t:0,kD:.5,kV:0,w:.15,len:.15},
- {n:'Grüner Shad 35+ cm',pos:'Heck links',lo:6,hi:10,L:50,lead:55,gap:1.75,d:.25,o:-1.2,h:1.1,t:0,kD:1.8,kV:0,w:.3,len:.35},
- {n:'Rotaugen-Swimbait',pos:'Heck rechts',lo:8,hi:12,L:50,lead:90,gap:1.75,d:.25,o:1.2,h:1.1,t:0,kD:1.3,kV:0,w:.1,len:.2}
+ {n:'Grüner Shad 35+ cm',pos:'Heck links',lo:6,hi:10,L:40,lead:55,gap:1.75,d:.25,o:-1.2,h:1.1,t:0,kD:1.8,kV:0,w:.3,len:.35},
+ {n:'Rotaugen-Swimbait',pos:'Heck rechts',lo:8,hi:12,L:38,lead:90,gap:1.75,d:.25,o:1.2,h:1.1,t:0,kD:1.3,kV:0,w:.1,len:.2}
  ].map(r=>({on:true,c:1,br:0,bl:12,...r})),
- reel:{on:true,L:29,lead:2000,d:.6,step:5,z:3.25,c:1}};
+ reel:{on:true,L:21,lead:2000,d:.6,step:5,z:3.25,c:1}};
 const SP=['Perlmutt-Löffel','Perlmutt-Löffel','Metall-Löffel silber','Metall-Löffel silber','Metall-Löffel gold/kupfer'];
 const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
 let cfg=copy(PLAN);
-function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel){cfg={...copy(PLAN),...o,ver:4,mode:'route',off:PLAN.off}; // Start immer auf dem Rundkurs 300 m vom Ufer, GPS kommt am See dazu
+function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel){cfg={...copy(PLAN),...o,ver:5,mode:'route',off:PLAN.off,x:PLAN.x}; // Start immer auf dem Rundkurs im tiefen Obersee und in Echtzeit (1×), GPS kommt am See dazu
  // Ab ver 3 laufen die seitlichen Ruten mit Brettchen, o ist die Rutenspitze
  if(!(o.ver>=3))cfg.rods=cfg.rods.map((r,i)=>{const{o,br,bl,pos}=PLAN.rods[i];return{...r,o,br,bl,pos}});
  // ver 4: neue Standardlängen, selber eingestellte bleiben
- else if(o.ver<4)cfg.rods=cfg.rods.map((r,i)=>r.bl===[22,22,15,15,9,9][i]?{...r,bl:PLAN.rods[i].bl}:r)}}catch(e){}}
+ else if(o.ver<4)cfg.rods=cfg.rods.map((r,i)=>r.bl===[22,22,15,15,9,9][i]?{...r,bl:PLAN.rods[i].bl}:r);
+ // ver 5: Heckruten und Tiefseerolle höher, alles bis rund 20 m. Selber eingestellte bleiben
+ if(!(o.ver>=5)){cfg.rods=cfg.rods.map((r,i)=>i>5&&r.L===50&&r.lead===PLAN.rods[i].lead?{...r,L:PLAN.rods[i].L}:r);if(cfg.reel.L===29)cfg.reel={...cfg.reel,L:PLAN.reel.L}}}}catch(e){}}
 let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
 if(!GAST)try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let sT;const save=()=>{if(GAST)return;clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}},300)};
 window.claude?.hot?.snapshot?.(()=>cfg);take(window.claude?.hot?.data);
 
 /* ---------- Tiefen ---------- */
+// Standardkurs «tief»: rund um den tiefen Teil des Obersees, mindestens rund 300 m vom Ufer und überall mindestens 25 m tief (aus dem Tiefenraster gerechnet, geglättet)
+GEO.rt.tief=[10750,2633,10800,2634,10850,2641,10900,2654,10950,2672,11000,2693,11050,2716,11100,2738,11150,2759,11200,2778,11250,2793,11300,2805,11350,2815,11400,2823,11450,2831,11500,2839,11550,2849,11600,2862,11650,2876,11700,2891,11750,2906,11800,2921,11850,2936,11900,2952,11950,2968,12000,2984,12050,3000,12100,3017,12150,3035,12200,3054,12250,3074,12300,3097,12350,3121,12400,3146,12450,3170,12500,3194,12550,3216,12600,3237,12650,3257,12700,3277,12749,3297,12796,3318,12840,3342,12878,3369,12908,3401,12930,3438,12943,3481,12951,3527,12954,3575,12956,3625,12958,3675,12960,3725,12961,3775,12961,3825,12957,3874,12948,3922,12933,3967,12910,4009,12879,4045,12840,4075,12796,4100,12749,4119,12700,4134,12650,4145,12600,4151,12550,4154,12500,4154,12450,4152,12400,4150,12350,4147,12300,4141,12250,4132,12200,4119,12150,4102,12100,4083,12050,4063,12000,4044,11950,4028,11900,4015,11850,4005,11800,3995,11750,3986,11700,3974,11650,3960,11600,3945,11550,3929,11500,3912,11450,3894,11400,3875,11350,3855,11300,3836,11250,3817,11200,3802,11150,3790,11100,3781,11050,3776,11000,3771,10950,3765,10900,3758,10850,3748,10800,3734,10750,3718,10700,3698,10650,3674,10600,3647,10550,3618,10500,3589,10450,3561,10400,3538,10350,3520,10300,3506,10250,3495,10200,3485,10150,3474,10100,3461,10050,3446,10000,3429,9950,3410,9900,3390,9850,3367,9800,3343,9750,3317,9700,3292,9650,3267,9602,3241,9557,3214,9517,3184,9485,3151,9464,3115,9457,3077,9464,3041,9485,3009,9517,2984,9557,2967,9602,2956,9650,2950,9700,2945,9750,2940,9800,2933,9850,2923,9900,2911,9950,2899,10000,2886,10050,2873,10100,2860,10150,2845,10200,2827,10250,2808,10300,2787,10350,2765,10400,2743,10450,2721,10500,2700,10550,2681,10600,2664,10650,2649,10700,2638];
 // Rundkurse in 25-m-Schritte teilen
 for(const k in GEO.rt){const a=GEO.rt[k],o=[],n=a.length;let rest=0;for(let i=0;i<n;i+=2){const x=a[i],y=a[i+1],dx=a[(i+2)%n]-x,dy=a[(i+3)%n]-y,l=Math.hypot(dx,dy);let t=rest;for(;t<l;t+=25)o.push(x+dx*t/l,y+dy*t/l);rest=t-l}GEO.rt[k]=o}
 // Tiefenraster aus tiefen.js: Zürichsee und Obersee, 25 m, Werte in 20 cm, 0 = Land
@@ -157,6 +161,11 @@ function tileDepth(e,n){const a=(x,y)=>{const t=tiles.get(Math.floor(x/1000)+'_'
  const x=e/TC-.5,y=n/TC-.5,i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,q=(p,r)=>a((p+.5)*TC,(r+.5)*TC);
  const d=mix(mix(q(i,j),q(i+1,j),f),mix(q(i,j+1),q(i+1,j+1),f),g);return isNaN(d)?a(e,n):d}
 function mapDepth(e,n){const d=tiles.size?tileDepth(e,n):NaN;return isNaN(d)?rasterDepth(e,n):d}
+
+// Gelände aus gelaende.js: Höhe über dem See in m, nah 100 m, fern 500 m Raster. 0, wo nichts bekannt ist
+const GL=window.GELAENDE,gel=q=>{const g=new Float32Array(q.nx*q.ny),b=fflate.inflateSync(Uint8Array.from(atob(q.z),c=>c.charCodeAt(0))),w=q.nx;let p=0;for(let k=0;k<g.length;k++){let v=0,s=0,t;do{t=b[p++];v|=(t&127)<<s;s+=7}while(t&128);const i=k%w,l=i?g[k-1]:0,o=k>=w?g[k-w]:0;g[k]=(v>>>1^-(v&1))+(i&&k>=w?l+o-g[k-w-1]:i?l:o)}for(let k=0;k<g.length;k++)g[k]*=q.s;q.g=g;delete q.z;return q};
+let GN=null,GF=null;if(GL)try{GN=gel(GL.n);GF=gel(GL.f)}catch(e){console.error('Gelände',e);GN=GF=null}
+const gelH=(q,e,n)=>{if(!q)return NaN;const x=(e-q.E0)/q.c,y=(n-q.N0)/q.c,i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=q.nx-1||j>=q.ny-1)return NaN;const f=x-i,g=y-j,k=j*q.nx+i;return mix(mix(q.g[k],q.g[k+1],f),mix(q.g[k+q.nx],q.g[k+q.nx+1],f),g)},landH=(e,n)=>{const h=gelH(GN,e,n);return Math.max(.7,isNaN(h)?gelH(GF,e,n)||0:h)};
 
 /* ---------- Boot und Spur ---------- */
 const DS=.5;let path=[],S=0,pos={e:0,n:0},H=0,K=0,vNow=cfg.v,ri=0,playing=true,fix=null;
@@ -266,13 +275,15 @@ function drawRods(){rodG.clear();const seg=(a,b,r)=>{const A=new THREE.Vector3(.
 // Wasseroberfläche und Seegrund
 // Wasser: eine Fläche, Wellen entstehen nur im Shader (Neigung der Oberfläche, keine echte Höhe). Spiegelt den Himmel, Sonnenglanz, Kielwelle und Schaum am Rumpf.
 // uA = Deckkraft, damit die Köder von oben sichtbar bleiben. Die Glanz-Sonne steht den Ansichten gegenüber, unabhängig vom Licht aufs Boot
-const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0}};
+const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()}};
+const FERN=!!(GN&&GF);
 const RAUSCH=`float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}`;
-const wasser=()=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec2 uP;uniform float uH,uT,uA,uV,uK;
+const wasser=fern=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec2 uP,uB;uniform float uH,uT,uA,uV,uK;
 ${RAUSCH}
 vec2 steig(vec2 q){float n=no(q);return vec2(no(q+vec2(.35,0.))-n,no(q+vec2(0.,.35))-n)/.35;}
 void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=cos(uH),t=uT;vec2 w=uP+vec2(vB.x*s+vB.z*c,vB.x*c-vB.z*s),g=vec2(0.);
+ vec2 bx=abs(w-uB);${fern?"if(max(bx.x,bx.y)<1500.)discard;":FERN?"if(max(bx.x,bx.y)>1500.)discard;":""}
  float ph=no(w*.06)*7.,ruhe=.55+.75*no(w*.018+3.),f1=1./(1.+a*a/9000.),f2=1.-smoothstep(15.,70.,a);
  g+=vec2(.8,.6)*.05*cos(dot(w,vec2(.8,.6))*.75+t*1.5+ph);g+=vec2(.95,-.31)*.045*cos(dot(w,vec2(.95,-.31))*1.35-t*2.+ph*1.3);g+=vec2(.2,.98)*.04*cos(dot(w,vec2(.2,.98))*2.3+t*2.6-ph);
  g+=steig(w*1.1+vec2(t*.35,-t*.25))*.15;if(f2>0.)g+=steig(w*3.7+vec2(-t*.7,t*.55))*.11*f2;
@@ -294,7 +305,17 @@ void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=co
  float gl=pow(max(dot(R,so),0.),420.)*.75*smoothstep(4.,30.,length(vB.xz))+pow(max(dot(R,so),0.),24.)*.07;
  vec3 col=mix(tief,hi,clamp(F*1.15,0.,1.))+vec3(1.,.95,.82)*gl;float al=uA+(1.-uA)*clamp(F*.85+gl+length(kg)*.9,0.,.92);
  float w2=clamp(sch,0.,.95);col=mix(col,vec3(.96,.99,.98),w2);al=max(al,w2);
- float fe=smoothstep(120.,900.,a);col=mix(col,vec3(.55,.77,.79),fe*.8);al=mix(al,1.,fe*.7);gl_FragColor=vec4(col,al);}`});
+ float fe=smoothstep(120.,900.,a);col=mix(col,vec3(.55,.77,.79),fe*.8);al=mix(al,1.,max(fe*.7,smoothstep(500.,1300.,a)));gl_FragColor=vec4(col,al);}`});
+// Land: Wiesen, Wald, Fels und Schnee nach Höhe und Steilheit, Licht von Südwesten, gegen die Ferne im Dunst. w Ort, h Höhe über dem See, N Richtung der Fläche (Nord, oben, Ost)
+const LAND=`vec3 land(vec2 w,float h,vec3 N,float a){float gr=no(w*.0023)*.5+no(w*.009+5.)*.3+no(w*.031+9.)*.2,st=1.-N.y,na=1.-smoothstep(600.,4000.,a),fl=no(w*vec2(.011,.008)+20.);
+ vec3 c=mix(vec3(.40,.55,.24),vec3(.60,.64,.34),smoothstep(.45,.75,fl));c=mix(c,vec3(.52,.47,.33),smoothstep(.72,.8,fl)*.6*(1.-smoothstep(60.,200.,h)));
+ float wa=smoothstep(.5,.56,gr+st*1.3+smoothstep(100.,700.,h)*.12)*(1.-smoothstep(1250.,1500.,h+gr*200.))*smoothstep(1.5,5.,h);
+ c=mix(c,vec3(.13,.27,.15)*(1.+(no(w*.07)-.5)*.7*na),wa);
+ c=mix(c,vec3(.50,.50,.47)*(.8+gr*.4),clamp(smoothstep(.32,.5,st)*smoothstep(500.,900.,h)+smoothstep(1500.,2000.,h+gr*300.),0.,1.));
+ c=mix(c,vec3(.95,.97,1.),smoothstep(1650.,2050.,h+gr*350.-st*500.));
+ c=mix(c,vec3(.62,.58,.42),(1.-smoothstep(.8,2.2,h))*.55);
+ c*=.42+.75*max(dot(N,normalize(vec3(-.5,.62,-.45))),0.);
+ return mix(c,vec3(.71,.83,.87),1.-exp(-a/21000.));}`;
 const FX=44,FZ=28,CL=3.2,fg=new THREE.BufferGeometry(),fp=new Float32Array((FX+1)*(FZ+1)*3),fc=new Float32Array(fp.length);
 {const q=[];for(let i=0;i<FX;i++)for(let j=0;j<FZ;j++){const a=i*(FZ+1)+j,b=a+FZ+1;q.push(a,a+1,b,b,a+1,b+1)}fg.setIndex(q);fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('color',new THREE.BufferAttribute(fc,3))}
 // Seegrund: Sand, gegen unten Schlick. Die Struktur hängt am See, nicht am Boot (uP Ort, uH Kurs), und verschwindet in der Ferne, damit nichts flimmert
@@ -305,6 +326,8 @@ const boden=(m,loch,sand)=>{m.extensions={derivatives:true};m.onBeforeCompile=s=
   s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 vB;uniform vec2 uP;uniform float uH;
 ${RAUSCH}
 void main() {${loch?'if(vB.x>-99.&&vB.x<36.&&abs(vB.z)<43.)discard;':''}`);
+  if(sand)s.fragmentShader=s.fragmentShader.replace('void main() {',LAND+'\nvoid main() {').replace('#include <fog_fragment>',`#include <fog_fragment>
+if(vB.y>.05&&cameraPosition.y>0.){float s=sin(uH),c=cos(uH);vec3 q=(vec4(normalize(vNormal),0.)*viewMatrix).xyz;if(q.y<0.)q=-q;gl_FragColor=vec4(land(uP+vec2(vB.x*s+vB.z*c,vB.x*c-vB.z*s),vB.y,vec3(q.x*c-q.z*s,q.y,q.x*s+q.z*c),length(vB-cameraPosition)),1.);}`);
   if(sand)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 {float s=sin(uH),c=cos(uH);vec2 w=uP+vec2(vB.x*s+vB.z*c,vB.x*c-vB.z*s);float a=length(vB-cameraPosition),n1=1.-smoothstep(25.,90.,a),n2=1.-smoothstep(120.,500.,a);
 float g=(no(w*.045)-.5)*.22+(no(w*.21+7.)-.5)*.2*n2+(no(w*1.3)-.5)*.16*n1;
@@ -325,10 +348,23 @@ const WN=120,WC=25,wg=new THREE.BufferGeometry(),wp=new Float32Array((WN+1)*(WN+
  const a=add(wg,boden(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:2}),true,true),null,weit),lg=new THREE.BufferGeometry();lg.setAttribute('position',wg.attributes.position);lg.setIndex(l);
  const b=new THREE.LineSegments(lg,boden(new THREE.LineBasicMaterial({color:0xfff6de,transparent:true,opacity:.1}),true,false));weit.add(b);a.frustumCulled=b.frustumCulled=false}
 function drawWeit(c){const e0=Math.round(c.e/100)*100,n0=Math.round(c.n/100)*100,s=[e0,n0,cfg.src,cfg.src==='man'?cfg.man:'',tiles.size].join();
- if(s!==wSig){wSig=s;wE=e0;wNo=n0;let k=0;for(let i=0;i<=WN;i++)for(let j=0;j<=WN;j++){const x=(i-WN/2)*WC,z=(j-WN/2)*WC;let d=cfg.src==='man'?cfg.man:mapDepth(e0+z,n0+x);if(isNaN(d))d=0;
-   wp[k]=x;wp[k+1]=d<.1?1.2:-d;wp[k+2]=z;grund(d);wc[k]=tc.r;wc[k+1]=tc.g;wc[k+2]=tc.b;k+=3}
+ if(s!==wSig){wSig=s;wE=e0;wNo=n0;let k=0;for(let i=0;i<=WN;i++)for(let j=0;j<=WN;j++){const x=(i-WN/2)*WC,z=(j-WN/2)*WC;let d=mapDepth(e0+z,n0+x);if(isNaN(d))d=0;else if(cfg.src==='man')d=cfg.man;
+   wp[k]=x;wp[k+1]=d<.1?landH(e0+z,n0+x):-d;wp[k+2]=z;grund(d);wc[k]=tc.r;wc[k+1]=tc.g;wc[k+2]=tc.b;k+=3}
   wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true;wg.computeVertexNormals()}
- const p=local({e:wE,n:wNo});weit.position.set(p[0],0,p[1]);weit.rotation.y=H;uP.value.set(c.e-2700000,c.n-1230000);uH.value=H}
+ const p=local({e:wE,n:wNo});weit.position.set(p[0],0,p[1]);weit.rotation.y=H;uP.value.set(c.e-2700000,c.n-1230000);uH.value=H;wU.uB.value.set(wE-2700000,wNo-1230000);if(fernG){const q=local({e:2700000,n:1230000});fernG.position.set(q[0],0,q[1]);fernG.rotation.y=H}}
+// Ferne Landschaft: eigene Szene, zuerst gezeichnet, mit eigener Kamera (sonst flimmern die Berge). Das nahe Feld (3 x 3 km) bleibt dort ausgespart
+let fernG=null,fernS=null,fernK=null;if(FERN&&gl){fernS=new THREE.Scene();fernK=new THREE.PerspectiveCamera(42,1,15,90000);fernG=new THREE.Group();fernS.add(fernG);
+ const lm=new THREE.ShaderMaterial({uniforms:wU,side:2,vertexShader:'varying vec3 vL,vN,vW;void main(){vL=position;vN=normal;vec4 p=modelMatrix*vec4(position,1.);vW=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec3 vL,vN,vW;uniform vec2 uB;\n${RAUSCH}\n${LAND}\nvoid main(){vec2 w=vec2(vL.z,vL.x),b=abs(w-uB);if(max(b.x,b.y)<1500.)discard;vec3 N=normalize(vN);if(N.y<0.)N=-N;gl_FragColor=vec4(land(w,vL.y,N,length(cameraPosition-vW)),1.);}`});
+ const feld=(q,y,weg)=>{const p=new Float32Array(q.nx*q.ny*3),I=[];for(let j=0,k=0;j<q.ny;j++)for(let i=0;i<q.nx;i++,k++){const e=q.E0+i*q.c,n=q.N0+j*q.c;p[k*3]=n-1230000;p[k*3+1]=y(e,n,q.g[k]);p[k*3+2]=e-2700000}
+  for(let j=0;j<q.ny-1;j++)for(let i=0;i<q.nx-1;i++){const a=j*q.nx+i,b=a+q.nx;if(weg(q.E0+i*q.c,q.N0+j*q.c,q.c)||p[a*3+1]<0&&p[a*3+4]<0&&p[b*3+1]<0&&p[b*3+4]<0)continue;I.push(a,b,a+1,a+1,b,b+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,lm);m.frustumCulled=false;fernG.add(m)};
+ const N=GN,E1=N.E0+(N.nx-1)*N.c,N1=N.N0+(N.ny-1)*N.c;feld(N,(e,n,h)=>mapDepth(e,n)>0?-4:Math.max(.8,h),()=>false);feld(GF,(e,n,h)=>h-(e>N.E0&&e<E1&&n>N.N0&&n<N1?40:0),(e,n,c)=>e>=N.E0&&e+c<=E1&&n>=N.N0&&n+c<=N1);
+ const wf=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000,1,1),wasser(true));wf.rotation.x=-Math.PI/2;wf.frustumCulled=false;fernS.add(wf);
+ // Himmel mit ein paar Wolken, dreht mit dem Kurs
+ const hi=new THREE.Mesh(new THREE.SphereGeometry(80000,32,16),new THREE.ShaderMaterial({uniforms:wU,side:1,depthWrite:false,depthTest:false,vertexShader:'varying vec3 vR;void main(){vR=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
+  fragmentShader:`varying vec3 vR;uniform float uH,uT;\n${RAUSCH}\nvoid main(){vec3 r=normalize(vR);float y=max(r.y,0.),s=sin(uH),c=cos(uH);vec3 k=mix(vec3(.78,.89,.91),vec3(.27,.55,.76),pow(y,.5));vec2 q=vec2(r.x*s+r.z*c,r.x*c-r.z*s)/(y+.12)*1.3+uT*.002;float n=no(q)*.5+no(q*2.1+3.)*.27+no(q*4.3+7.)*.15+no(q*9.1)*.08;k=mix(k,vec3(.97,.98,.98),smoothstep(.52,.78,n)*smoothstep(.02,.16,y)*.8);gl_FragColor=vec4(k,1.);}`}));hi.renderOrder=-1;hi.frustumCulled=false;fernS.add(hi);gl.autoClear=false}
+function bild(){if(!fernS)return gl.render(scene,cam);gl.clear();if(cam.position.y>0){fernK.aspect=cam.aspect;fernK.position.copy(cam.position);fernK.quaternion.copy(cam.quaternion);fernK.updateProjectionMatrix();gl.render(fernS,fernK);gl.clearDepth()}gl.render(scene,cam)}
 function drawFloor(){const c=at(0),sh=Math.sin(H),ch=Math.cos(H);let k=0;for(let i=0;i<=FX;i++){const x=-100+i*CL-(S%CL);for(let j=0;j<=FZ;j++){const z=(j-FZ/2)*CL;
   let d;if(cfg.src==='man')d=x>0?cfg.man:at(-x).d;else{d=mapDepth(c.e+sh*x+ch*z,c.n+ch*x-sh*z);if(isNaN(d))d=0}
   fp[k]=x;fp[k+1]=-d+(d<.1?.15:0);fp[k+2]=z;grund(d);fc[k]=tc.r;fc[k+1]=tc.g;fc[k+2]=tc.b;k+=3}}
@@ -361,14 +397,15 @@ function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
  lures.forEach(l=>{if(!l.on||!l.p){l.el.hidden=true;return}v3.set(...l.p).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02;l.el.hidden=!ok;if(ok)ps.push({l,x:(v3.x+1)/2*W+9,y:(1-v3.y)/2*Hh-10})});
  ps.sort((a,b)=>a.y-b.y);const done=[];ps.forEach(p=>{const w=(p.l.ball?92:p.l.k!=null?84:78)+(p.l.hit&&W>600?44:0);p.x=Math.min(p.x,W-w-4);p.y=Math.max(54,p.y);let t=0;while(t++<30){const c=done.find(q=>Math.abs(q.y-p.y)<21&&p.x<q.x+q.w+3&&q.x<p.x+w+3);if(!c)break;p.y=c.y+21}p.w=w;done.push(p);
   p.l.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';p.l.el.lastChild.textContent=(p.l.hit&&W>600?'Grund ':'')+fm(p.l.zs)+' m';p.l.el.classList.toggle('hit',p.l.hit);p.l.el.classList.toggle('sel',sel===p.l)})}
-const VW={all:['Übersicht',[14,16,52],[-23,-7,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22,75,.1],[-22,0,0]],lure:['Köder folgen']};let view='all';
+const VW={all:['Übersicht',[14,15,52],[-23,-4,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22,75,.1],[-22,0,0]],lure:['Köder folgen']};let view='all';
 $('views').innerHTML=Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 function setView(k){view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
- if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot'&&k!=='vor')cam.position.sub(t).multiplyScalar(f).add(t)}
+ if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot'&&k!=='vor')cam.position.sub(t).multiplyScalar(f).add(t)}
  // Köder folgen: 7 m hinter dem Köder, Blick über ihn zum Boot. Tiefe Köder leicht von unten, damit das Boot im Bild bleibt
  else if(sel?.p){const[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
 $('views').onclick=e=>e.target.dataset.v&&setView(e.target.dataset.v);
-if(gl)new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(stage);
+let nullG=false; // Startet die App auf einer anderen Seite, ist die Fläche zuerst null gross. Danach die Ansicht neu setzen
+if(gl)new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h){nullG=true;return}gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(nullG){nullG=false;setView(view)}}).observe(stage);
 
 /* ---------- Seitenansicht und Karte ---------- */
 const css=n=>{const s=document.createElement('i');s.style.color='var('+n+')';document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
@@ -408,7 +445,7 @@ $('modus').onclick=e=>{const l=e.target.dataset.l;if(l==='gps'){if(cfg.mode==='g
 function modes(){document.querySelectorAll('#modus button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='gps')===(cfg.mode==='gps')));$('lauf').hidden=cfg.mode==='gps';document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===cfg.mode));$('offw').hidden=cfg.mode!=='route';$('gtw').hidden=cfg.mode!=='free';$('manw').hidden=cfg.src!=='man';$('src').value=cfg.src;$('mapn').hidden=cfg.mode==='gps';
  $('gv').closest('label').hidden=cfg.mode==='gps';
  $('srcn').textContent=cfg.src==='man'?'Stell hier laufend ein, was das Echolot anzeigt. Die Werte wandern mit der Fahrt nach hinten, so siehst du die Tiefe unter den Ködern.':'Zürichsee bis Rapperswil: vermessen, ein Wert alle 25 m. Obersee: grob, aus den Tiefenlinien der Landeskarte berechnet. Geladene swisstopo-Kacheln haben Vorrang.'}
-$('off').innerHTML=Object.keys(GEO.rt).map(k=>`<option value="${k}">${k} m</option>`).join('');$('off').value=cfg.off;
+$('off').innerHTML=Object.keys(GEO.rt).map(k=>`<option value="${k}">${k==='tief'?'300 m und mehr, nur tiefes Wasser':k+' m'}</option>`).join('');$('off').value=cfg.off;
 $('off').onchange=e=>{const p={...pos};cfg.off=e.target.value;setRoute();let b=0,bd=1e9;route.forEach((q,i)=>{const d=Math.hypot(q[0]-p.e,q[1]-p.n);if(d<bd){bd=d;b=i}});onRoute(b);save()};
 $('src').onchange=e=>{cfg.src=e.target.value;path.forEach(p=>p.d=cfg.man);modes();save()};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(m==='gps')return gps();stopGps();melde('');cfg.mode=m;if(m==='route'){setRoute();$('off').onchange({target:$('off')})}modes();save()};
@@ -463,7 +500,7 @@ function vals(){zf?.();$('ein').hidden=!cfg.reel.on&&!cfg.rods.some(r=>r.on);for
  const cl=[];for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.i==null&&q.i==null)continue;if(Math.hypot(p.b-q.b,p.o-q.o,p.z-q.z)<1.2)cl.push(p.id+' und '+q.id)}
  a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':lures.some(l=>l.on)?(kwStufe?'Kollisionswarnung beachten.':'Alle Köder laufen frei.'):'Alles eingeholt, nichts ist draussen.');
  const raw=cfg.src==='man'?cfg.man:mapDepth(pos.e,pos.n);put($('wd'),isNaN(raw)?'keine':fm(raw)+' m');put($('sp'),km(vNow));
- put($('st'),(cfg.mode==='gps'?(fix?(gpsWeg?'Kein Signal, letzter Standort':'Dein Standort ±'+Math.round(fix.acc)+' m'):'Warte auf GPS …'):cfg.mode==='route'?'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':pos.e<SEEDAMM?' · Tiefe vermessen (2014)':' · Tiefe grob aus der Landeskarte'))}
+ put($('st'),(cfg.mode==='gps'?(fix?(gpsWeg?'Kein Signal, letzter Standort':'Dein Standort ±'+Math.round(fix.acc)+' m'):'Warte auf GPS …'):cfg.mode==='route'?cfg.off==='tief'?'Rundkurs im tiefen Obersee':'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':pos.e<SEEDAMM?' · Tiefe vermessen (2014)':' · Tiefe grob aus der Landeskarte'))}
 
 /* ---------- Handy-GPS ---------- */
 function lv95(la,lo){const p=(la*3600-169028.66)/1e4,l=(lo*3600-26782.5)/1e4;return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3]}
@@ -513,18 +550,18 @@ function kollision(){const v=Math.max(0,vNow/3.6),out=[];if(v<.1||cfg.mode==='gp
  return out.sort((a,b)=>a.t-b.t)}
 // Ton: in der App spielt ihn die Hülle, damit er auch auf den anderen Seiten kommt. Allein geöffnet macht ihn der Simulator selber
 let kac=null;function piep(n){if(parent!==window)return parent.postMessage({app:'greenape',k:'piep',n},'*');try{kac??=new AudioContext;kac.resume();const t=kac.currentTime+.02;for(let i=0;i<(n>1?4:2);i++){const o=kac.createOscillator(),g=kac.createGain();o.type='square';o.frequency.value=n>1?(i%2?1250:940):760;g.gain.value=.18;o.connect(g);g.connect(kac.destination);o.start(t+i*.2);o.stop(t+i*.2+.14)}}catch(e){}}
-let kwAlt='',kwStufe=0,kwStumm='',kwTon=0,kwSeit=0;
+let kwAlt='',kwStufe=0,kwStumm=false,kwTon=0,kwSeit=0,kwDa=0; // Stumm gilt, bis die Gefahr 5 s lang vorbei war (Wunsch des Besitzers), auch wenn sie dringender wird oder ein Köder dazukommt
 function warner(){const an=cfg.mode==='gps'?!!fix&&!gpsWeg:playing,K=an?kollision():[],e=$('kw'),jetzt=performance.now(),w=K[0],st=!w?0:w.hit||w.t<=20?2:1,ids=K.map(k=>k.id).sort().join();
  e.hidden=!w;let text='',titel='';
  if(w){titel=w.hit?`${w.id} ist am Grund`:w.m<1?`${w.id} ist zu nah am Grund`:`${w.id} in ${Math.max(1,Math.round(w.t))} s zu nah am Grund`;
   text=(w.m>=1&&!w.hit?`Noch ${Math.round(w.m)} m. `:'')+`Mindestens ${fm(Math.ceil(w.hoch*2)/2)} m höher nehmen.`+(K.length>1?` Auch: ${K.slice(1,6).map(k=>k.id).join(', ')}${K.length>6?' …':''}`:'');
   e.classList.toggle('rot',st===2);if(e.dataset.x!==titel+text){e.dataset.x=titel+text;e.firstChild.innerHTML='<b></b>';e.firstChild.firstChild.textContent=titel;e.firstChild.append(text)}
-  const neu=ids.split(',').some(i=>!kwAlt.split(',').includes(i))||st>kwStufe;if(neu)kwSeit=jetzt;if(kwStumm&&(st>+kwStumm[0]||ids.split(',').some(i=>!kwStumm.slice(1).split(',').includes(i))))kwStumm='';
+  const neu=ids.split(',').some(i=>!kwAlt.split(',').includes(i))||st>kwStufe;if(neu)kwSeit=jetzt;kwDa=jetzt;
   // Neu: sofort. Dringend: alle 2 s, nach 40 s nur noch alle 15 s
   if(cfg.ton&&!kwStumm&&(neu||st===2&&jetzt-kwTon>(jetzt-kwSeit>40000?15000:2000))){kwTon=jetzt;piep(st)}
-  $('kwb').hidden=!cfg.ton||!!kwStumm}else kwStumm='';
- kwAlt=w?ids:'';kwStufe=st;if(parent!==window)parent.postMessage({app:'greenape',k:'warnung',st,titel,text,stumm:!!kwStumm||!cfg.ton},'*')}
-const kwRuhe=()=>{kwStumm=kwStufe+kwAlt;$('kwb').hidden=true};$('kwb').onclick=kwRuhe;
+  $('kwb').hidden=!cfg.ton||kwStumm}else{if(jetzt-kwDa>5000)kwStumm=false}
+ kwAlt=w?ids:'';kwStufe=st;if(parent!==window)parent.postMessage({app:'greenape',k:'warnung',st,titel,text,stumm:kwStumm||!cfg.ton},'*')}
+const kwRuhe=()=>{kwStumm=true;$('kwb').hidden=true};$('kwb').onclick=kwRuhe;
 
 /* ---------- Los ---------- */
 setRoute();const ORT=[2711010,1230825]; // Startort im Obersee, vom Besitzer gewählt: 300 m vom Ufer, rund 36 m tief
@@ -533,16 +570,18 @@ let tl=performance.now(),tv=0,tm=0;
 function fahrGps(dt){if(!fix)return;vNow=fix.v*3.6;const d=Math.hypot(fix.e-pos.e,fix.n-pos.n);if(d>1.5)advance(Math.min(d*.4,6)*dt);compute(dt)}
 // Ist eine andere Seite der App offen, zeichnet der Simulator nicht. Mit GPS rechnet er trotzdem weiter, damit die Warnung kommt
 setInterval(()=>{const now=performance.now();if(now-tl>1500&&cfg.mode==='gps'){fahrGps(Math.min(2,(now-tl)/1000));tl=now-1000}else if(now-tl>1500)return;warner()},500);
-function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;
+// Schwaches Gerät: zeichnet es über 3 s unter 22 Bildern pro Sekunde, zeichnet es in zwei Stufen gröber
+let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>.045?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>3){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false)}};
+function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);
  if(cfg.mode==='gps')fahrGps(dt);
  else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}
  boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
- drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}gl.render(scene,cam);labels()}
+ drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
 // Handy: Wischen in den Reglern klappt sie von selbst auf, nicht nur der Knopf
 let gz=0;const griff=(u,halt)=>{$('panel').classList.toggle('up',u);if(!halt)$('panel').scrollTop=0;if(!u)gz=Date.now();$('grip').setAttribute('aria-expanded',u);$('grip').textContent=u?'Regler schliessen':'Alle Regler, Karte und Ruten'};$('panel').addEventListener('scroll',()=>{const p=$('panel');if(p.scrollTop>6&&!p.classList.contains('up')&&Date.now()-gz>600)griff(true,true)},{passive:true});$('grip').onclick=()=>griff(!$('panel').classList.contains('up'));
-const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',m:cfg.mode,la:cfg.mode==='gps'&&fix?fix.la:null,lo:cfg.mode==='gps'&&fix?fix.lo:null,v:vNow,wd:depthAt(pos0()),reel:{on:cfg.reel.on,L:cfg.reel.L,z:ball.z},rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,br:r.br,bl:r.bl,h:r.br?BH:r.h,on:r.on,z:lures[i].z,hit:lures[i].hit}))},'*')};
+const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',ton:!!cfg.ton,m:cfg.mode,la:cfg.mode==='gps'&&fix?fix.la:null,lo:cfg.mode==='gps'&&fix?fix.lo:null,v:vNow,wd:depthAt(pos0()),reel:{on:cfg.reel.on,L:cfg.reel.L,z:ball.z},rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,br:r.br,bl:r.bl,h:r.br?BH:r.h,on:r.on,z:lures[i].z,hit:lures[i].hit}))},'*')};
 // Köder an eine Rute. Gleicher Köder: Rute bleibt drin oder draussen, Abgleich bleibt. raus = sicher ausbringen
 function montier(i,q,raus){const l=lures[i],r=cfg.rods[i],o={n:String(q.n).slice(0,40),t:q.t?1:0,on:true,c:1,lo:null,hi:null};for(const k of['kD','kV','w','len'])if(isFinite(q[k]))o[k]=+q[k];
  if(r.n===o.n){delete o.c;if(!raus)delete o.on}else o.zt=null;Object.assign(r,o);l.col=o.t?FO:HE;l.ln.material.color.set(l.col);l.tw.material.color.set(l.col);l.fl.color.set(l.col);l.el.firstChild.style.background=l.col;l.g.traverse(x=>x.material&&(x.material.color.set(l.col),x.material.emissive.set(l.col)));drawRods();list();save();dirty=true}
@@ -550,7 +589,7 @@ function einAus(i,an){(i===8?cfg.reel:cfg.rods[i]).on=an;drawRods();list();save(
 function alleEin(){cfg.rods.forEach(r=>r.on=false);cfg.reel.on=false;sel=null;drawRods();list();save();dirty=true;tell()}
 // Empfehlung für die Seite Tipp: Blei und Schnur für einen Köder, der noch nicht draussen ist. 2 m Abstand zum Grund unter dem Boot
 function rat(m){const bot=depthAt(pos0()),v=zv();
- if(m.i===8){const R=cfg.reel,L0=R.L;let L=29,z=0;for(;L>=5;L--){R.L=L;z=reelSolve(v/3.6).depth;if(!(bot>0)||z<=bot-2)break}R.L=L0;return{L:Math.max(L,5),lead:R.lead,z,v,bot,step:R.step}}
+ if(m.i===8){const R=cfg.reel,L0=R.L;let L=PLAN.reel.L,z=0;for(;L>=5;L--){R.L=L;z=reelSolve(v/3.6).depth;if(!(bot>0)||z<=bot-2)break}R.L=L0;return{L:Math.max(L,5),lead:R.lead,z,v,bot,step:R.step}}
  const a=cfg.rods[m.i],q=m.rod,r={...a,kD:+q.kD,kV:+q.kV,w:+q.w,c:a.n===String(q.n).slice(0,40)?a.c:1},zt=bot>0?Math.min(m.zt,Math.max(.5,bot-2)):m.zt;return{...vorschlag(r,zt),zt,gap:r.gap,br:r.br,bl:r.bl,v,bot}}
 let et;$('ein').onclick=e=>{const b=e.target;if(!et){b.textContent='Wirklich alles einholen?';et=setTimeout(()=>{et=0;b.textContent='Alles einholen'},4000);return}clearTimeout(et);et=0;b.textContent='Alles einholen';alleEin()};
 if(parent!==window){$('ausb').hidden=false;$('ausb').onclick=()=>parent.postMessage({app:'greenape',k:'ausbringen'},'*')}
@@ -561,11 +600,11 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='raus'){if(m.i===8){if(m.L>0)cfg.reel.L=+m.L;einAus(8,true)}else if(cfg.rods[m.i]&&m.rod){const r=cfg.rods[m.i];montier(m.i,m.rod,true);if(m.L>0)r.L=+m.L;if(m.lead>=0)r.lead=+m.lead;r.zt=+m.zt||null;einAus(m.i,true)}}
  if(m.k==='frage')parent.postMessage({app:'greenape',k:'antwort',id:m.id,...rat(m)},'*');
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
- if(m.k==='ort')wennAmSee();if(m.k==='ruhe')kwRuhe();
+ if(m.k==='ort')wennAmSee();if(m.k==='ruhe')kwRuhe();if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
  if(m.k==='pick'&&lures[m.i]){pick(lures[m.i],true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
 const loop=n=>{tick(n);requestAnimationFrame(loop)};
 if(!window.__still)requestAnimationFrame(loop);
-window.__sim={lv95,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos}};
+window.__sim={lv95,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
 }
 </script>
 </body></html>

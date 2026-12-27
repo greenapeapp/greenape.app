@@ -1,9 +1,9 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-27-13';
+const VERSION = '2026-12-27-14';
 const CACHE = 'greenape-app-' + VERSION;
 
-const APP = ['index.html', 'sim.html', 'karte.html', 'figuren.js', 'tiefen.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const APP = ['index.html', 'sim.html', 'karte.html', 'figuren.js', 'tiefen.js', 'gelaende.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js',
@@ -51,6 +51,12 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 
 self.addEventListener('message', e => { if (e.data === 'neue-version') self.skipWaiting(); });
+
+// Tippen auf eine Meldung des Handys öffnet die App
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l[0] ? l[0].focus() : self.clients.openWindow('./')));
+});
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
