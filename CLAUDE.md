@@ -5,9 +5,11 @@ Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß). Der Besitzer ist k
 Die App heisst **greenape.app**, das Boot «Grüäne Aff» (Schriftzug am Rumpf bleibt).
 
 ## Aufbau
-- `index.html`: ganze App, reines JavaScript, three.js 0.147, OrbitControls und fflate von jsDelivr. Kein Build.
-- `solve()`: Schnurstatik, vom Köder aufwärts integriert (Gewicht, Tauchkraft, Quer- und Längswiderstand der Schnur). `c` ist der Abgleichfaktor pro Köder.
-- `PLAN`: Montage mit 8 Ruten und Tiefseerolle. `GEO`: Uferlinie und Rundkurse aus dem npm-Paket `swiss-maps`, Jahrgang 2026. Das Tiefenraster des Obersees wird beim Start aus dem Uferabstand gerechnet.
+- `index.html`: Hülle der App mit den Seiten Simulator, Köder (Garage), Tipp, Crew und Boot. Reines JavaScript, three.js 0.147 von jsDelivr. Kein Build.
+- `sim.html`: 3D-Schleppsimulator, läuft als iframe in `index.html`. Braucht zusätzlich OrbitControls und fflate von jsDelivr. Austausch per `postMessage` mit `app:'greenape'`: Simulator meldet `state`, die Hülle schickt `mount` (Köder an Rute) und `pick` (Rute zeigen).
+- Köder, Crew, Checkliste und Notizen: `START` in `index.html`, gespeichert in localStorage unter `greenape-entwurf2` (Namen nicht ändern, sonst sind erfasste Daten weg). Eigener Song in IndexedDB.
+- `solve()` (in beiden Dateien, immer gleich halten): Schnurstatik, vom Köder aufwärts integriert (Gewicht, Tauchkraft, Quer- und Längswiderstand der Schnur). `c` ist der Abgleichfaktor pro Köder.
+- `PLAN` in `sim.html`: Montage mit 8 Ruten und Tiefseerolle. `GEO`: Uferlinie und Rundkurse aus dem npm-Paket `swiss-maps`, Jahrgang 2026. Das Tiefenraster des Obersees wird beim Start aus dem Uferabstand gerechnet.
 - Koordinaten: LV95. Boot im Bild: x vorn, y oben, z rechts.
 - Einstellungen in localStorage, importierte Tiefenkacheln in IndexedDB.
 
