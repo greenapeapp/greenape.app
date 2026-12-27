@@ -403,7 +403,8 @@ const pwaLoad=()=>{navigator.serviceWorker.addEventListener('controllerchange',(
 $('upd').onclick=pwaLoad;$('inst').onclick=async()=>{const a=pwaAsk;pwaAsk=null;a.prompt();await a.userChoice;pwa()};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaAsk=e;pwa()});addEventListener('appinstalled',()=>{pwaAsk=null;pwa();toast('Die App liegt jetzt auf dem Startbildschirm')});
 (async()=>{pwa();if(pwaState==='aus')return;try{const s=navigator.serviceWorker,r=await s.register('sw.js',{updateViaCache:'none'});
- const fresh=w=>{pwaNeu=w;pwa();toast('Neue Version bereit','Neu laden',pwaLoad)},watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&s.controller)fresh(w);if(w.state==='redundant'&&!r.active){pwaState='fehler';pwa()}});
+ // Auf der Startseite gleich übernehmen, ausser jemand tippt gerade die Anmeldung ein. Sonst nachfragen
+ const fresh=w=>{pwaNeu=w;pwa();if(!$('start').hidden&&!$('ae')?.value&&!$('ap')?.value)return pwaLoad();toast('Neue Version bereit','Neu laden',pwaLoad)},watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&s.controller)fresh(w);if(w.state==='redundant'&&!r.active){pwaState='fehler';pwa()}});
  if(r.waiting&&s.controller)fresh(r.waiting);watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));
  s.ready.then(()=>{pwaState='ok';pwa()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
  if(solo)navigator.storage?.persist?.().catch(()=>{})}catch(e){pwaState='fehler';pwa()}})();
