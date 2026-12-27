@@ -103,7 +103,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Montage aus dem Plan ---------- */
 const HE='#9be15d',FO='#ff9db0';
-const PLAN={v:2.25,turn:0,margin:1,mode:'route',off:'100',src:'map',man:35,x:10,
+const PLAN={v:2.25,turn:0,margin:1,mode:'route',off:'300',ver:2,src:'map',man:35,x:10,
  rods:[
  {n:'Nays TRN 190',pos:'Ausleger aussen links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-6,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
  {n:'Strike Pro Hecht-Dekor',pos:'Ausleger aussen rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:6,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
@@ -118,7 +118,7 @@ const PLAN={v:2.25,turn:0,margin:1,mode:'route',off:'100',src:'map',man:35,x:10,
 const SP=['Perlmutt-Löffel','Perlmutt-Löffel','Metall-Löffel silber','Metall-Löffel silber','Metall-Löffel gold/kupfer'];
 const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
 let cfg=copy(PLAN);
-function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel)cfg={...copy(PLAN),...o,mode:o.mode==='gps'?'route':o.mode}}catch(e){}}
+function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel)cfg={...copy(PLAN),...o,...(o.ver?{}:{off:PLAN.off,ver:2}),mode:o.mode==='gps'?'route':o.mode}}catch(e){}}
 try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}},300)};
 window.claude?.hot?.snapshot?.(()=>cfg);take(window.claude?.hot?.data);
