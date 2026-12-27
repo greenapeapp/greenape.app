@@ -231,6 +231,22 @@ const boat=new THREE.Group();scene.add(boat);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));let uv=u;if(s<0){uv=u.map((v,i)=>i%2?v:1-v)}g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(q);
   add(g,new THREE.MeshBasicMaterial({map:nm,transparent:true,side:2}),null,boat)}
 }
+// Zwei Personen: am Steuer (sitzend) und hinten bei den Ruten (stehend). Blick nach +x
+{const skin=M(0xe0ac85),hose=M(0x27333f),schuh=M(0x16191c),W=new THREE.Vector3(0,1,0);
+ const person=(x,z,ry,sit,jacke,weste,muetze)=>{const g=new THREE.Group();g.position.set(x,.12,z);g.rotation.y=ry;boat.add(g);const jm=M(jacke),vm=M(weste);
+  const limb=(a,b,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),l=A.distanceTo(B),k=add(new THREE.CapsuleGeometry(r,l,4,10),m,null,g);k.position.copy(A).lerp(B,.5);k.quaternion.setFromUnitVectors(W,B.sub(A).normalize())};
+  const h=sit?.5:.86;
+  for(const s of[1,-1]){if(sit){limb([0,h,.1*s],[.42,h,.12*s],.08,hose);limb([.42,h-.02,.12*s],[.45,.1,.12*s],.065,hose);limb([.45,.05,.12*s],[.58,.05,.12*s],.05,schuh)}
+   else{limb([0,h,.1*s],[.02,.12,.13*s],.08,hose);limb([0,.05,.13*s],[.14,.05,.14*s],.05,schuh)}
+   limb([0,h+.5,.2*s],[.16,h+.27,.27*s],.055,jm);limb([.16,h+.27,.27*s],[.42,h+.34,.14*s],.048,jm);add(new THREE.SphereGeometry(.05,10,8),skin,[.46,h+.35,.13*s],g)}
+  const t=add(new THREE.CapsuleGeometry(.17,.34,6,14),jm,[0,h+.28,0],g);t.scale.set(.78,1,1.1);
+  const v=add(new THREE.CylinderGeometry(.185,.185,.34,16),vm,[0,h+.32,0],g);v.scale.set(.82,1,1.1);
+  limb([0,h+.6,0],[.01,h+.66,0],.055,skin);add(new THREE.SphereGeometry(.115,16,12),skin,[.02,h+.78,0],g).scale.set(1,1.15,.9);
+  add(new THREE.SphereGeometry(.123,16,8,0,Math.PI*2,0,Math.PI/2),M(muetze),[.015,h+.81,0],g);add(new THREE.CylinderGeometry(.09,.09,.015,14),M(muetze),[.1,h+.82,0],g)};
+ person(-1.12,.34,0,true,0x23486b,0xd9402a,0x12893a);
+ add(new THREE.BoxGeometry(.42,.1,.46),M(0xe9e6dc),[-1.12,.5,.34],boat);add(new THREE.BoxGeometry(.08,.42,.46),M(0xe9e6dc),[-1.36,.74,.34],boat);add(new THREE.CylinderGeometry(.04,.12,.36,10),M(0xe9e6dc),[-1.12,.29,.34],boat);
+ const rad=add(new THREE.TorusGeometry(.16,.018,8,24),schuh,[-.6,.98,.34],boat);rad.rotation.y=Math.PI/2;rad.rotation.order='YXZ';rad.rotation.x=.35;add(new THREE.BoxGeometry(.22,.8,.44),M(0xe9e6dc),[-.46,.5,.34],boat);
+ person(-1.95,-.3,Math.PI*.9,false,0x3d6b45,0xd9402a,0x1c2f45)}
 // Ruten und Ausleger
 const rodM=M(0x20282b),rodG=new THREE.Group();boat.add(rodG);
 function drawRods(){rodG.clear();const seg=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=add(new THREE.CylinderGeometry(r*.4,r,A.distanceTo(B),6),rodM,null,rodG);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize())};
