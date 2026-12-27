@@ -108,7 +108,7 @@ function solve(o){
 const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),dlg=$('dlg');
 /* ---------- Daten ---------- */
 const TY={wobbler:'Wobbler mit Schaufel',glide:'Swimbait, zweiteilig',swimbait:'Swimbait, mehrteilig',otus:'Jerkbait mit Twisterschwanz',shad:'Gummifisch',curl:'Curltail',loeffel:'Löffel'};
-const POS=['Ausleger aussen links','Ausleger aussen rechts','Ausleger Mitte links','Ausleger Mitte rechts','Ausleger innen links','Ausleger innen rechts','Heck links','Heck rechts'];
+const POS=['Vorne links','Vorne rechts','Mitte links','Mitte rechts','Hinten links','Hinten rechts','Heck links','Heck rechts'];
 const START={crew:['Tim','Luki','Mäthe'],filter:-1,sel:'a1',mus:true,fx:true,vol:.5,wx:{licht:'bedeckt',truebung:'klar',temp:'6',wind:'leicht',fisch:'Hecht'},slots:['a1','a2','a3','a4','a5','a6','a7','a8'],chk:{},notes:[],
  lures:[
  {id:'a1',n:'Nays TRN 190',o:0,t:'glide',cm:19,g:56,c1:'#2f6b4f',c2:'#e8dcae',m:1,f:'Hecht',kD:.9,kV:.083,w:0,i:'Leicht auftreibend, Schaufel und Schwanz wechselbar. Lauftiefe laut Händler bis 1,2 m.',u:'https://www.tackle-dealer-shop.de/Nays-TRN-190-S-36'},

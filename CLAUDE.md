@@ -17,12 +17,13 @@ Die App heisst **greenape.app**, das Boot «Grüäne Aff» (Schriftzug am Rumpf 
 - `sw.js`: Offline-Speicher. **Bei jedem Hochladen `VERSION` ändern**, sonst bekommen die Handys die neue App nicht. Neue Dateien, Bibliotheken oder Schriften dort in die Listen eintragen. Lokal ausgeschaltet, zum Testen `?sw` an die Adresse hängen (in Edge oder Chrome, der eingebaute Browser von Claude kann es nicht).
 - `manifest.webmanifest` und `icons/`: Name und Symbol für den Startbildschirm. Installieren und Offline-Status stehen auf der Seite Boot.
 - `solve()` (in beiden Dateien, immer gleich halten): Schnurstatik, vom Köder aufwärts integriert (Gewicht, Tauchkraft, Quer- und Längswiderstand der Schnur). `c` ist der Abgleichfaktor pro Köder.
-- `PLAN` in `sim.html`: Montage mit 8 Ruten und Tiefseerolle. `GEO`: Uferlinie und Rundkurse aus dem npm-Paket `swiss-maps`, Jahrgang 2026.
+- `PLAN` in `sim.html`: Montage mit 8 Ruten und Tiefseerolle. Ruten 1 bis 6 laufen mit Brettchen (`br` an/aus, `bl` Schnur bis zum Brettchen, `o` nur noch Rutenspitze), vorne am weitesten draussen (22, 15, 9 m). `L` zählt dort ab Brettchen. Winkel in `brWinkel()`. `ver:3` stellt alte Einstellungen einmalig um. `GEO`: Uferlinie und Rundkurse aus dem npm-Paket `swiss-maps`, Jahrgang 2026.
 - `tiefen.js`: Seetiefen für Zürichsee und Obersee, Raster 25 m, gepackt (Differenzen, Deflate, Base64), Auspacken in `sim.html` bei `rasterDepth()`. Quelle swisstopo, Angabe «© swisstopo» muss sichtbar bleiben. Zürichsee: swissBATHY3D (2014). Obersee: Tiefenlinien alle 10 m aus Swiss Map Vector 25 (2026, Blätter 226 und 236, Ebene `T55_DKM25_TIEFENLINIE`, Tiefe = 406 minus Höhe) plus Tiefenpunkte, dazwischen gerechnet. Selber geladene Kacheln haben Vorrang.
 - Koordinaten: LV95. Boot im Bild: x vorn, y oben, z rechts.
 - Einstellungen in localStorage, importierte Tiefenkacheln in IndexedDB.
 
 ## Annahmen, noch nicht bestätigt
+- Zugkraft der Brettchen (`BZ`, `BW`) und Schnur bis zum Brettchen (22, 15, 9 m), Heckruten ohne Brettchen
 - Ködergewichte, Widerstand, Tauchkraft, Schnur 0,25 mm, Rollenblei 2 kg, Draht 0,6 mm, Boot 5,8 x 1,9 m
 - Obersee-Tiefen: aus der Landeskarte gerechnet (max. 48 m, Mittel 21 m). Im Zürichsee weichen dieselben Kartenlinien meist weniger als 3 bis 4 m von der Vermessung ab, im Obersee ist das nicht nachgemessen. Eine genaue Vermessung gibt es dort nicht.
 - Die berechneten Tiefen der Köder mit Blei liegen deutlich unter den Planwerten. Mit der Tiefenprobe nachmessen.
