@@ -4,6 +4,8 @@ Bord-App mit 3D-Schleppsimulator, Köder-Garage, Ködertipps, Crew und Bootsdoku
 
 Die App besteht aus `index.html` und dem Simulator `sim.html` und läuft ohne Build-Schritt. Handy-GPS funktioniert nur über https, zum Beispiel mit GitHub Pages.
 
-**Wichtig:** Die Ködertiefen sind berechnet, nicht gemessen. Die Tiefen im Obersee sind aus dem Uferabstand geschätzt. Nicht zum Navigieren verwenden.
+Die App lässt sich auf den Startbildschirm legen und läuft nach dem ersten Öffnen auch ohne Empfang.
 
-Uferlinie: Bundesamt für Statistik, über das Paket `swiss-maps`. Tiefendaten zum Selberladen: swissBATHY3D, swisstopo.
+**Wichtig:** Die Ködertiefen sind berechnet, nicht gemessen. Die Tiefen im Obersee sind aus den Tiefenlinien der Landeskarte gerechnet und können um mehrere Meter abweichen. Nicht zum Navigieren verwenden.
+
+Uferlinie: Bundesamt für Statistik, über das Paket `swiss-maps`. Seetiefen: © swisstopo (swissBATHY3D und Swiss Map Vector 25).

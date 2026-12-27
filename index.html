@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070909"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="greenape"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>greenape.app</title>
 <meta name="claude:search" content="Bord-App greenape.app: 3D-Schleppsimulator als Startseite, Köderauswahl in einer dunklen Garage mit Musik und Klicktönen wie in einem alten Rennspiel, Ködertipps nach Wetter, Crew mit Köderboxen und Bootsdokumentation mit Checkliste. Köder erfassen, fotografieren und an Ruten montieren. Schwarz mit Neongrün. Trolling simulator, lure garage.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070909;--pan:#141819;--line:#2c3639;--ink:#f3f7f5;--dim:#a3b0af;--go:#4dff7c;--hot:#ff7a3c}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3,p{margin:0}h1,h2,h3,.num,nav button,.cta{font-family:"Barlow Condensed",Barlow,sans-serif;font-style:italic;font-weight:800;line-height:1}
 button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
 button,select,textarea,input:not([type=range]):not([type=checkbox]){min-height:44px;border:1px solid var(--line);border-radius:3px;background:var(--pan);padding:0 14px}
@@ -22,9 +23,10 @@ main{flex:1;position:relative;min-height:0}main>*{position:absolute;inset:0}.pag
 <style>
 #koeder{display:flex;flex-direction:column;overflow:hidden;background:#070909}
 #kt{display:flex;gap:8px;padding:10px 12px 0;z-index:3}#crewf{display:flex;gap:6px;overflow-x:auto;flex:1}#crewf button{flex:none;font-size:15px;padding:0 12px}#crewf [aria-pressed=true]{background:var(--ink);color:#070909}
+#boxf{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0;z-index:3;flex:none}#boxf button{flex:none;font-size:14px;padding:0 12px}#boxf [aria-pressed=true]{background:var(--ink);color:#070909}
 #title{padding:12px 16px 0;z-index:2;pointer-events:none}#title h1{font-size:clamp(40px,10.5vw,84px);text-wrap:balance;overflow-wrap:anywhere}#title p{margin-top:4px;font-weight:500}
 #stage{flex:1;min-height:150px;position:relative;margin-top:-26px}#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-#stage::after{content:'';position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,#070909);pointer-events:none}.arr{position:absolute;top:38%;z-index:4;width:46px;height:74px;padding:0;font-size:32px;background:rgba(7,9,9,.6);transform:skewX(-8deg)}#prev{left:8px}#next{right:8px}
+#stage::after{content:'';position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,#070909);pointer-events:none}.arr{position:absolute;top:38%;z-index:4;width:46px;height:74px;padding:0;font-size:32px;background:rgba(7,9,9,.6);transform:skewX(-8deg)}#prev,#cprev{left:8px}#next,#cnext{right:8px}
 #ph{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:3;background:rgba(7,9,9,.85);white-space:nowrap}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 16px 0;z-index:2}#stats .num{font-size:30px}#stats i{display:block;height:7px;background:#232b2d;margin-top:5px;transform:skewX(-24deg)}#stats i b{display:block;height:100%;background:var(--go);transition:width .3s}
 #inf{padding:8px 16px 0;font-size:14px;color:var(--dim)}
@@ -34,6 +36,7 @@ main{flex:1;position:relative;min-height:0}main>*{position:absolute;inset:0}.pag
 </style>
 <section id="koeder" aria-label="Köder auswählen" hidden>
 <div id="kt"><div id="crewf"></div><button id="snd">Sound</button></div>
+<div id="boxf" hidden></div>
 <div id="title"><h1 id="nm"></h1><p id="sub"></p></div>
 <div id="stage"><button class="arr" id="prev" aria-label="Vorheriger Köder">‹</button><button class="arr" id="next" aria-label="Nächster Köder">›</button><button id="ph"></button><input type="file" id="cam" accept="image/*" hidden aria-label="Köderfoto"></div>
 <div id="stats"></div><p id="inf"></p>
@@ -42,32 +45,45 @@ main{flex:1;position:relative;min-height:0}main>*{position:absolute;inset:0}.pag
 <style>
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px auto}.g3 label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.g3 select{color:var(--ink);font-size:16px}
 .tip{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.tip img{width:120px;height:66px;object-fit:contain}.tip h3{font-size:28px}.tip:first-child h3{font-size:40px;color:var(--go)}
-.pers{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.pers input{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:700;font-size:28px!important;background:none!important;border-color:transparent!important;padding:0 6px!important;width:100%}.box{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto}.box img{height:42px;width:84px;object-fit:contain;flex:none;background:var(--pan)}
+#crew{overflow-y:auto;background:#070909}#cwho{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}#cwho button{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px 0 4px;height:48px}#cwho button:last-child:not(:has(img)){padding:0 18px;font-size:22px}#cwho img{width:40px;height:40px}#cwho [aria-pressed=true]{border:2px solid var(--go);background:#0f2a17}
+#ctitle{padding:12px 16px 0;pointer-events:none}#ctitle h1{font-size:clamp(44px,12vw,84px);overflow-wrap:anywhere}#ctitle p{margin-top:4px;font-weight:500}
+#cstage{position:relative;height:clamp(270px,46vh,520px);margin-top:-20px}#cstage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#ced{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;background:rgba(7,9,9,.85);white-space:nowrap}
+#cbox,#cedit{padding:12px 16px 28px;max-width:860px;margin-inline:auto}#cbox h2{font-size:30px;margin-bottom:10px}#cl{display:flex;gap:10px;align-items:center;margin-bottom:16px}#cl::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;background:var(--dim)}#cl[data-s=live]::before{background:var(--go)}#cl[data-s=wartet]::before{background:var(--hot)}#cl span{flex:1}#cboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.kb{position:relative;display:grid;align-content:start;text-align:left;gap:2px;padding:26px 12px 10px!important;min-height:128px!important;border:2px solid var(--bc)!important;border-radius:8px!important;overflow:hidden;font-weight:400}.kb b{font-size:18px;overflow-wrap:anywhere}.kb .lid{position:absolute;inset:0 0 auto;height:16px;background:var(--bc)}.kb .lid::after{content:'';position:absolute;left:50%;top:8px;width:34px;height:13px;margin-left:-17px;border-radius:3px;background:#070909;border:2px solid var(--bc)}.kb .mini{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:4px}.kb img{width:100%;height:26px;object-fit:contain}.kb.add{--bc:var(--line);border-style:dashed!important;place-content:center;padding:12px!important}
+.bh{border-top:10px solid var(--bc);padding-top:12px}.bh h2{margin-bottom:2px}.fach{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;margin:14px 0;background:var(--line);padding:6px;border-radius:6px}.fach button{display:grid;justify-items:center;align-content:center;gap:2px;padding:8px 6px;min-height:104px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.fach img{width:100%;height:44px;object-fit:contain}.fach small{color:var(--go);font-size:13px;font-weight:500}.fach .weg img{opacity:.35}.fach .weg small{color:var(--hot)}.fach .leer{border-style:dashed;color:var(--dim)}
+.cbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.cbt button{flex:1}.fld{display:grid;gap:4px;font-size:14px;color:var(--dim)}.fld input{color:var(--ink);font-size:18px}.stp{display:grid;grid-template-columns:96px 48px minmax(0,1fr) 48px;align-items:center;text-align:center;margin-top:8px}.stp .dim,.sw .dim{text-align:left}.stp button{padding:0;font-size:24px}
+.sw{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;margin-top:8px}.sw>div{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:44px;padding:0;border:2px solid var(--line)}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-6px;border-color:var(--go)}
 </style>
 <section id="tipp" class="page" hidden><h2>Tipp des Tages</h2><p class="dim">Beispielwetter zum Ausprobieren. In der fertigen App füllen sich die Felder selbst.</p><div class="g3" id="wx"></div><div id="tips"></div></section>
-<section id="crew" class="page" hidden><h2>Crew</h2><p class="dim">Namen antippen und ändern. Die Zuteilung der Köder ist ein Beispiel.</p><div id="pers"></div><button id="reset" style="margin-top:20px">Alles zurücksetzen</button></section>
+<section id="crew" aria-label="Crew" hidden><div id="cwho"></div><div id="ctitle"><h1 id="cn"></h1><p id="cs"></p></div><div id="cstage"><button class="arr" id="cprev" aria-label="Vorheriger Charakter">‹</button><button class="arr" id="cnext" aria-label="Nächster Charakter">›</button><button id="ced"></button></div><div id="cbox"><p id="cl" class="dim"><span></span><button>Verbinden</button></p><h2>Köderboxen</h2><div id="cboxes"></div><button id="reset">Alles zurücksetzen</button></div><div id="cedit" hidden></div></section>
 <style>
 #boot h3{font-size:30px;margin:28px auto 6px}#boot dl{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);margin:0 auto}#boot dt,#boot dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}#boot dt{color:var(--dim)}
 .chk{display:flex;gap:12px;align-items:center;min-height:46px;border-top:1px solid var(--line)}.chk:has(:checked) span{color:var(--dim);text-decoration:line-through}
+#docs h4{margin:14px 0 4px;font-size:16px}.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 0}.doc [data-o]{display:grid;text-align:left;padding:8px 14px;overflow-wrap:anywhere;font-weight:400}
+#vw{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}#vw[open]{display:flex;flex-direction:column}#vb{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}#vb b{flex:1;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vb button{flex:none}
+#vp{flex:1;min-height:0;overflow:auto;padding:8px;background:#1b2123}#vp img{display:block;max-width:none}#vp p{padding:16px}.pp{background:#fff;margin:0 auto 8px}.pp canvas{display:block;width:100%;height:100%}
 .note{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.note img{grid-column:1/-1;width:100%;max-height:320px;object-fit:contain;background:var(--pan)}.note p{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <section id="boot" class="page" hidden><h2>Grüäne Aff</h2><p class="dim">Alles Wichtige zum Boot an einem Ort. Aus deinen bisherigen Angaben zusammengestellt.</p>
 <h3>Vor der Abfahrt</h3><div id="chk"></div><button id="chkr" style="margin-top:10px;display:block">Alle Häkchen entfernen</button>
 <h3>Technik</h3><dl id="tech"></dl>
 <h3>Sicherungen</h3><p class="dim">Planungsstand. Vor Arbeiten an der Elektrik immer mit der Beschriftung im Kasten vergleichen.</p><dl id="fuse"></dl>
-<h3>Unterlagen und Notizen</h3><p class="dim">Zum Beispiel Servicedaten, Ausweis-Ablaufdatum oder ein Foto vom Verteilerkasten.</p><div id="notes"></div><button id="addn" style="margin-top:10px">+ Eintrag hinzufügen</button></section>
+<h3>Unterlagen</h3><p class="dim">PDFs und Fotos, zum Beispiel Bewilligungen, Bootsausweis und Anleitungen. Nur auf diesem Gerät gespeichert, auch ohne Empfang da.</p><div id="docs"></div><button id="addd" style="margin-top:10px">+ Unterlagen hinzufügen</button>
+<h3>Notizen</h3><p class="dim">Zum Beispiel Servicedaten, Ausweis-Ablaufdatum oder ein Foto vom Verteilerkasten.</p><div id="notes"></div><button id="addn" style="margin-top:10px">+ Eintrag hinzufügen</button>
+<h3>Gemeinsam mit der Crew</h3><p class="dim" id="fbs"></p><p class="dim" id="fbw" style="overflow-wrap:anywhere"></p><button id="fbi" class="cta" style="margin-top:10px;display:block">Verbinden</button><button id="fbo" style="margin-top:10px;display:block" hidden>Abmelden</button>
+<h3>App auf dem Handy</h3><p class="dim" id="offs"></p><button id="inst" class="cta" style="margin-top:10px" hidden>Auf den Startbildschirm legen</button><button id="upd" style="margin-top:10px" hidden>Neue Version laden</button></section>
 </main>
 <style>
-nav{flex:none;height:62px;display:grid;grid-template-columns:1.25fr 1fr .85fr .9fr .85fr;background:#0c0f10;border-top:1px solid var(--line);overflow:hidden}nav button{border:0;background:none;padding:0;font-size:21px;color:var(--dim);transform:skewX(-14deg);border-radius:0}nav button span{display:inline-block;transform:skewX(14deg)}nav [aria-pressed=true]{background:var(--go);color:#031a09}@media(max-width:380px){nav button{font-size:18px}}
+nav{flex:none;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:1.25fr 1fr .85fr .9fr .85fr;background:#0c0f10;border-top:1px solid var(--line);overflow:hidden}nav button{border:0;background:none;padding:0;font-size:21px;color:var(--dim);transform:skewX(-14deg);border-radius:0}nav button span{display:inline-block;transform:skewX(14deg)}nav [aria-pressed=true]{background:var(--go);color:#031a09}@media(max-width:380px){nav button{font-size:18px}}
 dialog{border:1px solid var(--line);background:#0c0f10;color:var(--ink);border-radius:4px;width:min(540px,calc(100vw - 20px));max-height:90vh;padding:18px;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.78)}dialog h2{font-size:36px;margin-bottom:12px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:12px}form label,.st label{display:grid;gap:4px;font-size:14px;color:var(--dim)}form .w{grid-column:1/-1}form input:not([type=checkbox]),form select,form textarea{color:var(--ink);font-size:16px!important;width:100%}form input[type=color]{padding:4px!important}form .c,.st .c{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
 .pick,.st{display:grid;gap:8px}.pick button{display:grid;grid-template-columns:34px minmax(0,1fr);text-align:left;align-items:center;padding:6px 12px;font-weight:500}.pick .num{font-size:28px;color:var(--go)}
-#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#070909;display:flex;gap:12px;align-items:center;padding:6px 6px 6px 16px;font-weight:600;width:max-content;max-width:calc(100vw - 20px)}#toast button{background:#070909;color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:#070909;display:flex;gap:12px;align-items:center;padding:6px 6px 6px 16px;font-weight:600;width:max-content;max-width:calc(100vw - 20px)}#toast button{background:#070909;color:var(--ink)}
 </style>
-<nav id="nav"></nav><div id="toast" role="status" hidden></div><dialog id="dlg"></dialog>
+<nav id="nav"></nav><div id="toast" role="status" hidden></div><dialog id="dlg"></dialog><dialog id="vw" aria-labelledby="vn"><div id="vb"><b id="vn"></b><button id="vo" aria-label="Kleiner">−</button><button id="vi" aria-label="Grösser">+</button><button id="vs">Teilen</button><button id="vx" class="cta">Zu</button></div><div id="vp"></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
-{
+(async()=>{
 // Statik einer geschleppten Schnur: vom Köder aufwärts integriert. Einheiten: m, N, m/s
 function solve(o){
   const v2=o.v*o.v, c=o.c||1, ds=o.L>40?.25:.125, d=o.d/1000;
@@ -88,7 +104,7 @@ const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),
 /* ---------- Daten ---------- */
 const TY={wobbler:'Wobbler mit Schaufel',glide:'Swimbait, zweiteilig',swimbait:'Swimbait, mehrteilig',otus:'Jerkbait mit Twisterschwanz',shad:'Gummifisch',curl:'Curltail',loeffel:'Löffel'};
 const POS=['Ausleger aussen links','Ausleger aussen rechts','Ausleger Mitte links','Ausleger Mitte rechts','Ausleger innen links','Ausleger innen rechts','Heck links','Heck rechts'];
-const START={crew:['Tim','Person 2','Person 3'],filter:-1,sel:'a1',mus:true,fx:true,vol:.5,wx:{licht:'bedeckt',truebung:'klar',temp:'6',wind:'leicht',fisch:'Hecht'},slots:['a1','a2','a3','a4','a5','a6','a7','a8'],chk:{},notes:[],
+const START={crew:['Tim','Luki','Mäthe'],filter:-1,sel:'a1',mus:true,fx:true,vol:.5,wx:{licht:'bedeckt',truebung:'klar',temp:'6',wind:'leicht',fisch:'Hecht'},slots:['a1','a2','a3','a4','a5','a6','a7','a8'],chk:{},notes:[],
  lures:[
  {id:'a1',n:'Nays TRN 190',o:0,t:'glide',cm:19,g:56,c1:'#2f6b4f',c2:'#e8dcae',m:1,f:'Hecht',kD:.9,kV:.083,w:0,i:'Leicht auftreibend, Schaufel und Schwanz wechselbar. Lauftiefe laut Händler bis 1,2 m.',u:'https://www.tackle-dealer-shop.de/Nays-TRN-190-S-36'},
  {id:'a2',n:'Strike Pro Hecht-Dekor',o:0,t:'wobbler',cm:18,g:0,c1:'#4b6b1f',c2:'#e9d98a',m:1,f:'Hecht',kD:.8,kV:.098,w:0,i:'Genaues Modell noch offen. Es steht meist auf dem Bauch oder der Packung.'},
@@ -99,13 +115,31 @@ const START={crew:['Tim','Person 2','Person 3'],filter:-1,sel:'a1',mus:true,fx:t
  {id:'a7',n:'Grüner Shad 35+',o:0,t:'shad',cm:35,g:0,c1:'#3f9b2f',c2:'#e9f0b8',m:0,f:'Hecht',kD:1.8,kV:0,w:.3},
  {id:'a8',n:'Rotaugen-Swimbait',o:1,t:'swimbait',cm:20,g:0,c1:'#5b6b72',c2:'#f0f2ee',m:0,f:'Hecht',kD:1.3,kV:0,w:.1},
  {id:'a9',n:'Metall-Löffel Gold',o:2,t:'loeffel',cm:9,g:0,c1:'#f0b83c',c2:'#c46a2c',m:0,f:'Forelle',kD:.4,kV:0,w:.12}]};
-const KEY='greenape-entwurf2',copy=o=>JSON.parse(JSON.stringify(o));let D=copy(START);const ok=o=>o&&Array.isArray(o.lures)&&o.lures.length&&Array.isArray(o.slots)&&o.crew;
-try{const o=JSON.parse(localStorage.getItem(KEY)),v=JSON.parse(localStorage.getItem('greenape-entwurf1'));if(ok(o))D={...D,...o};else if(v?.crew)D.crew=v.crew}catch(e){}if(ok(window.claude?.hot?.data))D={...D,...window.claude.hot.data};window.claude?.hot?.snapshot?.(()=>D);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Speicher voll. Lösche ein paar Fotos.')}};
+const KEY='greenape-entwurf2',copy=o=>JSON.parse(JSON.stringify(o));let D=copy(START),geladen=false;const ok=o=>o&&Array.isArray(o.lures)&&o.lures.length&&Array.isArray(o.slots)&&o.crew;
+try{const o=JSON.parse(localStorage.getItem(KEY)),v=JSON.parse(localStorage.getItem('greenape-entwurf1'));if(ok(o)){D={...D,...o};geladen=true}else if(v?.crew)D.crew=v.crew}catch(e){}if(ok(window.claude?.hot?.data))D={...D,...window.claude.hot.data};window.claude?.hot?.snapshot?.(()=>D);
+// Fotos liegen in IndexedDB, in localStorage steht nur ihr Kürzel «db:…». fehlt = Einträge, deren Foto gerade nicht lesbar ist
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const istFoto=v=>typeof v==='string'&&v.length>500&&v.startsWith('data:image'),fkM=new Map,fkey=s=>{let k=fkM.get(s);if(!k)fkM.set(s,k='db:'+hash(s));return k},fehlt=new Map;let fotoDa=new Set,fotoOk=true;
+const fotoDo=(m,f)=>new Promise((a,b)=>{setTimeout(b,4000,Error('Zeit'));const r=indexedDB.open('greenape-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>b(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>{d.close();a(q)};t.onerror=t.onabort=()=>{d.close();b(t.error)}}});
+{const E=[...D.lures.map(l=>[l,'foto']),...D.notes.map(n=>[n,'p'])].filter(([o,k])=>typeof o[k]==='string'&&o[k].startsWith('db:'));let F=new Map;
+ try{const[k,v]=await fotoDo('readonly',s=>[s.getAllKeys(),s.getAll()]);k.result.forEach((x,i)=>F.set(x,v.result[i]));fotoDa=new Set(F.keys());if(geladen){const G=new Set(E.map(([o,k])=>o[k])),alt=[...fotoDa].filter(x=>!G.has(x));if(alt.length)fotoDo('readwrite',s=>{alt.forEach(x=>s.delete(x))}).catch(()=>{});alt.forEach(x=>fotoDa.delete(x))}}catch(e){fotoOk=false}
+ for(const[o,k]of E){const f=F.get(o[k]);if(f){fkM.set(f,o[k]);o[k]=f}else{fehlt.set(o,o[k]);delete o[k]}}}
+// Jede Person hat eine Figur und mindestens eine Box, jeder Köder liegt in einer Box. l.o folgt immer dem Besitzer der Box
+const FIG=[{kopf:0,haar:0,bart:0,brille:0,hand:0,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#12893a',jacke:'#23486b',weste:'#d9402a'},{kopf:1,haar:0,bart:2,brille:0,hand:1,haut:'#ffdcc2',haarc:'#a8713a',hutc:'#2c62b8',jacke:'#2c3639',weste:'#f0b83c'},{kopf:2,haar:1,bart:0,brille:1,hand:0,haut:'#d79a6c',haarc:'#1d1714',hutc:'#e9e6dc',jacke:'#12893a',weste:'#2c62b8'}];
+function norm(){if(D.nm!==2){D.nm=2;[['Person 2','Lucky','Luki'],['Person 3','Mette','Mäthe']].forEach((n,i)=>{if(n.includes(D.crew[i+1]))D.crew[i+1]=n[2]})}D.fig=D.crew.map((_,i)=>({...FIG[i%3],...(D.fig?.[i]||{})}));if(!Array.isArray(D.boxes))D.boxes=[];D.boxes=D.boxes.filter(b=>b.o>=0&&b.o<D.crew.length);
+ // pid: feste Kennung jeder Person für den Abgleich, die Position in der Liste kann sich ändern
+ if(!Array.isArray(D.pid))D.pid=D.crew.map((_,i)=>'p'+i);while(D.pid.length<D.crew.length)D.pid.push('p'+Date.now().toString(36));D.notes.forEach((n,i)=>{if(!n.id)n.id='n'+(Date.now()+i).toString(36)});if(D.filter>=D.crew.length)D.filter=-1;
+ D.crew.forEach((_,i)=>{if(!D.boxes.some(b=>b.o===i)){let id='b'+D.pid[i].slice(1);while(D.boxes.some(b=>b.id===id))id+='x';D.boxes.push({id,n:'Box 1',o:i,c:'#4dff7c'})}});
+ for(const l of D.lures){const b=D.boxes.find(b=>b.id===l.b)||D.boxes.find(b=>b.o===l.o)||D.boxes[0];l.b=b.id;l.o=b.o}if(!D.boxes.some(b=>b.id===D.box))D.box=null;if(!(D.who>=0))D.who=0}norm();
+function schreib(){const neu=[...new Set([...D.lures.map(l=>l.foto),...D.notes.map(n=>n.p)])].filter(f=>istFoto(f)&&!fotoDa.has(fkey(f))),halb=(q,k)=>q.map(o=>fehlt.has(o)&&!o[k]?{...o,[k]:fehlt.get(o)}:o);
+ if(neu.length&&fotoOk)fotoDo('readwrite',s=>{neu.forEach(f=>s.put(f,fkey(f)))}).then(()=>{neu.forEach(f=>fotoDa.add(fkey(f)));schreib()},()=>{fotoOk=false;schreib()});
+ try{localStorage.setItem(KEY,JSON.stringify({...D,lures:halb(D.lures,'foto'),notes:halb(D.notes,'p')},(k,v)=>istFoto(v)&&fotoDa.has(fkey(v))?fkey(v):v))}catch(e){if(!neu.length||!fotoOk)toast('Speicher voll. Lösche ein paar Fotos.')}}
+const save=()=>{schreib();fbBald()};
 const L=id=>D.lures.find(l=>l.id===id);
 /* ---------- Verbindung zum Simulator ---------- */
 let S={v:2.25,rods:[[27,0],[27,0],[30,8],[30,0],[32,20],[35,25],[50,55],[50,90]].map(([a,b])=>({L:a,lead:b,gap:1.75,d:.25,h:1.4,on:true}))};
-addEventListener('message',e=>{if(e.source!==$('sim').contentWindow||e.data?.app!=='greenape'||e.data.k!=='state')return;const c=JSON.stringify(S.rods.map(r=>[r.L,r.lead]))+S.v.toFixed(1);S=e.data;if(c!==JSON.stringify(S.rods.map(r=>[r.L,r.lead]))+S.v.toFixed(1)&&!$('koeder').hidden)stats()});
+let simDa=false;const offen=new Set;
+addEventListener('message',e=>{if(e.source!==$('sim').contentWindow||e.data?.app!=='greenape'||e.data.k!=='state')return;const c=JSON.stringify(S.rods.map(r=>[r.L,r.lead]))+S.v.toFixed(1);S=e.data;if(!simDa){simDa=true;for(const i of offen)if(L(D.slots[i]))push(L(D.slots[i]),i);offen.clear()}if(c!==JSON.stringify(S.rods.map(r=>[r.L,r.lead]))+S.v.toFixed(1)&&!$('koeder').hidden)stats()});
 const send=m=>$('sim').contentWindow.postMessage({app:'greenape',...m},'*');
 const push=(l,i)=>send({k:'mount',i,rod:{n:l.n,kD:l.kD,kV:l.kV,w:l.w,len:l.cm/100,t:l.f==='Forelle'}});
 const depth=(l,r,v=S.v)=>solve({v:Math.max(.5,v)/3.6,L:r.L,h:r.h||1.4,d:r.d||.25,lead:r.lead,gap:r.gap||1.75,kD:l.kD,kV:l.kV,w:l.w}).depth;
@@ -133,11 +167,11 @@ function musik(on){if(on&&D.mus&&audio()){if(songURL){if(!song){song=new Audio(s
 const idb=()=>new Promise((a,b)=>{const r=indexedDB.open('greenape-ton',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
 const setSong=f=>{song?.pause();song=null;if(songURL)URL.revokeObjectURL(songURL);songURL=f?URL.createObjectURL(f):null};
 (async()=>{try{const d=await idb(),q=d.transaction('t').objectStore('t').get('song');q.onsuccess=()=>q.result&&setSong(q.result)}catch(e){}})();
-$('snd').onclick=()=>{dlg.onclick=null;dlg.innerHTML=`<h2>Sound</h2><div class="st"><label class="c"><input type="checkbox" id="sm" ${D.mus?'checked':''}>Musik in der Köder-Garage</label><label class="c"><input type="checkbox" id="sf" ${D.fx?'checked':''}>Klicktöne</label><label for="sv">Lautstärke Musik<input type="range" id="sv" min="0" max="1" step=".05" value="${D.vol}"></label><label for="ss">Eigener Song vom Gerät<input type="file" id="ss" accept="audio/*" style="padding:8px"></label><p class="dim" id="si">${songURL?'Es läuft dein eigener Song.':'Es läuft der eingebaute Beat.'} Der Song bleibt auf diesem Gerät und wird nicht hochgeladen.</p><button id="sx" ${songURL?'':'hidden'}>Eigenen Song entfernen</button><button class="cta" id="sc">Fertig</button></div>`;dlg.showModal();
+$('snd').onclick=()=>{dlg.onclick=null;dlg.innerHTML=`<h2>Sound</h2><div class="st"><label class="c"><input type="checkbox" id="sm" ${D.mus?'checked':''}>Musik in der Garage</label><label class="c"><input type="checkbox" id="sf" ${D.fx?'checked':''}>Klicktöne</label><label for="sv">Lautstärke Musik<input type="range" id="sv" min="0" max="1" step=".05" value="${D.vol}"></label><label for="ss">Eigener Song vom Gerät<input type="file" id="ss" accept="audio/*" style="padding:8px"></label><p class="dim" id="si">${songURL?'Es läuft dein eigener Song.':'Es läuft der eingebaute Beat.'} Der Song bleibt auf diesem Gerät und wird nicht hochgeladen.</p><button id="sx" ${songURL?'':'hidden'}>Eigenen Song entfernen</button><button class="cta" id="sc">Fertig</button></div>`;dlg.showModal();
  const re=()=>{musik(false);musik(true)};$('sm').onchange=e=>{D.mus=e.target.checked;save();re()};$('sf').onchange=e=>{D.fx=e.target.checked;save();fx('nav')};$('sv').oninput=e=>{D.vol=+e.target.value;save();if(ac)mg.gain.value=D.vol*.55;if(song)song.volume=D.vol};
  $('ss').onchange=async e=>{const f=e.target.files[0];if(!f)return;setSong(f);re();$('si').textContent='Es läuft dein eigener Song.';$('sx').hidden=false;try{(await idb()).transaction('t','readwrite').objectStore('t').put(f,'song')}catch(x){}};
  $('sx').onclick=async()=>{setSong(null);re();$('si').textContent='Es läuft der eingebaute Beat.';$('sx').hidden=true;try{(await idb()).transaction('t','readwrite').objectStore('t').delete('song')}catch(x){}};$('sc').onclick=()=>dlg.close()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)musik(false);else if(!$('koeder').hidden&&ac)musik(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musik(false);else if((!$('koeder').hidden||!$('crew').hidden)&&ac)musik(true)});
 
 /* ---------- 3D-Köder ---------- */
 let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.outputEncoding=THREE.sRGBEncoding;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.1;$('stage').prepend(gl.domElement)}catch(e){}
@@ -192,28 +226,29 @@ function model(l){if(!l.foto)return build(l);const g=new THREE.Group(),r=l.fr||2
 function show(l,d){hold.clear();mh.clear();cur=model(l);const c=cur.clone();c.traverse(o=>o.renderOrder=-2);hold.add(cur);mh.add(c);rot=l.foto?0:HOME;tilt=l.foto?0:.06;vel=0;slide=calm?0:d*2.4}
 const thumbs={},tkey=l=>[l.id,l.t,l.c1,l.c2,l.m,l.kV>.03,(l.foto||'').length].join();
 function thumb(l){if(l.foto)return l.foto;const k=tkey(l);if(thumbs[k])return thumbs[k];if(!gl)return'';const m=build(l),c2=new THREE.PerspectiveCamera(22,2,.1,50);c2.position.set(.7,.7,5.5);c2.lookAt(-.08,-.1,0);m.rotation.y=.28;const V=[hold,mir,room,veil];V.forEach(o=>o.visible=false);sc.add(m);const pr=gl.getPixelRatio();gl.setPixelRatio(1);gl.setSize(220,110,false);gl.render(sc,c2);thumbs[k]=gl.domElement.toDataURL();sc.remove(m);V.forEach(o=>o.visible=true);gl.setPixelRatio(pr);fit();return thumbs[k]}
-function fit(){const w=$('stage').clientWidth,h=$('stage').clientHeight;if(!gl||!w)return;gl.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(5.6,4.4/Math.tan(15*Math.PI/180)/2/cam.aspect);cam.position.set(0,.1*d,d);cam.lookAt(0,-.3,0);cam.updateProjectionMatrix();gl.render(sc,cam)}
-new ResizeObserver(fit).observe($('stage'));
-function frame(){if($('koeder').hidden||!gl)return;if(!drag){rot+=vel;vel*=.92}slide*=.8;for(const h of[hold,mh]){h.rotation.set(tilt,rot,0,'XYZ');h.position.x=slide}gl.render(sc,cam)}
+function fit(){const cr=!$('crew').hidden,st=$(cr?'cstage':'stage'),w=st.clientWidth,h=st.clientHeight;if(!gl||!w)return;if(gl.domElement.parentNode!==st)st.prepend(gl.domElement);gl.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(5.6,4.4/Math.tan(15*Math.PI/180)/2/cam.aspect);if(cr){const e=Math.max(6.1,2.3/Math.tan(15*Math.PI/180)/2/cam.aspect);cam.position.set(0,.5,e);cam.lookAt(0,.06,0)}else{cam.position.set(0,.1*d,d);cam.lookAt(0,-.3,0)}cam.updateProjectionMatrix();gl.render(sc,cam)}
+{const o=new ResizeObserver(fit);o.observe($('stage'));o.observe($('cstage'))}
+function frame(){if(($('koeder').hidden&&$('crew').hidden)||!gl)return;if(!drag){rot+=vel;vel*=.92}slide*=.8;for(const h of[hold,mh]){h.rotation.set(tilt,rot,0,'XYZ');h.position.x=slide}gl.render(sc,cam)}
 const loop=t=>{frame(t);requestAnimationFrame(loop)};
 if(gl){const c=gl.domElement;c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};vel=0;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;rot+=dx*.011;vel=dx*.004;tilt=clamp(tilt+(e.clientY-drag.y)*.006,-.6,.9);drag={x:e.clientX,y:e.clientY}};c.onpointerup=c.onpointercancel=()=>drag=null}
 
 /* ---------- Köder ---------- */
-const shown=()=>D.lures.filter(l=>D.filter<0||l.o===D.filter);
+const shown=()=>D.lures.filter(l=>D.filter<0||(l.o===D.filter&&(!D.box||l.b===D.box))),wo=l=>{const b=D.boxes.find(b=>b.id===l.b);return b.n+' von '+D.crew[l.o]};
 function strip(){$('strip').innerHTML=shown().map(x=>`<button data-l="${x.id}" aria-pressed="${x.id===D.sel}"><img src="${thumb(x)}" alt=""><span>${esc(x.n)}</span></button>`).join('')}
 function stats(){const l=L(D.sel);if(!l)return;const k=D.slots.indexOf(l.id),r=k>=0?S.rods[k]:{L:30,lead:0},z=depth(l,r);
- $('sub').textContent=TY[l.t]+(k>=0?`, montiert an Rute ${k+1}`:`, in der Box von ${D.crew[l.o]}`);
+ $('sub').textContent=TY[l.t]+(k>=0?`, montiert an Rute ${k+1}`:`, in ${wo(l)}`);
  $('stats').innerHTML=[['Lauftiefe',fm(z)+' m',z/25,`${r.L} m Schnur, ${r.lead} g Blei`],['Länge',l.cm+' cm',l.cm/40,l.u?'':'geschätzt'],['Gewicht',l.g?l.g+' g':'offen',l.g/120,l.g?'':'noch eintragen']].map(([a,b,p,c])=>`<div><span class="dim">${a}</span><div class="num">${b}</div><i><b style="width:${clamp(p,0,1)*100}%"></b></i><span class="dim">${c}</span></div>`).join('');
  $('inf').innerHTML=l.i?esc(l.i)+(l.u?` <a href="${esc(l.u)}">Bilder und Daten</a>`:''):''}
 function koeder(d=0,anim=true){const Q=shown();if(Q.length&&!Q.some(l=>l.id===D.sel))D.sel=Q[0].id;const l=Q.length?L(D.sel):null;
- $('crewf').innerHTML=['Alle',...D.crew].map((c,i)=>`<button data-f="${i-1}" aria-pressed="${D.filter===i-1}">${esc(c)} <span style="opacity:.6;font-weight:400;margin-left:3px">${i?D.lures.filter(x=>x.o===i-1).length:D.lures.length}</span></button>`).join('');strip();
+ $('crewf').innerHTML=['Alle',...D.crew].map((c,i)=>`<button data-f="${i-1}" aria-pressed="${D.filter===i-1}">${esc(c)} <span style="opacity:.6;font-weight:400;margin-left:3px">${i?D.lures.filter(x=>x.o===i-1).length:D.lures.length}</span></button>`).join('');
+ $('boxf').hidden=D.filter<0;$('boxf').innerHTML=D.filter<0?'':[{id:'',n:'Alle Boxen'},...D.boxes.filter(b=>b.o===D.filter)].map(b=>`<button data-x="${b.id}" aria-pressed="${(D.box||'')===b.id}"${b.c?` style="border-left:6px solid ${b.c}"`:''}>${esc(b.n)}</button>`).join('');strip();
  for(const b of['mount','edit','prev','next'])$(b).disabled=!l;hold.visible=mir.visible=!!l;$('ph').hidden=!l;
  if(!l){$('nm').textContent='Leere Box';$('sub').textContent='Mit «+ Neu» den ersten Köder erfassen.';$('stats').innerHTML=$('inf').innerHTML='';return}
  $('nm').textContent=l.n.replace(/-/g,'\u2011');$('ph').textContent=l.foto?'Foto ersetzen':'Platzhalter: Foto aufnehmen';stats();if(anim)show(l,d);const b=$('strip').querySelector('[aria-pressed=true]');if(b)$('strip').scrollLeft=b.offsetLeft-$('strip').offsetLeft-$('strip').clientWidth/2+44}
 const step=d=>{const Q=shown(),i=Q.findIndex(l=>l.id===D.sel);if(Q.length){fx('next');D.sel=Q[(i+d+Q.length)%Q.length].id;save();koeder(d)}};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('koeder').hidden||dlg.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
-$('crewf').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f!=null){fx('nav');D.filter=+f;save();koeder(1)}};$('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(b&&b.dataset.l!==D.sel){fx('next');D.sel=b.dataset.l;save();koeder(1)}};
+$('crewf').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f!=null){fx('nav');D.filter=+f;D.box=null;save();koeder(1)}};$('boxf').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(x!=null){fx('nav');D.box=x||null;save();koeder(1)}};$('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(b&&b.dataset.l!==D.sel){fx('next');D.sel=b.dataset.l;save();koeder(1)}};
 // Foto: verkleinern und einfarbigen Hintergrund vom Rand her entfernen
 async function photo(file,cut=true){const b=await createImageBitmap(file),k=Math.min(1,560/Math.max(b.width,b.height)),w=b.width*k|0,h=b.height*k|0,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,w,h);let box=[0,0,w,h];
  if(cut){const im=x.getImageData(0,0,w,h),p=im.data,seen=new Uint8Array(w*h),q=[];const add=(i,r,g,bl,t)=>{if(seen[i])return;const j=i*4;if(Math.abs(p[j]-r)+Math.abs(p[j+1]-g)+Math.abs(p[j+2]-bl)<t){seen[i]=1;q.push(i)}};let R=0,G=0,B=0,n=0;for(let i=0;i<w;i++)for(const y of[0,h-1]){const j=(y*w+i)*4;R+=p[j];G+=p[j+1];B+=p[j+2];n++}for(let y=0;y<h;y++)for(const i of[0,w-1]){const j=(y*w+i)*4;R+=p[j];G+=p[j+1];B+=p[j+2];n++}R/=n;G/=n;B/=n;
@@ -221,19 +256,21 @@ async function photo(file,cut=true){const b=await createImageBitmap(file),k=Math
   while(q.length){const i=q.pop(),j=i*4,a=p[j],g=p[j+1],e=p[j+2],X=i%w;const t=(m)=>{if(seen[m])return;const o=m*4;if(Math.abs(p[o]-a)+Math.abs(p[o+1]-g)+Math.abs(p[o+2]-e)<24&&Math.abs(p[o]-R)+Math.abs(p[o+1]-G)+Math.abs(p[o+2]-B)<150){seen[m]=1;q.push(m)}};if(X)t(i-1);if(X<w-1)t(i+1);if(i>=w)t(i-w);if(i<w*(h-1))t(i+w)}
   let s=0,x0=w,y0=h,x1=0,y1=0;for(let i=0;i<w*h;i++)if(seen[i])s++;else{const X=i%w,Y=i/w|0;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
   if(s>w*h*.12&&s<w*h*.975){for(let i=0;i<w*h;i++)if(seen[i])p[i*4+3]=0;x.putImageData(im,0,0);box=[x0,y0,x1-x0+1,y1-y0+1]}}
- const o=document.createElement('canvas');o.width=box[2];o.height=box[3];o.getContext('2d').drawImage(c,...box,0,0,box[2],box[3]);return{foto:o.toDataURL('image/webp',.85),fr:box[2]/box[3]}}
+ const o=document.createElement('canvas');o.width=box[2];o.height=box[3];o.getContext('2d').drawImage(c,...box,0,0,box[2],box[3]);
+ // Safari kann kein WebP schreiben. Damit das Foto in den gemeinsamen Speicher passt, wird es wenn nötig kleiner
+ let z=o,u;for(;;){u=z.toDataURL('image/webp',.85);if(!cut&&!u.startsWith('data:image/webp'))u=z.toDataURL('image/jpeg',.85);if(u.length<4e5||z.width<80)break;const q=document.createElement('canvas');q.width=z.width*.8|0;q.height=Math.max(1,z.height*.8|0);q.getContext('2d').drawImage(z,0,0,q.width,q.height);z=q}return{foto:u,fr:box[2]/box[3]}}
 $('ph').onclick=()=>$('cam').click();$('cam').onchange=async e=>{const f=e.target.files[0],l=L(D.sel);e.target.value='';if(!f||!l)return;try{Object.assign(l,await photo(f));save();fx('ok');koeder(1);toast('Foto gespeichert')}catch(x){toast('Dieses Bild lässt sich nicht lesen. Nimm ein JPG oder PNG.')}};
 $('mount').onclick=()=>{fx('nav');const l=L(D.sel);dlg.innerHTML=`<h2>An welche Rute?</h2><div class="pick">${D.slots.map((s,i)=>`<button data-s="${i}"><span class="num">${i+1}</span><span>${POS[i]}<br><span class="dim">${s&&L(s)?'jetzt '+esc(L(s).n):'frei'}, läuft dann auf ${fm(depth(l,S.rods[i]))} m</span></span></button>`).join('')}<button data-x style="display:block;text-align:center">Abbrechen</button></div>`;dlg.showModal();
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s!=null){const i=+b.dataset.s;D.slots=D.slots.map(s=>s===l.id?null:s);D.slots[i]=l.id;push(l,i);save();fx('ok');koeder(0,false);toast(`Montiert an Rute ${i+1}`,'Im Simulator zeigen',()=>{go('sim');send({k:'pick',i})})}dlg.close()}};
-function form(l){fx('nav');const n=!l;l=l||{n:'',o:Math.max(0,D.filter),t:'wobbler',cm:12,g:0,c1:'#2f8f5b',c2:'#f2e9c0',m:0,f:'Hecht'};let neu=null;const op=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
- dlg.onclick=null;dlg.innerHTML=`<h2>${n?'Neuer Köder':'Köder bearbeiten'}</h2><form id="fo"><label class="w">Foto<input id="fp" type="file" accept="image/*" style="padding:8px!important"></label><label class="w c"><input id="fh" type="checkbox" checked>Hintergrund entfernen, klappt am besten auf einfarbiger Unterlage</label><label class="w">Name<input id="fn" required maxlength="40" value="${esc(l.n)}"></label><label>Box von<select id="fw">${op({...D.crew},l.o)}</select></label><label>Zielfisch<select id="ff">${op({Hecht:'Hecht',Forelle:'Forelle',Barsch:'Barsch'},l.f)}</select></label><label class="w">Typ<select id="ft">${op(TY,l.t)}</select></label><label>Länge in cm<input id="fc" type="number" min="1" max="60" step="any" inputmode="decimal" value="${l.cm}"></label><label>Gewicht in g<input id="fg" type="number" min="0" max="500" step="any" inputmode="decimal" value="${l.g||''}"></label><label class="w">Lauftiefe laut Packung in m, nur bei Schaufelködern<input id="fz" type="number" min="0" max="15" step="any" inputmode="decimal"></label><label>Farbe Rücken<input id="f1" type="color" value="${l.c1}"></label><label>Farbe Bauch<input id="f2" type="color" value="${l.c2}"></label><label class="w c"><input id="fm" type="checkbox" ${l.m?'checked':''}>Streifenmuster</label><button class="cta">Speichern</button><button type="button" id="fx">Abbrechen</button>${n?'':'<button type="button" id="fd" class="w">Köder löschen</button>'}</form>`;dlg.showModal();
+function form(l){fx('nav');const n=!l;l=l||{n:'',b:D.box||D.boxes.find(b=>b.o===Math.max(0,D.filter)).id,t:'wobbler',cm:12,g:0,c1:'#2f8f5b',c2:'#f2e9c0',m:0,f:'Hecht'};let neu=null;const op=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
+ dlg.onclick=null;dlg.innerHTML=`<h2>${n?'Neuer Köder':'Köder bearbeiten'}</h2><form id="fo"><label class="w">Foto<input id="fp" type="file" accept="image/*" style="padding:8px!important"></label><label class="w c"><input id="fh" type="checkbox" checked>Hintergrund entfernen, klappt am besten auf einfarbiger Unterlage</label><label class="w">Name<input id="fn" required maxlength="40" value="${esc(l.n)}"></label><label>Box<select id="fw">${op(Object.fromEntries(D.crew.flatMap((c,i)=>D.boxes.filter(b=>b.o===i).map(b=>[b.id,c+': '+b.n]))),l.b)}</select></label><label>Zielfisch<select id="ff">${op({Hecht:'Hecht',Forelle:'Forelle',Barsch:'Barsch'},l.f)}</select></label><label class="w">Typ<select id="ft">${op(TY,l.t)}</select></label><label>Länge in cm<input id="fc" type="number" min="1" max="60" step="any" inputmode="decimal" value="${l.cm}"></label><label>Gewicht in g<input id="fg" type="number" min="0" max="500" step="any" inputmode="decimal" value="${l.g||''}"></label><label class="w">Lauftiefe laut Packung in m, nur bei Schaufelködern<input id="fz" type="number" min="0" max="15" step="any" inputmode="decimal"></label><label>Farbe Rücken<input id="f1" type="color" value="${l.c1}"></label><label>Farbe Bauch<input id="f2" type="color" value="${l.c2}"></label><label class="w c"><input id="fm" type="checkbox" ${l.m?'checked':''}>Streifenmuster</label><button class="cta">Speichern</button><button type="button" id="fx">Abbrechen</button>${n?'':'<button type="button" id="fd" class="w">Köder löschen</button>'}</form>`;dlg.showModal();
  $('fx').onclick=()=>dlg.close();if(!n){let q=0;$('fd').onclick=e=>{if(!q++){e.target.textContent='Wirklich löschen?';return}if(D.lures.length>1){D.lures=D.lures.filter(x=>x!==l);D.slots=D.slots.map(s=>s===l.id?null:s)}save();dlg.close();koeder()}}
  $('fo').onsubmit=async e=>{e.preventDefault();const t=$('ft').value,cm=+$('fc').value||l.cm,g=+$('fg').value||0,z=parseFloat($('fz').value),lip=t==='wobbler'||t==='glide',re=n||t!==l.t||cm!==l.cm||g!==l.g,f=$('fp').files[0];
   if(f)try{neu=await photo(f,$('fh').checked)}catch(x){toast('Das Foto lässt sich nicht lesen.')}
-  Object.assign(l,{n:$('fn').value.trim()||'Köder',o:+$('fw').value,t,cm,g,f:$('ff').value,c1:$('f1').value,c2:$('f2').value,m:$('fm').checked?1:0},neu||{});
+  Object.assign(l,{n:$('fn').value.trim()||'Köder',b:$('fw').value,o:D.boxes.find(b=>b.id===$('fw').value).o,t,cm,g,f:$('ff').value,c1:$('f1').value,c2:$('f2').value,m:$('fm').checked?1:0},neu||{});
   if(re){l.kD=clamp(cm*(t==='loeffel'?.04:.05),.15,3);l.kV=lip?.08:0;l.w=lip?0:t==='loeffel'?Math.max(.03,(g||14)*.00857):Math.max(.02,(g||cm*2)*(t==='otus'?.0008:.0033))}
   if(z>0&&lip){let a=0,b=5;for(let i=0;i<30;i++){const m=(a+b)/2;depth({...l,kV:m},{L:30,lead:0},2.25)<z?a=m:b=m}l.kV=a}
-  if(n){l.id='n'+Date.now().toString(36);D.lures.push(l);if(D.filter>=0)D.filter=l.o}D.sel=l.id;const i=D.slots.indexOf(l.id);if(i>=0)push(l,i);save();dlg.close();fx('ok');koeder(1)}}
+  if(n){l.id='n'+Date.now().toString(36);D.lures.push(l);}if(D.filter>=0&&D.filter!==l.o)D.filter=l.o;if(D.box&&D.box!==l.b)D.box=l.b;D.sel=l.id;const i=D.slots.indexOf(l.id);if(i>=0)push(l,i);save();dlg.close();fx('ok');koeder(1)}}
 $('new').onclick=()=>form();$('edit').onclick=()=>form(L(D.sel));
 
 /* ---------- Tipp ---------- */
@@ -242,29 +279,193 @@ function score(l){const w=D.wx,y=[];let p=0;const h=new THREE.Color(l.c1).getHSL
  if(l.f===w.fisch)ad(4,'passt zum Zielfisch');else p-=2;if(w.licht==='sonne'&&w.truebung==='klar'){if(!grell)ad(2,'natürliche Farbe bei klarem Wasser und Sonne')}else if(grell)ad(2,'kräftige Farbe bei wenig Licht');if(w.truebung==='trueb'&&soft)ad(1,'viel Druckwelle im trüben Wasser');if(w.licht==='bedeckt'&&hell)ad(1,'heller Bauch fällt bei bedecktem Himmel auf');
  if(w.temp==='6'){if(['shad','swimbait','glide','otus'].includes(l.t))ad(2,'ruhiger Lauf für träge Fische im kalten Wasser')}else if(l.t==='wobbler'||l.t==='loeffel')ad(1,'lebhafter Lauf für aktive Fische');if(w.wind==='stark'&&l.cm>=17)ad(1,'gross genug bei Wellen');return{l,p,y}}
 function tipp(){$('wx').innerHTML=Object.entries(WX).map(([k,[n,o]])=>`<label>${n}<select id="wx-${k}" data-w="${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${D.wx[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('');
- $('tips').innerHTML=D.lures.map(score).sort((a,b)=>b.p-a.p).slice(0,3).map(({l,y})=>`<div class="tip"><img src="${thumb(l)}" alt=""><div><h3>${esc(l.n)}</h3><p class="dim" style="margin:4px 0 8px">${esc(y.join(', ')||'kein starkes Argument')}. Box von ${esc(D.crew[l.o])}.</p><button data-g="${l.id}">Ansehen</button></div></div>`).join('')+'<p class="dim" style="padding-top:12px;border-top:1px solid var(--line)">Einfache Faustregeln. Mit einem Fangbuch lernt die App später aus euren eigenen Fängen.</p>'}
-$('wx').onchange=e=>{D.wx[e.target.dataset.w]=e.target.value;save();tipp()};$('tips').onclick=e=>{const g=e.target.dataset.g;if(g){D.sel=g;D.filter=-1;save();go('koeder')}};
-/* ---------- Crew ---------- */
-function crew(){$('pers').innerHTML=D.crew.map((c,i)=>{const b=D.lures.filter(l=>l.o===i);return`<div class="pers"><input id="cn${i}" data-c="${i}" value="${esc(c)}" maxlength="18" aria-label="Name"><button data-b="${i}">Box öffnen</button><div class="box">${b.map(l=>`<img src="${thumb(l)}" alt="${esc(l.n)}">`).join('')||'<span class="dim">Noch keine Köder</span>'}</div></div>`}).join('')}
-$('pers').oninput=e=>{D.crew[e.target.dataset.c]=e.target.value||'Person '+(+e.target.dataset.c+1);save()};$('pers').onclick=e=>{const b=e.target.dataset.b;if(b!=null){D.filter=+b;save();go('koeder')}};
-let rq=0;$('reset').onclick=e=>{if(!rq){rq=1;e.target.textContent='Wirklich alles zurücksetzen?';setTimeout(()=>{rq=0;e.target.textContent='Alles zurücksetzen'},4000);return}D=copy(START);save();crew()};
+ $('tips').innerHTML=D.lures.map(score).sort((a,b)=>b.p-a.p).slice(0,3).map(({l,y})=>`<div class="tip"><img src="${thumb(l)}" alt=""><div><h3>${esc(l.n)}</h3><p class="dim" style="margin:4px 0 8px">${esc(y.join(', ')||'kein starkes Argument')}. Liegt in ${esc(wo(l))}.</p><button data-g="${l.id}">Ansehen</button></div></div>`).join('')+'<p class="dim" style="padding-top:12px;border-top:1px solid var(--line)">Einfache Faustregeln. Mit einem Fangbuch lernt die App später aus euren eigenen Fängen.</p>'}
+$('wx').onchange=e=>{D.wx[e.target.dataset.w]=e.target.value;save();tipp()};$('tips').onclick=e=>{const g=e.target.dataset.g;if(g){D.sel=g;D.filter=-1;D.box=null;save();go('koeder')}};
+/* ---------- Crew: Charaktere und Köderboxen ---------- */
+const CHO={kopf:['Kopf',['Cap','Wollmütze','Fischerhut','Ohne']],haar:['Haare',['Kurz','Lang','Locken','Ohne']],bart:['Bart',['Ohne','Schnauz','Vollbart']],brille:['Brille',['Ohne','Sonnenbrille']],hand:['In der Hand',['Rute','Feumer','Nichts']]};
+const CHC={haut:['Haut',['#ffdcc2','#f0bd95','#d79a6c','#a86b43','#70432a']],haarc:['Haarfarbe',['#1d1714','#5a3a22','#a8713a','#e3bf72','#b5482a','#c9ced0']],hutc:['Hutfarbe',['#12893a','#15181b','#c83a2a','#2c62b8','#e0b23a','#e9e6dc']],jacke:['Jacke',['#23486b','#2c3639','#12893a','#c8662a','#7a2f3f','#c9b98f']],weste:['Weste',['#d9402a','#4dff7c','#f0b83c','#2c62b8','#e9e6dc','#15181b']]};
+const headAt=(g,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+function figur(f){const g=new THREE.Group(),A=(...a)=>headAt(g,...a),sp=(r,...a)=>new THREE.SphereGeometry(r,28,20,...a),m=(c,r=.6)=>MT(c,{roughness:r,clearcoat:.15});
+ const skin=m(f.haut,.5),jk=m(f.jacke),ws=m(f.weste,.45),ho=m('#27333f'),bk=m('#101315',.35),hr=m(f.haarc,.7),ht=m(f.hutc,.7),up=V3(0,1,0);
+ const limb=(a,b,r,mt)=>{const p=V3(...a),q=V3(...b),o=A(new THREE.CapsuleGeometry(r,p.distanceTo(q),6,16),mt,0,0,0);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(up,q.sub(p).normalize());return o};
+ for(const s of[1,-1]){limb([.15*s,.8,0],[.18*s,.24,0],.135,ho);A(sp(.17),bk,.19*s,.1,.07).scale.set(.85,.62,1.35);limb([.34*s,1.36,0],[.5*s,1.08,.06],.1,jk);limb([.5*s,1.08,.06],[.45*s,1.0,.32],.088,jk);A(sp(.1),skin,.44*s,1.0,.43);A(sp(.075),skin,.335*s,1.86,0)}
+ A(new THREE.CapsuleGeometry(.3,.4,8,24),jk,0,1.1,0).scale.set(1,1,.78);const w=A(new THREE.CylinderGeometry(.315,.335,.5,32),ws,0,1.12,0);w.scale.z=.82;for(const y of[.98,1.2]){const b=A(new THREE.CylinderGeometry(.338,.338,.045,32),bk,0,y,0);b.scale.z=.83;A(new THREE.BoxGeometry(.1,.07,.03),m('#d5dde0',.2),0,y,.285)}
+ limb([0,1.42,0],[0,1.55,0],.11,skin);A(sp(.34),skin,0,1.85,0).scale.set(1,1.02,.95);A(sp(.05),skin,0,1.81,.335);
+ for(const s of[1,-1]){A(sp(.05),bk,.125*s,1.9,.295).scale.set(.85,1.15,.5);A(sp(.015),m('#ffffff',.2),.125*s+.014,1.92,.322);const b=A(new THREE.CapsuleGeometry(.014,.08,4,8),hr,.125*s,1.985,.295);b.rotation.z=Math.PI/2-.14*s}
+ const mu=A(new THREE.TorusGeometry(.085,.014,8,20,Math.PI*.8),m('#7a3328'),0,1.755,.302);mu.rotation.z=Math.PI*1.1;
+ if(f.bart===1)for(const s of[1,-1]){const b=A(new THREE.CapsuleGeometry(.03,.08,4,10),hr,.055*s,1.765,.325);b.rotation.z=Math.PI/2+.3*s}
+ if(f.bart===2){const b=A(sp(.355,0,Math.PI*2,Math.PI*.6,Math.PI*.4),hr,0,1.845,.012);b.scale.set(1,1.12,1);b.material.side=2;mu.position.z=.345;mu.position.y=1.735;for(const s of[1,-1]){const c=A(new THREE.CapsuleGeometry(.026,.07,4,10),hr,.05*s,1.775,.325);c.rotation.z=Math.PI/2+.25*s}}
+ if(f.haar<3){const h=A(sp(.355,0,Math.PI*2,0,Math.PI*.52),hr,0,1.88,-.03);h.rotation.x=-.42;h.material.side=2}
+ if(f.haar===1){A(sp(.34),hr,0,1.68,-.13).scale.set(1.02,1.05,.62)}
+ if(f.haar===2)for(let i=0;i<34;i++){const a=i*2.4,t=Math.acos(1-(i+.5)/34*1.12),x=Math.sin(t)*Math.cos(a),z=Math.sin(t)*Math.sin(a),y=Math.cos(t);if(z>.35&&y<.62)continue;if(f.kopf<3&&y>.45)continue;A(sp(.088),hr,x*.35,1.89+y*.34,z*.34-.02)}
+ if(f.kopf===0){A(sp(.372,0,Math.PI*2,0,Math.PI/2),ht,0,1.99,-.015).scale.set(1,.82,1);const b=A(new THREE.CylinderGeometry(.27,.27,.03,32),ht,0,2.0,.4);b.scale.set(1,1,.95);b.rotation.x=.16}
+ if(f.kopf===1){A(sp(.378,0,Math.PI*2,0,Math.PI/2),ht,0,2.0,-.015).scale.set(1,1.02,1);const b=A(new THREE.TorusGeometry(.345,.052,12,36),ht,0,2.01,-.01);b.rotation.x=Math.PI/2;A(sp(.085),m('#e9e6dc',.9),0,2.42,-.015)}
+ if(f.kopf===2){A(new THREE.CylinderGeometry(.27,.365,.27,32),ht,0,2.14,-.015);const b=A(new THREE.CylinderGeometry(.35,.55,.11,36,1,true),ht,0,2.0,-.01);b.material=m(f.hutc,.7);b.material.side=2;A(new THREE.CylinderGeometry(.358,.37,.05,32),bk,0,2.045,-.015)}
+ if(f.brille===1){for(const s of[1,-1]){A(sp(.098),bk,.125*s,1.9,.305).scale.set(1.05,.78,.38);limb([.22*s,1.91,.27],[.335*s,1.91,.02],.012,bk)}A(new THREE.BoxGeometry(.08,.02,.02),bk,0,1.92,.335)}
+ if(f.hand===0){limb([-.44,.86,.45],[-.5,1.14,.44],.026,m('#b98a4e'));limb([-.5,1.14,.44],[-.86,2.45,.38],.011,m('#4dff7c',.3));const r=A(new THREE.CylinderGeometry(.055,.055,.09,18),STEEL(),-.4,1.02,.5);r.rotation.z=Math.PI/2}
+ if(f.hand===1){limb([-.42,.7,.46],[-.56,1.5,.42],.02,STEEL());const n=new THREE.Group();n.position.set(-.61,1.8,.4);n.rotation.z=.17;g.add(n);n.add(new THREE.Mesh(new THREE.TorusGeometry(.25,.016,8,32),STEEL()));const k=new THREE.Mesh(new THREE.SphereGeometry(.24,14,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:'#4dff7c',wireframe:true,transparent:true,opacity:.55}));k.rotation.x=-Math.PI/2;n.add(k)}
+ g.traverse(o=>{if(o.material?.color&&!o.material._l){o.material._l=1;o.material.color.convertSRGBToLinear()}});return g}
+const kopfB={};function kopfbild(f){const k=JSON.stringify(f);if(kopfB[k])return kopfB[k];if(!gl)return'';const g=figur(f),c=new THREE.PerspectiveCamera(24,1,.1,50);c.position.set(.7,2.05,2.6);c.lookAt(0,1.88,0);const V=[hold,mir,room,veil],W=V.map(o=>o.visible);V.forEach(o=>o.visible=false);sc.add(g);const pr=gl.getPixelRatio();gl.setPixelRatio(1);gl.setSize(96,96,false);gl.render(sc,c);kopfB[k]=gl.domElement.toDataURL();sc.remove(g);V.forEach((o,i)=>o.visible=W[i]);gl.setPixelRatio(pr);fit();return kopfB[k]}
+function zeigFigur(d){if(!gl)return;const f=figur(D.fig[D.who]);f.position.y=FY;hold.clear();mh.clear();hold.add(f);const c=f.clone();c.traverse(o=>o.renderOrder=-2);mh.add(c);hold.visible=mir.visible=true;tilt=0;if(d!==null){rot=.22;vel=0;slide=calm?0:d*2.4}}
+const inBox=b=>D.lures.filter(l=>l.b===b.id),rute=l=>D.slots.indexOf(l.id),boxen=i=>D.boxes.filter(b=>b.o===i),zahl=(n,a,b)=>n+' '+(n===1?a:b);
+let cEd=false;
+function crew(d=0){const i=D.who=clamp(D.who,0,D.crew.length-1),M=D.lures.filter(l=>l.o===i),B=boxen(i),out=M.filter(l=>rute(l)>=0).length;
+ $('cwho').innerHTML=D.crew.map((c,k)=>`<button data-w="${k}" aria-pressed="${k===i}"><img src="${kopfbild(D.fig[k])}" alt=""><span>${esc(c)}</span></button>`).join('')+(D.crew.length<8?'<button data-w="neu" aria-label="Neuer Charakter">+</button>':'');
+ $('cn').textContent=D.crew[i];$('cs').textContent=`${zahl(B.length,'Box','Boxen')}, ${zahl(M.length,'Köder','Köder')}, davon ${out} an der Rute`;zeigFigur(d);
+ $('cprev').hidden=$('cnext').hidden=D.crew.length<2;$('ced').textContent=cEd?'Fertig':'Charakter ändern';$('cbox').hidden=cEd;$('cedit').hidden=!cEd;
+ if(cEd){const f=D.fig[i];$('cedit').innerHTML=`<label class="fld">Name<input id="cname" maxlength="18" value="${esc(D.crew[i])}"></label>`+Object.entries(CHO).map(([k,[n,o]])=>`<div class="stp"><span class="dim">${n}</span><button data-k="${k}" data-d="-1" aria-label="${n} zurück">‹</button><b>${o[f[k]]}</b><button data-k="${k}" data-d="1" aria-label="${n} weiter">›</button></div>`).join('')+Object.entries(CHC).map(([k,[n,o]])=>`<div class="sw"><span class="dim">${n}</span><div>${o.map((c,q)=>`<button data-k="${k}" data-c="${c}" aria-label="${n} ${q+1}" aria-pressed="${f[k]===c}" style="background:${c}"></button>`).join('')}</div></div>`).join('')+`<div class="cbt"><button data-z="1">Zufall</button>${D.crew.length>1?'<button data-del="1">Charakter löschen</button>':''}</div>`}
+ else $('cboxes').innerHTML=B.map(b=>{const q=inBox(b),r=q.filter(l=>rute(l)>=0).length;return`<button class="kb" data-b="${b.id}" style="--bc:${b.c}"><span class="lid"></span><b>${esc(b.n)}</b><span class="dim">${q.length?`${q.length-r} drin${r?`, ${r} an der Rute`:''}`:'Leer'}</span><span class="mini">${q.slice(0,4).map(l=>`<img src="${thumb(l)}" alt="">`).join('')}</span></button>`}).join('')+'<button class="kb add" data-b="neu"><b>+ Neue Box</b></button>'}
+const wer=(i,d)=>{fx('next');D.who=(i+D.crew.length)%D.crew.length;cEd=false;save();crew(d)};
+$('cprev').onclick=()=>wer(D.who-1,-1);$('cnext').onclick=()=>wer(D.who+1,1);
+$('cwho').onclick=e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w==null)return;if(w!=='neu'){if(+w!==D.who)wer(+w,1);return}
+ D.crew.push('Person '+(D.crew.length+1));D.who=D.crew.length-1;D.fig[D.who]=zufall();norm();cEd=true;save();fx('ok');crew(1);$('cname').select()};
+$('ced').onclick=()=>{cEd=!cEd;fx(cEd?'nav':'ok');crew(null);$('crew').scrollTop=0};
+function zufall(){const f={},r=a=>a[Math.random()*a.length|0];for(const k in CHO)f[k]=Math.random()*CHO[k][1].length|0;for(const k in CHC)f[k]=r(CHC[k][1]);return f}
+$('cedit').oninput=e=>{if(e.target.id!=='cname')return;D.crew[D.who]=e.target.value.trim()||'Person '+(D.who+1);$('cn').textContent=D.crew[D.who];$('cwho').children[D.who].lastChild.textContent=D.crew[D.who];save()};
+let cDel=0;$('cedit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=D.fig[D.who],t=b.dataset;
+ if(t.del){const i=D.who;if(D.lures.some(l=>l.o===i)){toast('Zuerst die Köder in eine andere Box legen');return}if(Date.now()-cDel>4000){cDel=Date.now();b.textContent='Wirklich löschen?';return}
+  D.crew.splice(i,1);D.fig.splice(i,1);D.pid.splice(i,1);D.boxes=D.boxes.filter(x=>x.o!==i);for(const x of[...D.boxes,...D.lures])if(x.o>i)x.o--;D.filter=-1;D.box=null;D.who=0;cEd=false;norm();save();crew(-1);return}
+ if(t.z)Object.assign(f,zufall());else if(t.d)f[t.k]=(f[t.k]+ +t.d+CHO[t.k][1].length)%CHO[t.k][1].length;else if(t.c)f[t.k]=t.c;
+ fx('next');save();const y=$('crew').scrollTop,q=t.k?`[data-k="${t.k}"]`+(t.d?`[data-d="${t.d}"]`:`[data-c="${t.c}"]`):'[data-z]';crew(null);$('crew').scrollTop=y;$('cedit').querySelector(q)?.focus({preventScroll:true})};
+$('cboxes').onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;fx('nav');b==='neu'?boxForm():boxAuf(D.boxes.find(x=>x.id===b))};
+const zurBox=b=>{D.filter=b.o;D.box=b.id;save();go('koeder')};
+function boxAuf(b){const q=inBox(b);dlg.innerHTML=`<div class="bh" style="--bc:${b.c}"><h2>${esc(b.n)}</h2><p class="dim">${esc(D.crew[b.o])}, ${zahl(q.length,'Köder','Köder')}</p></div><div class="fach">${q.map(l=>{const r=rute(l);return`<button data-l="${l.id}" class="${r<0?'':'weg'}"><img src="${thumb(l)}" alt=""><span>${esc(l.n)}</span><small>${r<0?'In der Box':'An Rute '+(r+1)}</small></button>`}).join('')}<button data-n="1" class="leer">+ Köder</button></div><div class="cbt"><button data-u="1">Box ändern</button><button data-x="1" class="cta">Zu</button></div>`;dlg.showModal();
+ dlg.onclick=e=>{const t=e.target.closest('button')?.dataset;if(!t)return;dlg.close();if(t.u)return boxForm(b);if(t.l){D.sel=t.l;zurBox(b);fx('next')}if(t.n){zurBox(b);form()}}}
+const BC=['#4dff7c','#ff7a3c','#3da5ff','#f0c93c','#c06bff','#c9d3d2'];
+function boxForm(b){const n=!b,q=b?inBox(b).length:0;let c=b?.c||BC[boxen(D.who).length%BC.length];dlg.onclick=null;
+ dlg.innerHTML=`<h2>${n?'Neue Box':'Box ändern'}</h2><form id="bf"><label class="w">Name<input id="bn" required maxlength="24" value="${esc(b?.n||'Box '+(boxen(D.who).length+1))}"></label><div class="sw w"><span class="dim">Farbe</span><div id="bc">${BC.map((x,i)=>`<button type="button" data-c="${x}" aria-label="Farbe ${i+1}" aria-pressed="${x===c}" style="background:${x}"></button>`).join('')}</div></div>${n?'':`<label class="w">Gehört<select id="bo">${D.crew.map((x,i)=>`<option value="${i}" ${i===b.o?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`}<button class="cta">Speichern</button><button type="button" id="bx">Abbrechen</button>${n||q||boxen(b.o).length<2?'':'<button type="button" id="bd" class="w">Leere Box löschen</button>'}</form>`;dlg.showModal();if(n)$('bn').select();$('bx').onclick=()=>dlg.close();
+ $('bc').onclick=e=>{const x=e.target.dataset.c;if(x){c=x;[...$('bc').children].forEach(k=>k.setAttribute('aria-pressed',k.dataset.c===x))}};
+ const fertig=()=>{norm();save();dlg.close();fx('ok');crew(null)};
+ if($('bd'))$('bd').onclick=()=>{D.boxes=D.boxes.filter(x=>x!==b);if(D.box===b.id)D.box=null;fertig()};
+ $('bf').onsubmit=e=>{e.preventDefault();const t=$('bn').value.trim()||'Box';if(n)D.boxes.push({id:'b'+Date.now().toString(36),n:t,o:D.who,c});else{Object.assign(b,{n:t,c,o:+$('bo').value});if(D.box===b.id)D.filter=b.o}fertig()}}
+let rq=0;$('reset').onclick=e=>{if(!rq){rq=1;e.target.textContent='Wirklich alles zurücksetzen?';setTimeout(()=>{rq=0;e.target.textContent='Alles zurücksetzen'},4000);return}D=copy(START);basis=null;try{localStorage.removeItem(BKEY)}catch(x){}norm();save();cEd=false;crew(-1)};
 /* ---------- Boot ---------- */
 const CHK=['Schwimmwesten für alle an Bord','Ladezustand der Lithiumbatterien geprüft','Benzin reicht für hin und zurück','Positionslichter und Ankerlicht getestet','Weisse Kugel fürs Schleppen dabei','Fischereipatente und Bootsausweis dabei','Feumer, Zange und Messband bereit','Wetter und Sturmwarnung geprüft'];
 const TECH=[['Boot','Hensa Kabinenboot, «Grüäne Aff»'],['Aussenborder','Yamaha 6 PS mit Elektrostart'],['Bugmotor','Minn Kota, 12 V, 600 W'],['Versorgung','2 × Acconic LiFePO4, 12 V 100 Ah, parallel'],['Starterbatterie','12 V Blei'],['Solar','200 Wp auf dem Dach'],['Ladegerät','Votronic VBCS 30/20/250 CI am Steuerstand'],['Batterieanzeige','Victron BMV-712'],['Echolot','Humminbird APEX']];
 const FUSE=[['Batterien und Starter','D50'],['Minn Kota','C40'],['Votronic Booster','C32'],['Verteiler vorne','C20']];
 const dl=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
-function boot(){$('chk').innerHTML=CHK.map((c,i)=>`<label class="chk"><input type="checkbox" id="ck${i}" data-i="${i}" ${D.chk[i]?'checked':''}><span>${c}</span></label>`).join('');$('tech').innerHTML=dl(TECH);$('fuse').innerHTML=dl(FUSE);
+function boot(){unterlagen();$('chk').innerHTML=CHK.map((c,i)=>`<label class="chk"><input type="checkbox" id="ck${i}" data-i="${i}" ${D.chk[i]?'checked':''}><span>${c}</span></label>`).join('');$('tech').innerHTML=dl(TECH);$('fuse').innerHTML=dl(FUSE);
  $('notes').innerHTML=D.notes.map((n,i)=>`<div class="note"><b>${esc(n.t)}</b><button data-d="${i}">Löschen</button>${n.x?`<p style="grid-column:1/-1">${esc(n.x)}</p>`:''}${n.p?`<img src="${n.p}" alt="">`:''}</div>`).join('')}
 $('chk').onchange=e=>{D.chk[e.target.dataset.i]=e.target.checked;save()};$('chkr').onclick=()=>{D.chk={};save();boot()};
 $('notes').onclick=e=>{const i=e.target.dataset.d;if(i==null)return;if(e.target.dataset.q){D.notes.splice(+i,1);save();boot()}else{e.target.dataset.q=1;e.target.textContent='Wirklich?'}};
 $('addn').onclick=()=>{dlg.onclick=null;dlg.innerHTML=`<h2>Neuer Eintrag</h2><form id="no"><label class="w">Titel<input id="nt" required maxlength="60"></label><label class="w">Text<textarea id="nx" rows="4" style="padding:10px 14px"></textarea></label><label class="w">Foto<input id="np" type="file" accept="image/*" style="padding:8px!important"></label><button class="cta">Speichern</button><button type="button" id="nc">Abbrechen</button></form>`;dlg.showModal();$('nc').onclick=()=>dlg.close();
  $('no').onsubmit=async e=>{e.preventDefault();const n={t:$('nt').value.trim()||'Notiz',x:$('nx').value.trim()},f=$('np').files[0];if(f)try{n.p=(await photo(f,false)).foto}catch(x){}D.notes.push(n);save();dlg.close();boot()}};
 
+/* ---------- Unterlagen: PDFs und Fotos, nur auf diesem Gerät ---------- */
+const KAT={ausweis:'Ausweise und Bewilligungen',technik:'Technik und Anleitungen',vers:'Versicherung und Rechnungen',rest:'Anderes'};
+const ulDb=()=>new Promise((a,b)=>{const r=indexedDB.open('greenape-unterlagen',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+const ulDo=async(m,f)=>{const d=await ulDb();try{return await new Promise((a,b)=>{const t=d.transaction('d',m),q=f(t.objectStore('d'));t.oncomplete=()=>a(q&&q.result);t.onerror=t.onabort=()=>b(t.error)})}finally{d.close()}};
+const ulSize=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':fm(n/1e6)+' MB',ulIsPdf=d=>d.f.type==='application/pdf'||/\.pdf$/i.test(d.fn);
+const ulOpts=k=>Object.entries(KAT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('');
+let ulList=[];
+async function unterlagen(){try{ulList=(await ulDo('readonly',s=>s.getAll())).sort((a,b)=>a.n.localeCompare(b.n,'de'))}catch(e){$('docs').innerHTML='<p class="dim">Die Ablage lässt sich in diesem Browser nicht öffnen.</p>';return}
+ $('docs').innerHTML=Object.entries(KAT).map(([k,t])=>{const q=ulList.filter(d=>d.k===k);return q.length?`<h4>${t}</h4>`+q.map(d=>`<div class="doc"><button data-o="${d.id}"><b>${esc(d.n)}</b><span class="dim">${ulIsPdf(d)?'PDF':'Bild'}, ${ulSize(d.f.size)}</span></button><button data-e="${d.id}" aria-label="${esc(d.n)} bearbeiten">Ändern</button></div>`).join(''):''}).join('')||'<p class="dim" style="padding:10px 0">Noch keine Unterlagen auf diesem Gerät.</p>'}
+$('docs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=ulList.find(x=>x.id===(b.dataset.o||b.dataset.e));if(d)b.dataset.o?ulShow(d):ulEdit(d)};
+$('addd').onclick=()=>{dlg.onclick=null;dlg.innerHTML=`<h2>Unterlagen hinzufügen</h2><form id="uf"><label class="w">PDFs oder Fotos, auch mehrere<input id="ui" type="file" accept="application/pdf,image/*" multiple required style="padding:8px!important"></label><label class="w">Bereich<select id="uk">${ulOpts('ausweis')}</select></label><p class="dim w">Die Dateien bleiben auf diesem Gerät und werden nicht hochgeladen. Behalte die Originale.</p><button class="cta">Speichern</button><button type="button" id="uc">Abbrechen</button></form>`;dlg.showModal();$('uc').onclick=()=>dlg.close();
+ $('uf').onsubmit=async e=>{e.preventDefault();const F=[...$('ui').files],k=$('uk').value,gut=F.filter(f=>f.type.startsWith('image/')||f.type==='application/pdf'||/\.pdf$/i.test(f.name));if(!gut.length){toast('Bitte PDFs oder Fotos wählen');return}
+  try{await ulDo('readwrite',s=>{gut.forEach((f,i)=>s.put({id:Date.now().toString(36)+'-'+i,n:f.name.replace(/\.[^.]+$/,'').slice(0,80),fn:f.name,k,f}))});navigator.storage?.persist?.().catch(()=>{});toast(gut.length===1?'Unterlage gespeichert':gut.length+' Unterlagen gespeichert')}catch(x){toast('Speichern ging nicht. Vielleicht ist der Speicher voll.')}
+  dlg.close();unterlagen()}};
+function ulEdit(d){dlg.onclick=null;dlg.innerHTML=`<h2>Unterlage ändern</h2><form id="uf"><label class="w">Name<input id="un" required maxlength="80" value="${esc(d.n)}"></label><label class="w">Bereich<select id="uk">${ulOpts(d.k)}</select></label><button class="cta">Speichern</button><button type="button" id="uc">Abbrechen</button><button type="button" id="ud" class="w">Von diesem Gerät löschen</button></form>`;dlg.showModal();$('uc').onclick=()=>dlg.close();
+ const run=async f=>{try{await ulDo('readwrite',f)}catch(x){toast('Das hat nicht geklappt. Versuche es nochmals.')}dlg.close();unterlagen()};
+ $('uf').onsubmit=e=>{e.preventDefault();const n=$('un').value.trim()||d.n,k=$('uk').value;run(s=>s.put({...d,n,k}))};
+ let q=0;$('ud').onclick=e=>{if(!q++){e.target.textContent='Wirklich löschen?';return}run(s=>{s.delete(d.id)})}}
+// Anzeige in der App selbst, damit PDFs auf jedem Handy auch ohne Empfang aufgehen
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/';let ulLib=null;
+const ulPdfjs=()=>ulLib||(ulLib=(async()=>{await new Promise((a,b)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=a;s.onerror=b;document.head.append(s)});
+ const r=await fetch(PDFJS+'pdf.worker.min.js');if(!r.ok)throw 0;pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.blob()],{type:'text/javascript'}));return pdfjsLib})().catch(e=>{ulLib=null;throw e}));
+async function ulShow(d){const vw=$('vw'),pg=$('vp');let zoom=1,doc=null,io=null,url=null,zu=false;
+ $('vn').textContent=d.n;pg.innerHTML='<p class="dim">Wird geöffnet …</p>';vw.showModal();
+ vw.onclose=()=>{zu=true;io?.disconnect();doc?.destroy();if(url)URL.revokeObjectURL(url);pg.innerHTML=''};$('vx').onclick=()=>vw.close();
+ $('vs').onclick=async()=>{const f=new File([d.f],d.fn,{type:d.f.type||'application/pdf'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:d.n})}catch(e){}}else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=d.fn;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)}};
+ const fehler=t=>{if(!zu)pg.innerHTML=`<p>${t}</p>`};
+ let draw=()=>{};const setZoom=z=>{z=clamp(z,1,4);if(z===zoom)return;const y=(pg.scrollTop+pg.clientHeight/2)/pg.scrollHeight;zoom=z;draw();pg.scrollTop=y*pg.scrollHeight-pg.clientHeight/2;pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2};
+ $('vi').onclick=()=>setZoom(zoom*1.5);$('vo').onclick=()=>setZoom(zoom/1.5);
+ if(!ulIsPdf(d)){url=URL.createObjectURL(d.f);const im=new Image();im.alt=d.n;im.onerror=()=>fehler('Dieses Bildformat kann der Browser nicht anzeigen. Mit «Teilen» öffnest du es in einer anderen App.');draw=()=>{im.style.width=zoom*100+'%'};draw();im.src=url;pg.replaceChildren(im);return}
+ let lib;try{lib=await ulPdfjs()}catch(e){fehler('Die PDF-Anzeige ist noch nicht gespeichert. Öffne die App einmal mit Empfang.');return}
+ try{const x=await lib.getDocument({data:new Uint8Array(await d.f.arrayBuffer()),isEvalSupported:false}).promise;if(zu){x.destroy();return}doc=x;const v=(await doc.getPage(1)).getViewport({scale:1});let ratio=v.height/v.width;
+  draw=()=>{io?.disconnect();const w=Math.floor((pg.clientWidth-16)*zoom);io=new IntersectionObserver(E=>E.forEach(e=>{const b=e.target;if(!e.isIntersecting){b.job?.cancel();b.job=null;b.on=false;b.replaceChildren();return}if(b.on)return;b.on=true;
+     doc.getPage(+b.dataset.n).then(p=>{if(!b.on||zu)return;const o=p.getViewport({scale:1}),k=Math.min(2,devicePixelRatio||1)*w/o.width,vp=p.getViewport({scale:Math.min(k,Math.sqrt(16e6/(o.width*o.height)))}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;b.style.height=w*o.height/o.width+'px';b.replaceChildren(c);b.job=p.render({canvasContext:c.getContext('2d'),viewport:vp});return b.job.promise}).catch(()=>{})}),{root:pg,rootMargin:'500px 0px'});
+   pg.replaceChildren(...Array.from({length:doc.numPages},(_,i)=>{const b=document.createElement('div');b.className='pp';b.dataset.n=i+1;b.style.cssText=`width:${w}px;height:${w*ratio}px`;return b}));[...pg.children].forEach(b=>io.observe(b))};draw()}
+ catch(e){fehler(e?.name==='PasswordException'?'Dieses PDF ist mit einem Passwort geschützt. Mit «Teilen» öffnest du es in einer anderen App.':'Dieses PDF lässt sich nicht lesen. Mit «Teilen» öffnest du es in einer anderen App.')}}
+
+/* ---------- Startbildschirm und offline ---------- */
+const solo=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let pwaAsk=null,pwaNeu=null,pwaState=location.protocol==='https:'||/[?&]sw\b/.test(location.search)?'lädt':'aus';
+function pwa(){const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ $('offs').textContent={aus:'Vorschau auf dem Computer. Der Offline-Speicher ist hier ausgeschaltet.','lädt':'Die App wird für unterwegs gespeichert. Bitte kurz mit Empfang offen lassen.',ok:'Bereit für den See: Die App startet auch ohne Empfang.',fehler:'Noch nicht für unterwegs gespeichert. Öffne die App nochmals mit gutem Empfang.'}[pwaState]
+  +(solo||pwaState==='aus'||pwaAsk?'':ios?' Auf den Startbildschirm: in Safari auf Teilen tippen, dann «Zum Home-Bildschirm».':' Auf den Startbildschirm: Browser-Menü mit den drei Punkten öffnen, dann «Zum Startbildschirm hinzufügen».');
+ $('inst').hidden=!pwaAsk||solo;$('upd').hidden=!pwaNeu}
+const pwaLoad=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});pwaNeu.postMessage('neue-version')};
+$('upd').onclick=pwaLoad;$('inst').onclick=async()=>{const a=pwaAsk;pwaAsk=null;a.prompt();await a.userChoice;pwa()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaAsk=e;pwa()});addEventListener('appinstalled',()=>{pwaAsk=null;pwa();toast('Die App liegt jetzt auf dem Startbildschirm')});
+(async()=>{pwa();if(pwaState==='aus')return;try{const s=navigator.serviceWorker,r=await s.register('sw.js',{updateViaCache:'none'});
+ const fresh=w=>{pwaNeu=w;pwa();toast('Neue Version bereit','Neu laden',pwaLoad)},watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&s.controller)fresh(w);if(w.state==='redundant'&&!r.active){pwaState='fehler';pwa()}});
+ if(r.waiting&&s.controller)fresh(r.waiting);watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));
+ s.ready.then(()=>{pwaState='ok';pwa()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+ if(solo)navigator.storage?.persist?.().catch(()=>{})}catch(e){pwaState='fehler';pwa()}})();
+
 /* ---------- Navigation ---------- */
-const PG={sim:['Simulator',()=>{}],koeder:['Köder',()=>{fit();koeder(1)}],tipp:['Tipp',tipp],crew:['Crew',crew],boot:['Boot',boot]};
+const PG={sim:['Simulator',()=>{}],koeder:['Köder',()=>{fit();koeder(1)}],tipp:['Tipp',tipp],crew:['Crew',()=>{cEd=false;fit();crew(1)}],boot:['Boot',boot]};
 $('nav').innerHTML=Object.entries(PG).map(([k,[n]])=>`<button data-p="${k}"><span>${n}</span></button>`).join('');
-function go(p,h=true){if(!PG[p])p='sim';for(const k in PG)$(k).hidden=k!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(h)try{history.replaceState(null,'','#'+p)}catch(e){}PG[p][1]();if(p!=='sim'&&p!=='koeder')$(p).scrollTop=0;if(ac||h)musik(p==='koeder')}
+function go(p,h=true){if(!PG[p])p='sim';for(const k in PG)$(k).hidden=k!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(h)try{history.replaceState(null,'','#'+p)}catch(e){}PG[p][1]();if(p!=='sim'&&p!=='koeder')$(p).scrollTop=0;if(ac||h)musik(p==='koeder'||p==='crew')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-p]');if(b){fx('nav');go(b.dataset.p)}};addEventListener('hashchange',()=>go(location.hash.slice(1),false));
-go(location.hash.slice(1)||'sim',false);requestAnimationFrame(loop);window.__e={D,go,step,frame,photo,depth,beat,get rot(){return rot},state:()=>S};
-}
+go(location.hash.slice(1)||'sim',false);requestAnimationFrame(loop);
+/* ---------- Gemeinsamer Speicher der Crew (Firebase) ---------- */
+// Diese Angaben sind nicht geheim. Geschützt wird mit der Anmeldung und den Regeln in Firebase.
+const FB={apiKey:'AIzaSyAl3d8VVBcLD4c3JzzJJjAv3lCT2Doh5YU',authDomain:'greenape-app.firebaseapp.com',projectId:'greenape-app',appId:'1:425643664936:web:87f348e9e7b3f15d51b71d'},FBV='https://www.gstatic.com/firebasejs/12.8.0/firebase-';
+// Jedes Teil (Person p_, Box b_, Köder l_, Rute s_, Häkchen c_, Notiz n_) ist ein eigener Eintrag.
+// basis = Prüfsummen des zuletzt mit dem Server gleichen Stands. Weicht ein Teil davon ab, wurde es hier geändert.
+const BKEY='greenape-abgleich',KKEY='greenape-konto';let fbP=null,fb=null,nutzer=null,basis=null,sent={},letzter=null,ab=null,fbT=0,netz=false,sperre=false,fbErr='',spaet=null;
+// Ohne eigene gespeicherte Daten nie mit einer alten basis vergleichen, sonst sähe es aus, als wäre alles gelöscht worden
+try{if(geladen)basis=JSON.parse(localStorage.getItem(BKEY))}catch(e){}
+const kanon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):istFoto(v)?fkey(v):v),summe=o=>o===undefined?undefined:hash(kanon(o));
+const summen=m=>Object.fromEntries(Object.entries(m).map(([k,v])=>[k,summe(v)])),basisSpeichern=()=>{try{localStorage.setItem(BKEY,JSON.stringify(basis))}catch(e){}};
+function flach(){const m={};D.crew.forEach((n,i)=>m['p_'+D.pid[i]]={n,fig:D.fig[i]});for(const b of D.boxes)m['b_'+b.id]={n:b.n,c:b.c,p:D.pid[b.o]};
+ for(const l of D.lures){const{id,o,...r}=l;if(!r.foto&&fehlt.has(l))r.foto=fehlt.get(l);m['l_'+id]=r}
+ D.slots.forEach((s,i)=>m['s_'+i]={l:s||null});for(const k in D.chk)if(D.chk[k])m['c_'+k]={v:true};for(const n of D.notes){const{id,...r}=n;if(!r.p&&fehlt.has(n))r.p=fehlt.get(n);m['n_'+id]=r}return m}
+// Änderungen der anderen übernehmen. Bestehende Objekte bleiben dieselben, damit ein offenes Formular weiter stimmt
+function ein(A){const m=flach(),wer=D.pid[D.who],fil=D.filter>=0?D.pid[D.filter]:null;for(const[k,v]of A)if(v)m[k]=v;else delete m[k];
+ const teil=p=>Object.keys(m).filter(k=>k.startsWith(p)).map(k=>k.slice(2)).sort(),P=teil('p_'),K=teil('l_');if(!P.length||!K.length)return false;
+ const auf=(q,p,id)=>{const o=q.find(x=>x.id===id)||{},f=fehlt.get(o);for(const k in o)delete o[k];Object.assign(o,{id},m[p+id]);for(const k of['foto','p'])if(typeof o[k]==='string'&&o[k].startsWith('db:')){delete o[k];if(f)fehlt.set(o,f)}else if(istFoto(o[k]))fehlt.delete(o);return o};
+ D.pid=P;D.crew=P.map(p=>m['p_'+p].n);D.fig=P.map(p=>m['p_'+p].fig);
+ D.boxes=teil('b_').map(id=>{const{p,...b}={id,...m['b_'+id]};return Object.assign(D.boxes.find(x=>x.id===id)||{},b,{o:P.indexOf(p)})});
+ D.lures=K.map(id=>{const l=auf(D.lures,'l_',id),b=D.boxes.find(b=>b.id===l.b);l.o=b?b.o:0;return l});D.notes=teil('n_').map(id=>auf(D.notes,'n_',id));
+ D.slots=D.slots.map((_,i)=>m['s_'+i]?.l||null);D.chk=Object.fromEntries(teil('c_').map(k=>[k,true]));D.who=Math.max(0,P.indexOf(wer));D.filter=fil===null?-1:P.indexOf(fil);norm();
+ const X=new Set(A.map(a=>a[0]));D.slots.forEach((s,i)=>{if(s&&L(s)&&(X.has('s_'+i)||X.has('l_'+s)))simDa?push(L(s),i):offen.add(i)});schreib();zeige(X);return true}
+function zeige(X){const a=document.activeElement;if(dlg.open||$('vw').open||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'){spaet=new Set([...(spaet||[]),...X]);return}spaet=null;
+ if(!$('koeder').hidden)koeder(0,!L(D.sel)||X.has('l_'+D.sel));else if(!$('crew').hidden){const y=$('crew').scrollTop;crew(null);$('crew').scrollTop=y}else if(!$('tipp').hidden)tipp();else if(!$('boot').hidden)boot()}
+const nachholen=()=>setTimeout(()=>{if(spaet)zeige(spaet)},60);dlg.addEventListener('close',nachholen);$('vw').addEventListener('close',nachholen);document.addEventListener('focusout',nachholen);
+function abgleich(s){letzter=s;netz=!s.metadata.fromCache;const R={};s.forEach(d=>R[d.id]=d);const l=summen(flach());
+ if(!basis){if(!netz)return anz();basis={};
+  // Erstes Verbinden: Liegt schon etwas im gemeinsamen Speicher, gilt dieses. Selber erfasste Teile kommen dazu
+  if(s.size)for(const k in l)if(R[k]||/^([sc]_|[pb]_[b-p]?[0-2]$)/.test(k)||START.lures.some(x=>'l_'+x.id===k))basis[k]=l[k]}
+ const N={...basis},A=[];for(const k of new Set([...Object.keys(R),...Object.keys(l),...Object.keys(basis)])){const d=R[k];if(d?d.metadata.hasPendingWrites:!netz)continue;
+  const v=d?.data(),r=summe(v);if(r===l[k]){if(r===undefined)delete N[k];else N[k]=r;if(v&&(v.foto||v.p)&&[...D.lures,...D.notes].some(o=>fehlt.has(o)&&k.slice(2)===o.id))A.push([k,v])}
+  else if(l[k]===basis[k]){A.push([k,v]);if(r===undefined)delete N[k];else N[k]=r}}
+ if(!A.length||ein(A)){basis=N;basisSpeichern()}senden();anz()}
+function offeneTeile(){const m=flach(),l=summen(m),b=basis||{};return[m,l,[...new Set([...Object.keys(l),...Object.keys(b),...Object.keys(sent)])].filter(k=>(k in sent?sent[k]:b[k]||'weg')!==(l[k]||'weg'))]}
+function senden(){clearTimeout(fbT);fbT=0;if(!nutzer||!basis||sperre)return;const[m,l,K]=offeneTeile(),R='pblscn',f=fb.f;K.sort((a,b)=>(a in m?0:1)-(b in m?0:1)||(R.indexOf(a[0])-R.indexOf(b[0]))*(a in m?1:-1));
+ for(let i=0;i<K.length;i+=12){const T=K.slice(i,i+12),w=f.writeBatch(fb.db),alt={};let p;
+  try{for(const k of T){const z=f.doc(fb.db,'teile',k);alt[k]=sent[k]=l[k]||'weg';if(!m[k]){w.delete(z);continue}const o=JSON.parse(JSON.stringify(m[k]));let halb=false;for(const q of['foto','p'])if(typeof o[q]==='string'&&o[q].startsWith('db:')){delete o[q];halb=true}halb?w.set(z,o,{merge:true}):w.set(z,o)}p=w.commit()}catch(e){p=Promise.reject(e)}
+  p.then(()=>{for(const k of T)if(sent[k]===alt[k]){delete sent[k];if(alt[k]==='weg')delete basis[k];else basis[k]=alt[k]}basisSpeichern();if(letzter)abgleich(letzter)},
+   e=>{for(const k of T)if(sent[k]===alt[k])delete sent[k];sperre=true;fbErr='Etwas liess sich nicht hochladen. Es bleibt auf diesem Gerät gespeichert und wird bei der nächsten Änderung nochmals versucht.';console.warn('Abgleich',e.code||e.message);anz()})}
+ anz()}
+function fbBald(){sperre=false;fbErr='';if(!nutzer)return;clearTimeout(fbT);fbT=setTimeout(senden,500)}
+addEventListener('pagehide',()=>{if(fbT)senden()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&fbT)senden()});
+const fbLaden=()=>fbP||(fbP=(async()=>{const[a,u,f]=await Promise.all(['app','auth','firestore'].map(m=>import(FBV+m+'.js'))),app=a.initializeApp(FB),au=u.initializeAuth(app,{persistence:u.indexedDBLocalPersistence});au.languageCode='de';
+ fb={u,f,au,db:f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})};
+ u.onAuthStateChanged(au,x=>{ab?.();ab=null;letzter=null;netz=false;sent={};nutzer=x;try{x?localStorage.setItem(KKEY,'1'):localStorage.removeItem(KKEY)}catch(e){}
+  if(x)ab=f.onSnapshot(f.collection(fb.db,'teile'),{includeMetadataChanges:true},abgleich,e=>{fbErr=e.code==='permission-denied'?'Dieses Konto hat keinen Zugriff. Melde dich ab und nochmals an.':'Die Verbindung ist abgebrochen. Öffne die App nochmals.';anz()});anz()});return fb})().catch(e=>{fbP=null;throw e}));
+function anz(){let k=false,n=0;try{k=!!localStorage.getItem(KKEY)}catch(e){}if(nutzer&&basis)n=offeneTeile()[2].length+Object.keys(sent).length;
+ const t=!nutzer?(k?'Verbindung wird aufgebaut.':'Noch nicht verbunden. Du siehst nur, was auf diesem Gerät erfasst ist.'):fbErr||(!basis?'Der gemeinsame Stand wird geholt. Dafür braucht es kurz Empfang.':n?(netz?'Änderungen werden gesendet.':`Ohne Empfang. ${zahl(n,'Änderung wird','Änderungen werden')} später gesendet.`):netz?'Live: Alle sehen denselben Stand.':'Ohne Empfang. Du siehst den letzten bekannten Stand.');
+ $('fbs').textContent=t;$('cl').firstChild.textContent=t;$('cl').dataset.s=nutzer&&!fbErr&&basis?netz&&!n?'live':'wartet':'aus';$('fbi').hidden=$('cl').lastChild.hidden=!!nutzer||k&&!fbErr;$('fbo').hidden=!nutzer;$('fbw').textContent=nutzer?'Angemeldet als '+nutzer.email:'';$('reset').hidden=!!nutzer||k}
+function anmelden(){dlg.onclick=null;dlg.innerHTML=`<h2>Mit der Crew verbinden</h2><form id="af"><p class="dim w">Charaktere, Boxen, Köder, Ruten, Checkliste und Notizen sind danach auf allen Handys gleich. Gibt es schon einen gemeinsamen Stand, gilt dieser. Deine selber erfassten Köder kommen dazu.</p><label class="w">E-Mail<input id="ae" type="email" required autocomplete="username"></label><label class="w">Passwort<input id="ap" type="password" autocomplete="current-password"></label><p class="w" id="am" role="alert" style="color:var(--hot)" hidden></p><button class="cta">Anmelden</button><button type="button" id="ax">Abbrechen</button><button type="button" id="ar" class="w">Passwort festlegen oder vergessen</button></form>`;dlg.showModal();
+ const sag=t=>{$('am').hidden=!t;$('am').textContent=t||''},warum=e=>({'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/invalid-email':'Diese E-Mail-Adresse ist nicht vollständig.','auth/too-many-requests':'Zu viele Versuche. Warte ein paar Minuten.','auth/user-disabled':'Dieses Konto ist gesperrt.'}[e.code]||'Das hat nicht geklappt. Hast du Empfang?');
+ $('ax').onclick=()=>dlg.close();$('ar').onclick=async()=>{const m=$('ae').value.trim();if(!m)return sag('Trage zuerst deine E-Mail ein.');try{const f=await fbLaden();await f.u.sendPasswordResetEmail(f.au,m);sag('Falls die Adresse eingetragen ist, kommt gleich ein Mail mit einem Link. Schau auch im Spam nach.')}catch(e){sag(warum(e))}};
+ $('af').onsubmit=async e=>{e.preventDefault();if(!$('ap').value)return sag('Trage dein Passwort ein.');const b=$('af').querySelector('.cta');b.disabled=true;sag('');try{const f=await fbLaden();fbErr='';await f.u.signInWithEmailAndPassword(f.au,$('ae').value.trim(),$('ap').value);dlg.close();fx('ok')}catch(x){sag(warum(x))}b.disabled=false}}
+$('fbi').onclick=$('cl').lastChild.onclick=()=>{fx('nav');anmelden()};
+let ao=0;$('fbo').onclick=async()=>{if(Date.now()-ao>4000){ao=Date.now();$('fbo').textContent='Wirklich abmelden?';setTimeout(()=>$('fbo').textContent='Abmelden',4000);return}ao=0;if(fbT)senden();await fb.u.signOut(fb.au);fbErr='';anz()};
+anz();try{if(localStorage.getItem(KKEY))fbLaden().catch(()=>{fbErr='';addEventListener('online',()=>fbLaden().catch(()=>{}),{once:true})})}catch(e){}
+
+window.__e={D,go,step,frame,photo,depth,beat,get rot(){return rot},state:()=>S};
+})();
 </script></body></html>
