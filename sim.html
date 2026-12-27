@@ -49,6 +49,7 @@ section{padding:18px 0;border-bottom:1px solid var(--line)}
 #alert{background:var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-weight:600}#alert.bad{color:var(--warn)}
 </style>
 <section><div id="alert" role="status"></div>
+<div class="row" style="margin-bottom:12px"><button id="ein">Alles einholen</button><button id="ausb" hidden>Köder ausbringen</button></div>
 <div id="glob"></div>
 <div class="row"><button id="play">Pause</button><button data-x="1">1×</button><button data-x="10">10×</button><button data-x="40">40×</button></div></section>
 <style>
@@ -61,6 +62,7 @@ section{padding:18px 0;border-bottom:1px solid var(--line)}
 .rod>button{width:100%;border:0;background:none;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:400;line-height:1.3}
 .rod i{font-style:normal;font-weight:700;color:#06262c;border-radius:14px;text-align:center;line-height:28px}.rod .z{font-size:22px;font-weight:700;text-align:right}.rod small{display:block;font-size:14px;color:var(--dim);font-weight:400}.rod .bad{color:var(--warn);font-weight:600}
 .rod.off{opacity:.55}.ed{padding:4px 12px 12px}
+.rod{scroll-margin-top:48px}.zt{border:1px solid var(--green);border-radius:8px;padding:10px 12px 12px;margin-bottom:14px}.zt .ctl{margin-top:4px}.zt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:10px 0}.zt dt{color:var(--dim)}.zt dd{margin:0;font-weight:700;text-align:right}.zt p+dl+p{color:var(--warn);font-weight:600;margin-bottom:10px}.zt button{width:100%}.zt #eZb:not(:disabled){background:var(--green);color:var(--on);border-color:var(--green)}.zt #eZs{margin-top:8px}
 </style>
 <section><h2>Köder</h2><div id="rods"></div></section>
 <section><h2>Kurs und Karte</h2>
@@ -124,7 +126,7 @@ const PLAN={v:2.25,turn:0,margin:1,mode:'route',off:'300',ver:4,src:'map',man:35
 const SP=['Perlmutt-Löffel','Perlmutt-Löffel','Metall-Löffel silber','Metall-Löffel silber','Metall-Löffel gold/kupfer'];
 const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
 let cfg=copy(PLAN);
-function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel){cfg={...copy(PLAN),...o,...(o.ver?{}:{off:PLAN.off}),ver:4,mode:o.mode==='gps'?'route':o.mode};
+function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel){cfg={...copy(PLAN),...o,ver:4,mode:'route',off:PLAN.off}; // Start immer auf dem Rundkurs 300 m vom Ufer, GPS kommt am See dazu
  // Ab ver 3 laufen die seitlichen Ruten mit Brettchen, o ist die Rutenspitze
  if(!(o.ver>=3))cfg.rods=cfg.rods.map((r,i)=>{const{o,br,bl,pos}=PLAN.rods[i];return{...r,o,br,bl,pos}});
  // ver 4: neue Standardlängen, selber eingestellte bleiben
@@ -310,7 +312,9 @@ function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
 const VW={all:['Übersicht',[14,16,52],[-23,-7,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22,75,.1],[-22,0,0]],lure:['Köder folgen']};let view='all';
 $('views').innerHTML=Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 function setView(k){view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
- if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot')cam.position.sub(t).multiplyScalar(f).add(t)}else if(sel?.p){orb.target.set(...sel.p);cam.position.set(sel.p[0]+3,sel.p[1]+1.2,sel.p[2]+6)}}
+ if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot')cam.position.sub(t).multiplyScalar(f).add(t)}
+ // Köder folgen: 7 m hinter dem Köder, Blick über ihn zum Boot. Tiefe Köder leicht von unten, damit das Boot im Bild bleibt
+ else if(sel?.p){const[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
 $('views').onclick=e=>e.target.dataset.v&&setView(e.target.dataset.v);
 if(gl)new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(stage);
 
@@ -341,7 +345,7 @@ $('map').onclick=ev=>{if(!mv||cfg.mode==='gps')return;const r=ev.target.getBound
 /* ---------- Bedienung ---------- */
 const slider=(id,name,min,max,step,val,f)=>`<label class="ctl" for="${id}"><span>${name}</span><output id="${id}o">${f(val)}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
 const bind=(id,f,set)=>{$(id).oninput=e=>{const v=+e.target.value;$(id+'o').textContent=f(v);set(v);save();dirty=true}};let dirty=true;
-const km=v=>fm(v,2)+' km/h',tu=v=>v===0?'geradeaus':(v<0?'links ':'rechts ')+Math.round(25/Math.abs(v))+' m Radius',mt=v=>fm(v)+' m';
+const km=v=>fm(v,2)+' km/h',tu=v=>v===0?'geradeaus':(v<0?'links ':'rechts ')+Math.round(25/Math.abs(v))+' m Radius',mt=v=>fm(v)+' m',gm=v=>(v%1?fm(v,2):v)+' m';
 function globals(){$('glob').innerHTML=slider('gv','Tempo über Wasser',.5,6,.05,cfg.v,km)+slider('gm','Warnung ab Abstand zum Grund',0,5,.5,cfg.margin,mt)+`<div id="gtw">`+slider('gt','Kurve',-1,1,.05,cfg.turn,tu)+'</div>';
  bind('gv',km,v=>cfg.v=v);bind('gm',mt,v=>cfg.margin=v);bind('gt',tu,v=>cfg.turn=v);
  $('manw').innerHTML=slider('md','Tiefe unter dem Boot',1,140,.5,cfg.man,mt);bind('md',mt,v=>cfg.man=v)}
@@ -362,30 +366,46 @@ function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r$
  document.querySelectorAll('.rod>button').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,l=i<8?lures[i]:ball;if(sel&&(i<8?sel===l:sel.k!=null||sel===ball)){sel=null;open()}else pick(l,true)});open();vals()}
 function pick(l,quiet){sel=l;open();if(view==='lure')setView('lure');if(!quiet){const i=l.i!=null?l.i:8;const t=$('r'+i);if(innerWidth>=900)t.scrollIntoView({block:'nearest'})}}
 const eds=(id,n,unit)=>`<label class="f" for="${id}">${n}<input type="number" inputmode="decimal" id="${id}" step="0.1" min="0" placeholder="${unit}"></label>`;
-function open(){for(let i=0;i<9;i++){const on=sel&&(i<8?sel.i===i:sel.i==null),d=$('r'+i),e=d.querySelector('.ed');d.firstChild.setAttribute('aria-expanded',!!on);e.hidden=!on;if(!on){e.innerHTML='';continue}
+// Vorschlag für eine Zieltiefe t: so wenig Blei wie möglich bei üblicher Schnurlänge (Annahme: höchstens 40 m ab Brettchen, 50 m ohne), dann die passende Schnur
+const zv=()=>cfg.mode==='gps'&&vNow>=1?vNow:cfg.v; // Tempo dafür: GPS, im Stand der Wert vom Regler
+function vorschlag(r,t,nur){const f=(lead,L)=>rodSolve(r,zv()/3.6,{lead,L}).depth,such=(a,b,ok)=>{while(a<b){const m=a+b>>1;ok(m)?b=m:a=m+1}return a};let M=r.br?40:50,lead=r.lead;
+ if(nur)M=120;else{if(f(300,M)<t)M=120;lead=such(0,60,k=>f(k*5,M)>=t)*5}
+ let L=such(2,M/2,k=>f(lead,k*2)>=t)*2;if(L>4&&Math.abs(f(lead,L-2)-t)<Math.abs(f(lead,L)-t))L-=2;return{lead,L,z:f(lead,L)}}
+let zf=null,zn=-1; // zn: Rute, bei der das Blei bleiben soll
+function open(){zf=null;for(let i=0;i<9;i++){const on=sel&&(i<8?sel.i===i:sel.i==null),d=$('r'+i),e=d.querySelector('.ed');d.firstChild.setAttribute('aria-expanded',!!on);e.hidden=!on;if(!on){e.innerHTML='';continue}
  const re=()=>{open();vals()};
  if(i<8){const r=cfg.rods[i],p=(k)=>v=>{r[k]=v};
-  e.innerHTML=`<label class="f" for="en">Name<input type="text" id="en" maxlength="40"></label>`+`<button id="eBr" aria-pressed="${!!r.br}" style="width:100%;margin-top:10px">${r.br?'Mit Brettchen':'Ohne Brettchen'}</button>`+(r.br?slider('eS','Schnur bis zum Brettchen',3,60,1,r.bl,v=>v+' m'):'')+slider('eL',r.br?'Schnur vom Brettchen zum Köder':'Schnur draussen',5,120,1,r.L,v=>v+' m')+slider('eB','Bleigewicht',0,300,1,r.lead,v=>v+' g')+slider('eG','Abstand Blei zum Köder',.5,20,.25,r.gap,v=>fm(v,2)+' m')+slider('eD','Schnurdurchmesser',.1,.6,.01,r.d,v=>fm(v,2)+' mm')+slider('eO','Rutenspitze seitlich vom Boot',0,8,.1,Math.abs(r.o),mt)+slider('eH','Höhe Rutenspitze',.2,4,.1,r.h,mt)
+  const z0=r.zt||clamp(Math.round(rodSolve(r,zv()/3.6).depth*2)/2,.5,30);
+  e.innerHTML=`<div class="zt"><b>Wie tief soll der Köder laufen?</b>`+slider('eZ','Zieltiefe',.5,30,.5,z0,mt)+`<p class="dim">Fische auf dem Echolot? Stell etwa 1 m weniger tief ein, Hechte jagen eher nach oben.</p><dl id="eZl"></dl><p id="eZn"></p><button id="eZb"></button><button id="eZs">Blei lassen, nur Schnur anpassen</button></div>`+`<label class="f" for="en">Name<input type="text" id="en" maxlength="40"></label>`+`<button id="eBr" aria-pressed="${!!r.br}" style="width:100%;margin-top:10px">${r.br?'Mit Brettchen':'Ohne Brettchen'}</button>`+(r.br?slider('eS','Schnur bis zum Brettchen',2,60,2,r.bl,v=>v+' m'):'')+slider('eL',r.br?'Schnur vom Brettchen zum Köder':'Schnur draussen',4,120,2,r.L,v=>v+' m')+slider('eB','Bleigewicht',0,300,5,r.lead,v=>v+' g')+slider('eG','Abstand Blei zum Köder',1,20,1,r.gap,gm)+slider('eD','Schnurdurchmesser',.1,.6,.01,r.d,v=>fm(v,2)+' mm')+slider('eO','Rutenspitze seitlich vom Boot',0,8,.1,Math.abs(r.o),mt)+slider('eH','Höhe Rutenspitze',.2,4,.1,r.h,mt)
   +slider('eW','Ködergewicht unter Wasser',0,150,1,Math.round(r.w/.00981),v=>v+' g')+slider('eT','Tauchkraft (Schaufel)',0,.6,.005,r.kV,v=>v?fm(v,3):'keine')
-  +`<div class="g2">${eds('eZ','Zieltiefe','m')}${eds('eM','Gemessene Tiefe','m')}<button id="eZb">Schnur anpassen</button><button id="eMb">Abgleichen</button></div><p class="dim" id="eN" style="margin:8px 0">${r.c!==1?'Mit Messung abgeglichen.':'Noch nicht mit einer Messung abgeglichen.'}</p><div class="row"><button id="eOn">${r.on?'Rute einholen':'Rute ausbringen'}</button><button id="eR">Auf Plan</button></div>`;
+  +`<div class="g2" style="align-items:end">${eds('eM','Gemessene Tiefe','m')}<button id="eMb">Abgleichen</button></div><p class="dim" id="eN" style="margin:8px 0">${r.c!==1?'Mit Messung abgeglichen.':'Noch nicht mit einer Messung abgeglichen.'}</p><div class="row"><button id="eOn">${r.on?'Rute einholen':'Rute ausbringen'}</button><button id="eR">Auf Plan</button></div>`;
   $('en').value=r.n;$('en').oninput=x=>{r.n=x.target.value;d.querySelector('.nm').textContent=r.n;save()};
-  $('eBr').onclick=()=>{r.br=r.br?0:1;save();dirty=true;re()};if(r.br)bind('eS',v=>v+' m',p('bl'));bind('eL',v=>v+' m',p('L'));bind('eB',v=>v+' g',p('lead'));bind('eG',v=>fm(v,2)+' m',p('gap'));bind('eD',v=>fm(v,2)+' mm',p('d'));const s=Math.sign(r.o)||1;bind('eO',mt,v=>{r.o=s*Math.max(v,.01);drawRods()});bind('eH',mt,v=>{r.h=v;drawRods()});bind('eW',v=>v+' g',v=>r.w=v*.00981);bind('eT',v=>v?fm(v,3):'keine',p('kV'));
+  $('eBr').onclick=()=>{r.br=r.br?0:1;save();dirty=true;re()};if(r.br)bind('eS',v=>v+' m',p('bl'));bind('eL',v=>v+' m',p('L'));bind('eB',v=>v+' g',p('lead'));bind('eG',gm,p('gap'));bind('eD',v=>fm(v,2)+' mm',p('d'));const s=Math.sign(r.o)||1;bind('eO',mt,v=>{r.o=s*Math.max(v,.01);drawRods()});bind('eH',mt,v=>{r.h=v;drawRods()});bind('eW',v=>v+' g',v=>r.w=v*.00981);bind('eT',v=>v?fm(v,3):'keine',p('kV'));
   const v=()=>Math.max(.14,vNow/3.6),note=t=>{$('eN').textContent=t};
-  $('eZb').onclick=()=>{const t=parseFloat($('eZ').value);if(!(t>0))return note('Gib zuerst eine Zieltiefe ein.');const f=L=>rodSolve(r,v(),{L}).depth;if(f(120)<t)return note(`Mit diesem Blei sind höchstens ${fm(f(120))} m möglich. Nimm mehr Blei oder fahr langsamer.`);let a=5,b=120;for(let k=0;k<30;k++){const m=(a+b)/2;f(m)<t?a=m:b=m}r.L=Math.round(b);save();re();$('eN').textContent=`${r.L} m Schnur ergeben rund ${fm(f(r.L))} m Tiefe.`};
+  let q;
+  zf=()=>{const t=+$('eZ').value,l=lures[i];q=vorschlag(r,t,zn===i);const da=q.lead===r.lead&&q.L===r.L;
+   const Z=[['Blei',q.lead?`${q.lead} g, ${gm(r.gap)} vor dem Köder`:'keines nötig'],[r.br?'Schnur rauslassen':'Schnur draussen',`${q.L} m`+(r.br?', Brettchen dran':'')]];if(r.br)Z.push(['Bis zum Brettchen',`weitere ${r.bl} m`]);Z.push(['Läuft dann auf',`${fm(q.z)} m bei ${km(zv())}`]);
+   const h=Z.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');if($('eZl').dataset.h!==h)$('eZl').innerHTML=$('eZl').dataset.h=h;
+   const w=q.z<t-.6&&zn===i?'Mit diesem Blei kommt er nicht tiefer. Nehmt mehr Blei oder fahrt langsamer.':q.z<t-.6?`Tiefer als ${fm(q.z)} m kommt dieser Köder bei diesem Tempo nicht. Fahrt langsamer oder nehmt die Tiefseerolle.`:q.z>t+.6?'Weniger tief läuft dieser Köder bei diesem Tempo nicht.':r.on&&l.bot>0&&q.z>l.bot-cfg.margin?`Achtung, dort ist das Wasser nur ${fm(l.bot)} m tief.`:'';
+   put($('eZn'),w);$('eZn').hidden=!w;put($('eZb'),da?'Ist so eingestellt':'Vorschlag übernehmen');$('eZb').disabled=da;$('eZs').hidden=da||q.lead===r.lead};
+  bind('eZ',mt,v=>{r.zt=v;zn=-1;zf()});zf();
+  $('eZb').onclick=()=>{r.lead=q.lead;r.L=q.L;r.zt=+$('eZ').value;save();dirty=true;re()};
+  $('eZs').onclick=()=>{zn=i;zf();$('eZb').onclick()};
+
   $('eMb').onclick=()=>{const t=parseFloat($('eM').value);if(!(t>0))return note('Gib zuerst die gemessene Tiefe ein.');const f=c=>rodSolve(r,v(),{c}).depth;if(f(.05)>t+.2||f(20)<t-.2)return note('Dieser Wert passt nicht zu den Einstellungen. Prüfe Schnurlänge, Blei und Tempo.');let a=.05,b=20;for(let k=0;k<40;k++){const m=Math.sqrt(a*b);f(m)<t?a=m:b=m}r.c=b;save();re();$('eN').textContent='Abgeglichen. Die Rechnung für diesen Köder stimmt jetzt mit deiner Messung überein.'};
   $('eOn').onclick=()=>{r.on=!r.on;drawRods();save();re()};$('eR').onclick=()=>{cfg.rods[i]=copy(PLAN.rods[i]);drawRods();save();d.querySelector('.nm').textContent=cfg.rods[i].n;re()}}
  else{const r=cfg.reel;e.innerHTML=slider('kL','Zählwerk',5,60,1,r.L,v=>v+' m')+slider('kB','Bleigewicht',500,6000,100,r.lead,v=>v+' g')+slider('kD','Drahtdurchmesser',.3,1.5,.05,r.d,v=>fm(v,2)+' mm')+slider('kS','Abstand der Anbissstellen',1,10,.5,r.step,mt)+slider('kZ','Länge der Zügel',.5,8,.25,r.z,v=>fm(v,2)+' m')+`<table style="width:100%;border-spacing:0 4px" id="kt"></table><div class="row" style="margin-top:8px"><button id="kOn">${r.on?'Rolle einholen':'Rolle ausbringen'}</button><button id="kR">Auf Plan</button></div>`;
   bind('kL',v=>v+' m',v=>r.L=v);bind('kB',v=>v+' g',v=>r.lead=v);bind('kD',v=>fm(v,2)+' mm',v=>r.d=v);bind('kS',mt,v=>r.step=v);bind('kZ',v=>fm(v,2)+' m',v=>r.z=v);
   $('kOn').onclick=()=>{r.on=!r.on;drawRods();save();re()};$('kR').onclick=()=>{cfg.reel=copy(PLAN.reel);drawRods();save();re()}}}}
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function vals(){for(let i=0;i<8;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.z==null)continue;
+function vals(){zf?.();$('ein').hidden=!cfg.reel.on&&!cfg.rods.some(r=>r.on);for(let i=0;i<8;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.z==null)continue;
   put(z,fm(l.z)+' m');z.classList.toggle('bad',l.hit);s.classList.toggle('bad',l.near);
   put(s,(l.hit?`Grundkontakt, hier nur ${fm(l.bot)} m tief`:`${fm(l.clr)} m über Grund`)+(r.br?` · ${Math.round(Math.abs(l.o))} m seitlich`:'')+(r.lo==null?'':` · Plan ${r.lo}–${r.hi} m`))}
  const d=$('r8'),R=cfg.reel;d.classList.toggle('off',!R.on);const s=d.querySelector('small'),z=d.querySelector('.z');if(!R.on){put(s,'eingeholt');put(z,'–')}else if(ball.z!=null){put(z,fm(ball.z)+' m');z.classList.toggle('bad',ball.hit);s.classList.toggle('bad',ball.near);put(s,ball.hit?`Blei am Grund, hier nur ${fm(ball.bot)} m tief`:`Blei ${fm(ball.clr)} m über Grund`)}
  const t=$('kt');if(t)t.innerHTML=lures.filter(l=>l.k!=null).map(l=>`<tr><td>${l.id} ${esc(l.n)}</td><td style="text-align:right;font-weight:700;white-space:nowrap" class="${l.on&&l.hit?'bad':''}">${l.on?fm(l.z)+' m'+(l.hit?' Grund':''):'–'}</td></tr>`).join('');
  const act=lures.filter(l=>l.on),h=act.filter(l=>l.hit),n=act.filter(l=>l.near&&!l.hit),a=$('alert'),nm=x=>x.map(l=>l.id).join(', ');
  const cl=[];for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.i==null&&q.i==null)continue;if(Math.hypot(p.b-q.b,p.o-q.o,p.z-q.z)<1.2)cl.push(p.id+' und '+q.id)}
- a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':'Alle Köder laufen frei.');
+ a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':lures.some(l=>l.on)?'Alle Köder laufen frei.':'Alles eingeholt, nichts ist draussen.');
  const raw=cfg.src==='man'?cfg.man:mapDepth(pos.e,pos.n);put($('wd'),isNaN(raw)?'keine':fm(raw)+' m');put($('sp'),km(vNow));
  put($('st'),(cfg.mode==='gps'?(fix?'GPS ±'+Math.round(fix.acc)+' m':'Warte auf GPS …'):cfg.mode==='route'?'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':pos.e<SEEDAMM?' · Tiefe vermessen (2014)':' · Tiefe grob aus der Landeskarte'))}
 
@@ -398,6 +418,9 @@ function stopGps(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}
 function gps(){stopGps();cfg.mode='gps';zoom=1;zb();modes();let last=null;wid=navigator.geolocation.watchPosition(g=>{const[e,n]=lv95(g.coords.latitude,g.coords.longitude);let v=g.coords.speed;if(v==null&&last)v=Math.hypot(e-last.e,n-last.n)/Math.max(.5,(g.timestamp-last.t)/1000);v=Math.min(v||0,6);
   last={e,n,t:g.timestamp};const f=!fix;fix={e,n,acc:g.coords.accuracy,v:f?v:mix(fix.v,v,.35)};if(f||Math.hypot(e-pos.e,n-pos.n)>80)place(e,n,g.coords.heading!=null&&!isNaN(g.coords.heading)?g.coords.heading*Math.PI/180:H);$('gpsn').textContent=''},
  er=>{$('gpsn').textContent=er.code===1?'Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.':'Kein GPS-Signal. Ich versuche es weiter.';if(er.code===1){stopGps();cfg.mode='route';modes();onRoute(ri)}},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+
+// Beim Öffnen der App: Ist das Handy auf dem See oder höchstens 150 m daneben, gleich auf GPS stellen. Sonst bleibt die Simulation
+function wennAmSee(){if(!geoOk||cfg.mode==='gps')return;navigator.geolocation.getCurrentPosition(g=>{const[e,n]=lv95(g.coords.latitude,g.coords.longitude);for(const r of[0,75,150])for(let w=0;w<8;w++)if(!isNaN(mapDepth(e+r*Math.sin(w*Math.PI/4),n+r*Math.cos(w*Math.PI/4)))){if(cfg.mode!=='gps')gps();return}},()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}
 
 /* ---------- swissBATHY3D-Import ---------- */
 const idb=()=>new Promise((a,b)=>{const r=indexedDB.open('grueaeneaff',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
@@ -419,7 +442,8 @@ $('file').onchange=async e=>{let ok=0,bad=0;const fs=[...e.target.files];for(let
  await keep();tileNote((ok?ok+' Dateien gelesen. ':'')+(bad?bad+' Dateien enthielten keine lesbaren Zürichsee-Tiefen. ':''));e.target.value='';drawMap()};
 
 /* ---------- Los ---------- */
-setRoute();const START=route.reduce((b,p,i)=>{const d=Math.hypot(p[0]-2706400,p[1]-1227800);return d<b[1]?[i,d]:b},[0,1e9])[0];onRoute(START);globals();modes();list();drawRods();restore();tileNote();compute(1e6);compute(1e6);vals();setView('all');
+setRoute();const ORT=[2711010,1230825]; // Startort im Obersee, vom Besitzer gewählt: 300 m vom Ufer, rund 36 m tief
+const START=route.reduce((b,p,i)=>{const d=Math.hypot(p[0]-ORT[0],p[1]-ORT[1]);return d<b[1]?[i,d]:b},[0,1e9])[0];onRoute(START);globals();modes();list();drawRods();restore();tileNote();compute(1e6);compute(1e6);vals();setView('all');
 let tl=performance.now(),tv=0,tm=0;
 function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;
  if(cfg.mode==='gps'){if(fix){vNow=fix.v*3.6;const d=Math.hypot(fix.e-pos.e,fix.n-pos.n);if(d>1.5)advance(Math.min(d*.4,6)*dt);compute(dt)}}
@@ -428,12 +452,27 @@ function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;
  drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wat.material.opacity=up?clamp(.92-(d-12)/40,.3,.88):.25}gl.render(scene,cam);labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
-$('grip').onclick=()=>{const u=$('panel').classList.toggle('up');$('panel').scrollTop=0;$('grip').setAttribute('aria-expanded',u);$('grip').textContent=u?'Regler schliessen':'Alle Regler, Karte und Ruten'};
-const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',v:vNow,wd:depthAt(pos0()),rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,h:r.br?BH:r.h,on:r.on,z:lures[i].z,hit:lures[i].hit}))},'*')};
+const griff=u=>{$('panel').classList.toggle('up',u);$('panel').scrollTop=0;$('grip').setAttribute('aria-expanded',u);$('grip').textContent=u?'Regler schliessen':'Alle Regler, Karte und Ruten'};$('grip').onclick=()=>griff(!$('panel').classList.contains('up'));
+const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',m:cfg.mode,v:vNow,wd:depthAt(pos0()),reel:{on:cfg.reel.on,L:cfg.reel.L,z:ball.z},rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,br:r.br,bl:r.bl,h:r.br?BH:r.h,on:r.on,z:lures[i].z,hit:lures[i].hit}))},'*')};
+// Köder an eine Rute. Gleicher Köder: Rute bleibt drin oder draussen, Abgleich bleibt. raus = sicher ausbringen
+function montier(i,q,raus){const l=lures[i],r=cfg.rods[i],o={n:String(q.n).slice(0,40),t:q.t?1:0,on:true,c:1,lo:null,hi:null};for(const k of['kD','kV','w','len'])if(isFinite(q[k]))o[k]=+q[k];
+ if(r.n===o.n){delete o.c;if(!raus)delete o.on}else o.zt=null;Object.assign(r,o);l.col=o.t?FO:HE;l.ln.material.color.set(l.col);l.tw.material.color.set(l.col);l.fl.color.set(l.col);l.el.firstChild.style.background=l.col;l.g.traverse(x=>x.material&&(x.material.color.set(l.col),x.material.emissive.set(l.col)));drawRods();list();save();dirty=true}
+function einAus(i,an){(i===8?cfg.reel:cfg.rods[i]).on=an;drawRods();list();save();dirty=true;tell()}
+function alleEin(){cfg.rods.forEach(r=>r.on=false);cfg.reel.on=false;sel=null;drawRods();list();save();dirty=true;tell()}
+// Empfehlung für die Seite Tipp: Blei und Schnur für einen Köder, der noch nicht draussen ist. 2 m Abstand zum Grund unter dem Boot
+function rat(m){const bot=depthAt(pos0()),v=zv();
+ if(m.i===8){const R=cfg.reel,L0=R.L;let L=29,z=0;for(;L>=5;L--){R.L=L;z=reelSolve(v/3.6).depth;if(!(bot>0)||z<=bot-2)break}R.L=L0;return{L:Math.max(L,5),lead:R.lead,z,v,bot,step:R.step}}
+ const a=cfg.rods[m.i],q=m.rod,r={...a,kD:+q.kD,kV:+q.kV,w:+q.w,c:a.n===String(q.n).slice(0,40)?a.c:1},zt=bot>0?Math.min(m.zt,Math.max(.5,bot-2)):m.zt;return{...vorschlag(r,zt),zt,gap:r.gap,br:r.br,bl:r.bl,v,bot}}
+let et;$('ein').onclick=e=>{const b=e.target;if(!et){b.textContent='Wirklich alles einholen?';et=setTimeout(()=>{et=0;b.textContent='Alles einholen'},4000);return}clearTimeout(et);et=0;b.textContent='Alles einholen';alleEin()};
+if(parent!==window){$('ausb').hidden=false;$('ausb').onclick=()=>parent.postMessage({app:'greenape',k:'ausbringen'},'*')}
 const pos0=()=>({e:pos.e,n:pos.n,d:cfg.man});setInterval(tell,500);
 addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!=='greenape')return;
- if(m.k==='mount'&&cfg.rods[m.i]&&m.rod){const l=lures[m.i],q=m.rod,o={n:String(q.n).slice(0,40),t:q.t?1:0,on:true,c:1,lo:null,hi:null};for(const k of['kD','kV','w','len'])if(isFinite(q[k]))o[k]=+q[k];Object.assign(cfg.rods[m.i],o);l.col=o.t?FO:HE;l.ln.material.color.set(l.col);l.tw.material.color.set(l.col);l.fl.color.set(l.col);l.el.firstChild.style.background=l.col;l.g.traverse(x=>x.material&&(x.material.color.set(l.col),x.material.emissive.set(l.col)));drawRods();list();save();dirty=true}
- if(m.k==='pick'&&lures[m.i])pick(lures[m.i],true)});
+ if(m.k==='mount'&&cfg.rods[m.i]&&m.rod)montier(m.i,m.rod,m.raus);
+ if(m.k==='ein'){m.i==null?alleEin():einAus(m.i,false)}
+ if(m.k==='raus'){if(m.i===8){if(m.L>0)cfg.reel.L=+m.L;einAus(8,true)}else if(cfg.rods[m.i]&&m.rod){const r=cfg.rods[m.i];montier(m.i,m.rod,true);if(m.L>0)r.L=+m.L;if(m.lead>=0)r.lead=+m.lead;r.zt=+m.zt||null;einAus(m.i,true)}}
+ if(m.k==='frage')parent.postMessage({app:'greenape',k:'antwort',id:m.id,...rat(m)},'*');
+ if(m.k==='ort')wennAmSee();
+ if(m.k==='pick'&&lures[m.i]){pick(lures[m.i],true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
 const loop=n=>{tick(n);requestAnimationFrame(loop)};
 if(!window.__still)requestAnimationFrame(loop);
 window.__sim={lv95,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,adv:advance,compute,pick,get pos(){return pos}};

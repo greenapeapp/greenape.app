@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>greenape.app Karte</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070909;--pan:#141819;--line:#2c3639;--ink:#f3f7f5;--dim:#a3b0af;--go:#4dff7c;--hot:#ff7a3c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+#k{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}#k:active{cursor:grabbing}
+button{font:inherit;font-weight:600;color:inherit;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:3px;background:rgba(20,24,25,.94);padding:0 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031a09}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#oben{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#oben>*{pointer-events:auto}
+#art{display:flex}#art button{border-radius:0}#art button+button{border-left:0}
+#rechts{position:absolute;right:10px;bottom:178px;display:grid;gap:8px}#rechts button{width:48px;height:48px;padding:0;font-size:24px;display:grid;place-items:center}#rechts svg{width:26px;height:26px}
+#unten{position:absolute;left:10px;right:10px;bottom:8px;display:grid;gap:8px;justify-items:start;pointer-events:none}#unten>*{pointer-events:auto}
+#info{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:min(460px,100%);background:rgba(20,24,25,.96);border:1px solid var(--line);border-radius:6px;padding:8px 8px 8px 14px}
+#tiefe{font-size:32px;font-weight:700;line-height:1;white-space:nowrap}#text{font-size:14px;color:var(--dim)}#info button{border:0;background:none;font-size:22px;padding:0}
+#skala{background:rgba(20,24,25,.94);border-radius:4px;padding:6px 10px;font-size:13px;width:236px}#skala i{display:block;height:9px;border-radius:2px;margin-bottom:3px}#skala div{display:flex;justify-content:space-between}
+#fuss{font-size:12px;line-height:1.35;color:var(--ink);background:rgba(7,9,9,.78);border-radius:3px;padding:3px 7px}#fuss a{color:inherit}
+#meld{background:rgba(20,24,25,.96);border-left:5px solid var(--hot);padding:8px 12px;font-size:14px;max-width:460px}
+</style></head><body>
+<canvas id="k" tabindex="0" aria-label="Karte von Zürichsee und Obersee mit Wassertiefen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen zeigt die Tiefe. Mit der Tastatur: Pfeiltasten, Plus und Minus."></canvas>
+<div id="oben"><div id="art" role="group" aria-label="Kartenart"><button data-a="tief">Tiefen</button><button data-a="land">Landeskarte</button><button data-a="luft">Luftbild</button></div><button id="lin">Tiefenlinien</button></div>
+<div id="rechts"><button id="plus" aria-label="Näher">+</button><button id="minus" aria-label="Weiter weg">−</button><button id="ganz" aria-label="Zwischen Obersee und beiden Seen wechseln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="ich" aria-label="Mein Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+<div id="unten"><p id="meld" role="status" hidden style="margin:0"></p>
+<div id="info" hidden><span id="tiefe"></span><span id="text" aria-live="polite"></span><button id="zu" aria-label="Schliessen">×</button></div>
+<div id="skala" aria-label="Farben der Wassertiefe in Metern"><i></i><div></div></div>
+<div id="fuss">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>. Tiefen im Obersee grob. Nicht zum Navigieren.</div></div>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="tiefen.js"></script>
+<script>
+const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+/* ---------- Tiefen, gleich ausgepackt wie in sim.html ---------- */
+const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),SEEDAMM=2704300;let tiefOk=false;
+if(TF)try{const b=fflate.inflateSync(Uint8Array.from(atob(TF.z),c=>c.charCodeAt(0))),w=TF.nx;let p=0;
+ for(let k=0;k<gd.length;k++){let v=0,s=0,t;do{t=b[p++];v|=(t&127)<<s;s+=7}while(t&128);if(!v)continue;v--;
+  const i=k%w,l=i?gd[k-1]:0,o=k>=w?gd[k-w]:0;gd[k]=(v>>>1^-(v&1))+(!l?o:!o?l:l+o-(i&&k>=w?gd[k-w-1]:0))}tiefOk=true}catch(e){console.error('Tiefenraster',e)}
+function tiefe(e,n){if(!tiefOk)return 0;const x=(e-TF.E0)/TF.c,y=(n-TF.N0)/TF.c,i=Math.floor(x),j=Math.floor(y);
+ if(i<0||j<0||i>=TF.nx-1||j>=TF.ny-1)return 0;const f=x-i,g=y-j,k=j*TF.nx+i,a=gd[k],b=gd[k+1],c=gd[k+TF.nx],d=gd[k+TF.nx+1];
+ return a||b||c||d?mix(mix(a,b,f),mix(c,d,f),g)/5:0}
+/* ---------- Farben ---------- */
+const ST=[[0,214,243,238],[5,165,223,224],[10,111,195,210],[20,60,151,191],[35,35,106,159],[60,24,63,120],[100,16,36,79],[140,10,20,51]],FA=new Uint8Array(3*701);
+for(let k=0;k<=700;k++){const d=k/5;let i=0;while(i<ST.length-2&&d>ST[i+1][0])i++;const a=ST[i],b=ST[i+1],t=clamp((d-a[0])/(b[0]-a[0]),0,1);for(let c=0;c<3;c++)FA[k*3+c]=mix(a[c+1],b[c+1],t)}
+{const m=[0,5,10,20,35,60,100,140];$('skala').firstChild.style.background='linear-gradient(90deg,'+ST.map((s,i)=>`rgb(${s.slice(1)}) ${i/(ST.length-1)*100}%`).join()+')';$('skala').lastChild.innerHTML=m.map((v,i)=>`<span>${v}${i===m.length-1?' m':''}</span>`).join('')}
+/* ---------- Tiefenlinien alle 5 m, in Blöcken zu 80 x 80 Rasterfeldern ---------- */
+const BL=80,linien=new Map(),marken=new Map();
+if(tiefOk){const w=TF.nx;for(let j=0;j<TF.ny-1;j++)for(let i=0;i<w-1;i++){const k=j*w+i,a=gd[k]/5,b=gd[k+1]/5,c=gd[k+w+1]/5,d=gd[k+w]/5,hi=Math.max(a,b,c,d);if(hi<5)continue;const lo=Math.min(a,b,c,d);
+  for(let z=Math.floor(lo/5)*5||5;z<=hi;z+=5){const t=z-.01,q=[],s=(u,v,x,y,dx,dy)=>{if(u<t!==v<t){const r=(t-u)/(v-u);q.push(x+dx*r,y+dy*r)}};
+   s(a,b,i,j,1,0);s(b,c,i+1,j,0,1);s(d,c,i,j+1,1,0);s(a,d,i,j,0,1);if(q.length<4)continue;
+   const bk=(i/BL|0)+'_'+(j/BL|0);let m=linien.get(z);if(!m)linien.set(z,m=new Map());let p=m.get(bk);if(!p)m.set(bk,p=new Path2D);
+   if(q.length===8&&(a<t)===((a+b+c+d)/4<t)){const[x0,y0,x1,y1,x2,y2,x3,y3]=q;q.splice(0,8,x0,y0,x1,y1,x2,y2,x3,y3)}else if(q.length===8){const[x0,y0,x1,y1,x2,y2,x3,y3]=q;q.splice(0,8,x0,y0,x3,y3,x1,y1,x2,y2)}
+   for(let r=0;r<q.length;r+=4){p.moveTo(q[r],q[r+1]);p.lineTo(q[r+2],q[r+3])}
+   if((i*7+j*13)%9===0){if(!marken.has(z))marken.set(z,[]);marken.get(z).push([(q[0]+q[2])/2,(q[1]+q[3])/2,q[2]-q[0],q[3]-q[1]])}}}}
+/* ---------- Kartenbilder von swisstopo, direkt in Schweizer Koordinaten (LV95) ---------- */
+const RES={17:100,18:50,19:20,20:10,21:5,22:2.5,23:2,24:1.5,25:1,26:.5,27:.25},LAY={tief:'pixelkarte-grau',land:'pixelkarte-farbe',luft:'swissimage'},bild=new Map();let netzFehler=false;
+function kachel(lay,z,x,y){const u=`https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.${lay}/default/current/2056/${z}/${x}/${y}.jpeg`;let b=bild.get(u);
+ if(b){bild.delete(u);bild.set(u,b);if(b.f&&Date.now()-b.f>15000){b.f=0;b.im.src=u+'?'+Date.now()}return b}
+ b={im:new Image,ok:false,f:0};b.im.onload=()=>{b.ok=true;b.f=0;if(netzFehler){netzFehler=false;melde()}neu()};b.im.onerror=()=>{b.f=Date.now();netzFehler=true;melde()};b.im.src=u;bild.set(u,b);
+ if(bild.size>260)bild.delete(bild.keys().next().value);return b}
+function kacheln(lay){const px=1/V.s;let z=17;for(const k in RES)if(RES[k]>=px*.62)z=+k;
+ for(const zz of[z-2,z]){if(!RES[zz])continue;const g=RES[zz]*256,x0=Math.floor((E(0)-2420000)/g),x1=Math.floor((E(W)-2420000)/g),y0=Math.floor((1350000-N(0))/g),y1=Math.floor((1350000-N(HH))/g);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const b=kachel(lay,zz,x,y);if(!b.ok)continue;const l=X(2420000+x*g),t=Y(1350000-y*g);c.drawImage(b.im,l,t,g*V.s+.6,g*V.s+.6)}}}
+/* ---------- Ansicht ---------- */
+const kv=$('k'),c=kv.getContext('2d'),off=document.createElement('canvas'),oc=off.getContext('2d');let W=0,HH=0,dpr=1,plan=0,V={e:2708450,n:1229650,s:.03,a:'tief',l:true},ort=null,punkt=null,folgen=false,meldung='';
+const KEY='greenape-karte';let gemerkt=false;try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&[o.e,o.n,o.s].every(Number.isFinite)&&LAY[o.a]){V={...V,...o};gemerkt=true}}catch(e){}
+const X=e=>W/2+(e-V.e)*V.s,Y=n=>HH/2-(n-V.n)*V.s,E=x=>V.e+(x-W/2)/V.s,N=y=>V.n-(y-HH/2)/V.s;
+let st=0;const neu=()=>{if(!plan)plan=requestAnimationFrame(mal)},merk=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}},400)};
+function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,2680000,2716500);V.n=clamp(V.n,1225000,1248500);merk();neu()}
+function see(beide){Object.assign(V,beide?{e:2698800,n:1237000,s:Math.min(W/33000,HH/22500)}:{e:2708450,n:1229650,s:Math.min(W/12300,HH/5200)});grenzen()}
+function mal(){plan=0;if(!W)return;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#1b2326';c.fillRect(0,0,W,HH);kacheln(LAY[V.a]);
+ if(V.a==='tief'){c.fillStyle='rgba(7,9,9,.5)';c.fillRect(0,0,W,HH);farbe()}
+ if(V.l&&tiefOk)linie();if(ort)ich();if(punkt)nadel();massstab()}
+function farbe(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width!==w||off.height!==h){off.width=w;off.height=h}const im=oc.createImageData(w,h),p=im.data;
+ for(let y=0,o=0;y<h;y++){const n=N(y*q+1);for(let x=0;x<w;x++,o+=4){const d=tiefe(E(x*q+1),n);if(d<=0)continue;const k=Math.min(700,d*5|0)*3;p[o]=FA[k];p[o+1]=FA[k+1];p[o+2]=FA[k+2];p[o+3]=Math.min(255,d*400)}}
+ oc.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,0,0,w*q,h*q)}
+function linie(){const f=TF.c*V.s,ox=X(TF.E0),oy=Y(TF.N0),stufe=V.s<.022?20:V.s<.09?10:5,hell=V.a!=='land';
+ const i0=Math.floor(-ox/f/BL),i1=Math.floor((W-ox)/f/BL),j0=Math.floor((oy-HH)/f/BL),j1=Math.floor(oy/f/BL);
+ c.save();c.beginPath();c.rect(0,0,W,HH);c.clip();c.transform(f,0,0,-f,ox,oy);c.lineCap='round';
+ for(const[z,m]of linien){if(z%stufe)continue;c.lineWidth=(z%10?.8:1.4)/f;c.strokeStyle=hell?(z<20&&V.a==='tief'?'rgba(6,50,66,.75)':'rgba(255,255,255,.62)'):'rgba(10,60,120,.7)';
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const p=m.get(i+'_'+j);if(p)c.stroke(p)}}
+ c.restore();if(V.s<.03)return;
+ c.font='600 12px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';const da=[];
+ for(const[z,m]of marken){if(z%(V.s<.18?10:5))continue;for(const[u,v,dx,dy]of m){const x=ox+u*f,y=oy-v*f;if(x<16||y<64||x>W-16||y>HH-16||da.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===z?170:58)))continue;da.push([x,y,z]);
+   let a=Math.atan2(-dy,dx);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;c.save();c.translate(x,y);c.rotate(a);c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(6,30,42,.9)';c.strokeText(z,0,0);c.fillStyle='#fff';c.fillText(z,0,0);c.restore()}}}
+function ich(){const x=X(ort.e),y=Y(ort.n);c.fillStyle='rgba(255,106,31,.18)';c.beginPath();c.arc(x,y,ort.g*V.s,0,7);c.fill();c.save();c.translate(x,y);c.fillStyle='#ff6a1f';c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();
+ if(ort.k!=null){c.rotate(ort.k*Math.PI/180);c.moveTo(0,-14);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath()}else c.arc(0,0,8,0,7);c.stroke();c.fill();c.restore()}
+function nadel(){const x=X(punkt.e),y=Y(punkt.n);c.lineWidth=2.5;c.strokeStyle='#fff';c.fillStyle='#4dff7c';c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-4,y-10,x-11,y-13,x-11,y-21);c.arc(x,y-21,11,Math.PI,0);c.bezierCurveTo(x+11,y-13,x+4,y-10,x,y);c.fill();c.stroke();c.fillStyle='#031a09';c.beginPath();c.arc(x,y-21,4,0,7);c.fill()}
+function massstab(){const m=[50,100,200,500,1000,2000,5000,10000].find(m=>m*V.s>=45)||10000,l=m*V.s,x=W-12-l,y=HH-42;c.lineWidth=5;c.strokeStyle='rgba(7,9,9,.8)';c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
+ c.font='600 13px Barlow,sans-serif';c.textAlign='right';c.textBaseline='alphabetic';const t=m<1000?m+' m':m/1000+' km';c.lineWidth=4;c.strokeStyle='rgba(7,9,9,.8)';c.strokeText(t,W-12,y-7);c.fillStyle='#fff';c.fillText(t,W-12,y-7)}
+/* ---------- Angaben ---------- */
+const weg=m=>m<1000?Math.round(m/10)*10+' m':fm(m/1000)+' km';
+function zeig(){const p=punkt||ort;$('info').hidden=!p;if(!p)return;const d=tiefe(p.e,p.n),ob=p.e>SEEDAMM,t=[];$('tiefe').textContent=d>0?(ob?'≈ '+Math.round(d):fm(d))+' m':'–';
+ t.push(d>0?(ob?'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');
+ if(punkt&&ort)t.push(weg(Math.hypot(punkt.e-ort.e,punkt.n-ort.n))+' von dir entfernt');if(!punkt)t.push('dein Standort, auf '+Math.round(ort.g)+' m genau');if(!punkt&&ort.v!=null)t.push(fm(ort.v*3.6)+' km/h');$('text').textContent=t.join(', ')}
+function melde(t){if(t!==undefined)meldung=t;const s=meldung||(!tiefOk?'Die Seetiefen konnten nicht geladen werden. Öffne die App einmal mit Empfang.':netzFehler?(V.a==='tief'?'Kein Empfang: Das Land fehlt, die Seetiefen sind da.':'Kein Empfang: Landeskarte und Luftbild brauchen Internet. Die Karte «Tiefen» geht auch ohne.'):'');$('meld').textContent=s;$('meld').hidden=!s}
+/* ---------- Standort ---------- */
+function lv95(la,lo){const p=(la*3600-169028.66)/1e4,l=(lo*3600-26782.5)/1e4;return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3]}
+let wid=null,erst=false,gpsAn=false,offen=true;
+function aufSee(e,n){return e>2680000&&e<2716500&&n>1225000&&n<1248500}
+function gps(){if(wid!=null)return;if(!navigator.geolocation||!isSecureContext){melde('Dieses Gerät gibt hier keinen Standort heraus.');return stopp()}
+ wid=navigator.geolocation.watchPosition(g=>{const o=g.coords,[e,n]=lv95(o.latitude,o.longitude);melde('');ort={e,n,g:o.accuracy,v:o.speed,k:o.speed>.3&&Number.isFinite(o.heading)?o.heading:null};
+  if(!aufSee(e,n)){stopp();return melde('Du bist nicht am See. Die Karte zeigt nur Zürichsee und Obersee.')}
+  if(folgen){V.e=e;V.n=n;if(erst)V.s=Math.max(V.s,.25);erst=false;merk()}knopf();zeig();neu()},
+ er=>{if(er.code===1){melde('Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.');stopp()}else if(!ort)melde('Kein GPS-Signal. Ich versuche es weiter.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function pause(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}}
+function stopp(){pause();gpsAn=folgen=false;ort=null;knopf();zeig();neu()}
+const knopf=()=>$('ich').setAttribute('aria-pressed',folgen);
+$('ich').onclick=()=>{if(folgen)return stopp();folgen=erst=gpsAn=true;punkt=null;knopf();if(ort&&aufSee(ort.e,ort.n)){V.e=ort.e;V.n=ort.n;V.s=Math.max(V.s,.25);erst=false;grenzen()}zeig();gps()};
+/* ---------- Bedienung ---------- */
+function zoom(f,x=W/2,y=HH/2){const e=E(x),n=N(y);V.s=clamp(V.s*f,.008,3);V.e=e-(x-W/2)/V.s;V.n=n+(y-HH/2)/V.s;grenzen()}
+const P=new Map();let bewegt=0;
+kv.onpointerdown=e=>{if(meldung)melde('');kv.setPointerCapture(e.pointerId);if(!P.size)bewegt=0;else bewegt=99;P.set(e.pointerId,[e.offsetX,e.offsetY])};
+kv.onpointermove=e=>{const a=P.get(e.pointerId);if(!a)return;const b=[e.offsetX,e.offsetY],r=[...P].find(([i])=>i!==e.pointerId)?.[1];bewegt+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ if(r){const d0=Math.hypot(a[0]-r[0],a[1]-r[1]),d1=Math.hypot(b[0]-r[0],b[1]-r[1]);V.e-=(b[0]-a[0])/2/V.s;V.n+=(b[1]-a[1])/2/V.s;if(d0>10&&d1>10)zoom(d1/d0,(b[0]+r[0])/2,(b[1]+r[1])/2)}
+ else if(bewegt>6){V.e-=(b[0]-a[0])/V.s;V.n+=(b[1]-a[1])/V.s;if(folgen){folgen=false;knopf()}grenzen()}
+ P.set(e.pointerId,b)};
+kv.onpointerup=e=>{const da=P.delete(e.pointerId);if(da&&!P.size&&bewegt<=6){punkt={e:E(e.offsetX),n:N(e.offsetY)};zeig();neu()}};kv.onpointercancel=e=>P.delete(e.pointerId);
+kv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?30:1),-240,240)*.0022),e.offsetX,e.offsetY)},{passive:false});
+kv.onkeydown=e=>{const d=70/V.s,m={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,d],ArrowDown:[0,-d]}[e.key];if(m){V.e+=m[0];V.n+=m[1];folgen=false;knopf();grenzen()}else if(e.key==='+')zoom(1.5);else if(e.key==='-')zoom(1/1.5);else return;e.preventDefault()};
+$('plus').onclick=()=>zoom(1.7);$('minus').onclick=()=>zoom(1/1.7);
+$('ganz').onclick=()=>{const w=Math.min(W/12300,HH/5200),ob=Math.abs(V.s/w-1)<.02&&Math.abs(V.e-2708450)<50;folgen=false;knopf();see(ob)};
+$('zu').onclick=()=>{if(punkt)punkt=null;else return stopp();zeig();neu()};
+function arten(){document.querySelectorAll('#art button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===V.a));$('lin').setAttribute('aria-pressed',V.l);$('skala').hidden=V.a!=='tief';melde()}
+$('art').onclick=e=>{const b=e.target.closest('[data-a]');if(b){V.a=b.dataset.a;netzFehler=false;arten();merk();neu()}};$('lin').onclick=()=>{V.l=!V.l;arten();merk();neu()};
+new ResizeObserver(()=>{const w=innerWidth,h=innerHeight;if(!w||!h||!kv.clientWidth){W=0;return pause()}const zuerst=!W&&!gemerkt;W=kv.clientWidth;HH=kv.clientHeight;dpr=Math.min(2.5,devicePixelRatio||1);kv.width=W*dpr;kv.height=HH*dpr;if(zuerst){gemerkt=true;see(false)}if(gpsAn&&offen)gps();cancelAnimationFrame(plan);plan=0;mal()}).observe(kv);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(gpsAn&&W&&offen)gps()});
+// Die Hülle meldet, ob die Seite Karte offen ist. Sonst kein GPS, das spart Akku
+addEventListener('message',e=>{if(e.source!==parent||e.data?.app!=='greenape'||e.data.k!=='offen')return;offen=e.data.an;if(!offen)pause();else if(gpsAn)gps()});
+addEventListener('online',()=>{for(const[u,b]of bild)if(b.f)bild.delete(u);netzFehler=false;melde();neu()});document.fonts?.ready.then(neu);
+arten();window.__karte={V,tiefe,linien,marken,mal,grenzen,lv95};
+</script></body></html>
