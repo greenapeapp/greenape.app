@@ -200,38 +200,51 @@ const lied={song:null,start:null};let mAn=false;
 const platz=()=>!$('start').hidden?'start':!$('koeder').hidden||!$('crew').hidden?'song':!$('boot').hidden?'start':null;
 function musik(on){const p=on&&D.mus?platz():null;for(const k in lied)if(k!==p)lied[k]?.pause();if(p!=='song'||lied.song){clearInterval(seq);seq=null}if($('smu'))$('smu').hidden=true;if(!p)return;
  const s=lied[p];if(s){s.volume=D.vol;s.play().then(()=>mAn=true,e=>{if(e.name==='NotAllowedError'&&$('smu'))$('smu').hidden=false});return}
- if(p!=='song'||seq||!audio())return;let n=0,t=ac.currentTime+.06;seq=setInterval(()=>{if(t<ac.currentTime)t=ac.currentTime+.05;while(t<ac.currentTime+.25){beat(n++,t);t+=ST}},60)}
+ if(p!=='song'||seq||soErw()||!audio())return;let n=0,t=ac.currentTime+.06;seq=setInterval(()=>{if(t<ac.currentTime)t=ac.currentTime+.05;while(t<ac.currentTime+.25){beat(n++,t);t+=ST}},60)}
 const idb=()=>new Promise((a,b)=>{const r=indexedDB.open('greenape-ton',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
 const setSong=(k,f)=>{const s=lied[k];if(s){s.pause();URL.revokeObjectURL(s.src)}lied[k]=f?new Audio(URL.createObjectURL(f)):null;if(f){lied[k].loop=true;lied[k].preload='auto'}};
 // Auf dem Gerät liegt pro Platz {f: Datei, id, neu: noch hochzuladen, weg: bei allen zu entfernen}, aus früheren Versionen auch die blosse Datei
 const soDo=async(m,f)=>{const d=await idb();try{return await new Promise((a,b)=>{const x=d.transaction('t',m),q=f(x.objectStore('t'));x.oncomplete=()=>a(q&&q.result);x.onerror=x.onabort=()=>b(x.error)})}finally{d.close()}};
-const soLies=async k=>{const r=await soDo('readonly',s=>s.get(k));return r instanceof Blob?{f:r}:r},soTon=(k,f)=>{setSong(k,f);if(platz()===k&&(k==='start'||mAn||ac)&&!document.hidden)musik(true)};
+// Heruntergeladene Songs liegen als Rohdaten da (b), weil manche iPhones Dateien nicht speichern. Gelingt auch das nicht, bleibt der Song bis zum Schliessen im Arbeitsspeicher (soMem)
+// Viele «MP3» sind in Wahrheit MP4. Mit falscher Bezeichnung spielen iPhones sie nicht, darum entscheidet der Anfang der Datei
+const soMem={},soArt=(u,t)=>{const z=(a,n)=>String.fromCharCode(...u.subarray(a,a+n));return z(4,4)==='ftyp'?'audio/mp4':z(0,3)==='ID3'||u[0]===255&&(u[1]&0xe6)===0xe2?'audio/mpeg':z(0,4)==='OggS'?'audio/ogg':z(0,4)==='RIFF'?'audio/wav':z(0,4)==='fLaC'?'audio/flac':t||'audio/mpeg'};
+const soRein=async f=>{const t=soArt(new Uint8Array(await f.slice(0,16).arrayBuffer()),f.type);return t===f.type?f:new Blob([f],{type:t})};
+const soLies=async k=>{const m=soMem[k],r=await soDo('readonly',s=>s.get(k)).catch(e=>{if(m)return null;throw e});if(m&&!r?.neu&&!r?.weg)return m;if(!r)return r;const f=r instanceof Blob?r:r.b?new Blob([r.b],{type:r.t}):r.f;return{...(r instanceof Blob?{}:r),b:undefined,f:f&&await soRein(f)}};
+// Hat die Crew einen Song, bleibt es bis zum Ende des Ladens still, statt den alten Beat zu spielen
+const soErw=()=>{const r=soFern?.get('song');if(r)return!r.weg;try{return!soNetz&&localStorage.getItem('greenape-songs')!=='0'&&!!localStorage.getItem('greenape-konto')}catch(e){return false}};
+const soTon=(k,f)=>{setSong(k,f);if(platz()===k&&(k==='start'||mAn||ac)&&!document.hidden)musik(true)};
 (async()=>{for(const k in lied)try{const r=await soLies(k);if(r?.f)soTon(k,r.f)}catch(e){}})();
 // Die Songs gelten für die ganze Crew: Sammlung songs (Angaben, v = wer sie festlegt) und songs_teile (Inhalt in Stücken), beide nur mit Anmeldung lesbar.
 // Wer den ersten Song teilt, legt sie fest. Bei allen anderen fehlt die Auswahl
 let soFern=null,soNetz=false,soLauf=false,soNoch=false,soT=0,soAb=null,soSag={};
 const soChef=()=>{for(const r of soFern?.values()||[])if(r.v)return r.v;return null},soDarf=()=>!!nutzer&&!!soFern&&(soNetz||soFern.size>0)&&(!soChef()||soChef()===nutzer.uid);
 const soMeld=(k,t)=>{soSag[k]=t;if($('si-'+k))$('si-'+k).textContent=t};
-function soHoeren(s){soNetz=!s.metadata.fromCache;const m=new Map;s.forEach(d=>m.set(d.id,d.data()));if(soNetz||!soFern)soFern=m;if($('soa')&&$('soa').dataset.d!==String(soDarf()))$('soa').replaceWith(soFeld());soSync()}
+function soHoeren(s){soNetz=!s.metadata.fromCache;const m=new Map;s.forEach(d=>m.set(d.id,d.data()));if(soNetz||!soFern)soFern=m;if(soNetz){const da=soErw();try{localStorage.setItem('greenape-songs',da?'1':'0')}catch(e){}if(!da&&platz()==='song'&&(mAn||ac)&&!document.hidden)musik(true)}if($('soa')&&$('soa').dataset.d!==String(soDarf()))$('soa').replaceWith(soFeld());soSync()}
 async function soSync(){if(!soFern||!soNetz||!nutzer)return;if(soLauf){soNoch=true;return}soLauf=true;clearTimeout(soT);let err=false;
  do{soNoch=false;for(const k in lied)try{const f=fb.f,M=f.doc(fb.db,'songs',k),T=(id,i)=>f.doc(fb.db,'songs_teile',id+'_'+i),r=soFern?.get(k),l=await soLies(k),alt=async()=>{for(let i=0;i<(r?.a||0);i++)await f.deleteDoc(T(r.id,i))},gleich=async()=>{const n=await soLies(k);return n?.id===l.id&&!!n?.neu===!!l.neu&&!!n?.weg===!!l.weg};
    if(l?.weg||l?.neu){if(!soDarf()){await soDo('readwrite',s=>{s.delete(k)});setSong(k,null);soNoch=true;continue}
-    const o={v:soChef()||nutzer.uid,id:l.id};if(l.weg)Object.assign(o,{weg:true,a:0});else{soMeld(k,'Wird für alle hochgeladen …');const u=new Uint8Array(await l.f.arrayBuffer());o.a=Math.ceil(u.length/9e5);o.g=u.length;o.t=l.f.type||'audio/mpeg';for(let i=0;i<o.a;i++)await f.setDoc(T(l.id,i),{b:f.Bytes.fromUint8Array(u.slice(i*9e5,(i+1)*9e5))})}
+    const o={v:soChef()||nutzer.uid,id:l.id};if(l.weg)Object.assign(o,{weg:true,a:0});else{soMeld(k,'Wird für alle hochgeladen …');const u=new Uint8Array(await l.f.arrayBuffer());delete soMem[k];o.a=Math.ceil(u.length/9e5);o.g=u.length;o.t=l.f.type||'audio/mpeg';for(let i=0;i<o.a;i++)await f.setDoc(T(l.id,i),{b:f.Bytes.fromUint8Array(u.slice(i*9e5,(i+1)*9e5))})}
     await f.setDoc(M,o);soFern?.set(k,o);if(r?.id!==l.id)await alt();if(await gleich())await soDo('readwrite',s=>{l.weg?s.delete(k):s.put({f:l.f,id:l.id},k)});else soNoch=true;soMeld(k,l.weg?'Bei allen entfernt.':'Läuft jetzt bei der ganzen Crew.')}
-   else if(r?.weg){if(l){await soDo('readwrite',s=>{s.delete(k)});setSong(k,null)}}
-   else if(r&&r.id!==l?.id){const P=[];for(let i=0;i<r.a;i++){const t=await f.getDoc(T(r.id,i));if(!t.exists())throw Error('Stück fehlt');P.push(t.data().b.toUint8Array())}const b=new Blob(P,{type:r.t});if(b.size!==r.g)throw Error('Grösse');
-    if(soFern?.get(k)?.id!==r.id||(await soLies(k))?.neu){soNoch=true;continue}await soDo('readwrite',s=>{s.put({f:b,id:r.id},k)});soTon(k,b)}
-  }catch(e){console.warn('Songs',e?.code||e?.message);err=true;soMeld(k,'Der Abgleich hat noch nicht geklappt. Die App versucht es weiter.')}
- }while(soNoch&&soFern&&soNetz);soLauf=false;if(err)soT=setTimeout(soSync,30000)}
+   else if(r?.weg){if(l){delete soMem[k];await soDo('readwrite',s=>{s.delete(k)});setSong(k,null)}}
+   else if(r&&r.id!==l?.id){const b=await soHol(k,r,T);if(soFern?.get(k)?.id!==r.id||(await soLies(k))?.neu){soNoch=true;continue}const t=soArt(b,r.t);
+    try{await soDo('readwrite',s=>{s.put({b:b.buffer,t,id:r.id},k)});delete soMem[k]}catch(e){soMem[k]={f:new Blob([b],{type:t}),id:r.id}}soTon(k,new Blob([b],{type:t}));soMeld(k,'Ist geladen.');soDo('readwrite',s=>{s.delete(IDBKeyRange.bound('teil_'+r.id+'_','teil_'+r.id+'_z'))}).catch(()=>{})}
+  }catch(e){console.warn('Songs',e?.code||e?.message);err=true;soMeld(k,'Hat noch nicht geklappt ('+(e?.code||e?.name||'Fehler')+(e?.message?': '+String(e.message).slice(0,80):'')+'). Die App versucht es weiter.')}
+ }while(soNoch&&soFern&&soNetz);soLauf=false;if(err)soT=setTimeout(soSync,10000)}
+// Stück um Stück laden, drei aufs Mal. Was da ist, bleibt liegen, damit es nach einem Unterbruch dort weitergeht. Ein Stück, das 40 s hängt, gilt als gescheitert
+async function soHol(k,r,T){let n=0;const P=Array(r.a),zeig=()=>soMeld(k,`Wird geladen, ${n} von ${r.a} Teilen.`);zeig();
+ const eins=async i=>{const tk='teil_'+r.id+'_'+i;let u=await soDo('readonly',s=>s.get(tk)).catch(()=>null);if(u)u=new Uint8Array(u);else{let z;const t=await Promise.race([fb.f.getDoc(T(r.id,i)),new Promise((_,j)=>z=setTimeout(()=>j(Error('Zeit abgelaufen')),SOZEIT))]).finally(()=>clearTimeout(z));if(!t.exists())throw Error('Stück fehlt');u=new Uint8Array(t.data().b.toUint8Array());await soDo('readwrite',s=>{s.put(u.buffer,tk)}).catch(()=>{})}P[i]=u;n++;zeig()};
+ let q=0,feh=null;await Promise.all([0,1,2].map(async()=>{while(q<r.a&&!feh){try{await eins(q++)}catch(e){feh=e}}}));if(feh)throw feh;const g=P.reduce((a,u)=>a+u.length,0);
+ if(g!==r.g){soDo('readwrite',s=>{s.delete(IDBKeyRange.bound('teil_'+r.id+'_','teil_'+r.id+'_z'))}).catch(()=>{});throw Error('Grösse')}const b=new Uint8Array(g);let o=0;for(const u of P){b.set(u,o);o+=u.length}return b}
+const SOZEIT=40000,soWeiter=()=>{if(!document.hidden&&!soLauf)soSync()};addEventListener('online',soWeiter);document.addEventListener('visibilitychange',soWeiter);
 function soFeld(){const d=document.createElement('div');d.id='soa';d.className='st';d.dataset.d=soDarf();
- if(!soDarf()){d.innerHTML=`<p class="dim">${soChef()?'Die Songs sind für die ganze Crew festgelegt. Du kannst die Musik hier nur leiser stellen oder ausschalten.':'Eigene Songs kannst du wählen, sobald du angemeldet bist und Empfang hast.'}</p>`;return d}
+ if(!soDarf()){d.innerHTML=`<p class="dim">${soChef()?'Die Songs sind für die ganze Crew festgelegt. Du kannst die Musik hier nur leiser stellen oder ausschalten.':'Eigene Songs kannst du wählen, sobald du angemeldet bist und Empfang hast.'}</p>`+(soChef()?Object.keys(lied).map(k=>`<p class="dim">${SWO[k][0]}: <span id="si-${k}" role="status"></span></p>`).join(''):'');for(const k in lied){const x=d.querySelector('#si-'+k),r=soFern?.get(k);if(x)x.textContent=soSag[k]||(lied[k]?'Ist geladen.':!r||r.weg?'Kein eigener Song festgelegt.':'Noch nicht geladen.')}return d}
  const inf=k=>lied[k]?'Eigener Song ist gewählt.':'Ohne eigenen Song läuft hier '+SWO[k][1]+'.';
  d.innerHTML=Object.keys(lied).map(k=>`<label for="ss-${k}">Song für ${SWO[k][0]}<input type="file" id="ss-${k}" data-k="${k}" accept="audio/*" style="padding:8px"></label><p class="dim" id="si-${k}" role="status">${soSag[k]||inf(k)}</p><button id="sx-${k}" data-w="${k}" ${lied[k]?'':'hidden'}>Bei allen entfernen</button>`).join('')+'<p class="dim">Die Songs laufen bei allen mit einem Konto für diese App. Nur du kannst sie ändern. Höchstens 10 MB pro Song.</p>';
- const leg=async(k,r)=>{setSong(k,r.f||null);musik(true);d.querySelector('#sx-'+k).hidden=!r.f;soMeld(k,r.f?'Gewählt, wird geteilt, sobald Empfang da ist.':'Wird bei allen entfernt.');try{await soDo('readwrite',s=>{s.put(r,k)});soSync()}catch(e){soMeld(k,'Der Song liess sich nicht speichern. Vielleicht ist der Speicher voll.')}},nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const leg=async(k,r)=>{delete soMem[k];if(r.f)r.f=await soRein(r.f);setSong(k,r.f||null);musik(true);d.querySelector('#sx-'+k).hidden=!r.f;soMeld(k,r.f?'Gewählt, wird geteilt, sobald Empfang da ist.':'Wird bei allen entfernt.');try{await soDo('readwrite',s=>{s.put(r,k)});soSync()}catch(e){soMeld(k,'Der Song liess sich nicht speichern. Vielleicht ist der Speicher voll.')}},nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  d.onchange=e=>{const k=e.target.dataset.k,f=e.target.files?.[0];if(!k||!f)return;if(f.size>1e7){e.target.value='';soMeld(k,'Diese Datei ist zu gross. Höchstens 10 MB.');return}if(f.type&&!f.type.startsWith('audio/')){e.target.value='';soMeld(k,'Das ist keine Musikdatei.');return}leg(k,{f,id:nid(),neu:true})};
  d.onclick=e=>{const k=e.target.dataset.w;if(k){d.querySelector('#ss-'+k).value='';leg(k,{id:nid(),weg:true})}};return d}
 const SWO={song:['Köder und Crew','der eingebaute Beat'],start:['Startseite und Boot','nichts']};
-$('snd').onclick=()=>{dlg.onclick=null;soSag={};
+$('snd').onclick=()=>{dlg.onclick=null;
  dlg.innerHTML=`<h2>Sound</h2><div class="st"><label class="c"><input type="checkbox" id="sm" ${D.mus?'checked':''}>Musik</label><label class="c"><input type="checkbox" id="sf" ${D.fx?'checked':''}>Klicktöne</label><label for="sv">Lautstärke Musik<input type="range" id="sv" min="0" max="1" step=".05" value="${D.vol}"></label><div id="soa"></div><button class="cta" id="sc">Fertig</button></div>`;$('soa').replaceWith(soFeld());dlg.showModal();
  const re=()=>musik(true);$('sm').onchange=e=>{D.mus=e.target.checked;save();re()};$('sf').onchange=e=>{D.fx=e.target.checked;save();fx('nav')};$('sv').oninput=e=>{D.vol=+e.target.value;save();if(ac)mg.gain.value=D.vol*.55;for(const k in lied)if(lied[k])lied[k].volume=D.vol};
  $('sc').onclick=()=>dlg.close()};
