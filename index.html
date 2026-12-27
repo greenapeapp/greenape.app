@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>greenape.app</title>
+<meta name="claude:search" content="greenape.app: interaktiver 3D-Simulator fürs Schleppfischen mit dem Fischerboot Grüäne Aff auf dem Zürich-Obersee. Tempo, Schnurlänge, Blei und Uferabstand verstellen und sofort die berechnete Tiefe von acht Ruten und einer Tiefseerolle sehen, mit Warnung vor Grundkontakt. Mit Seekarte, Seitenansicht und Import von Tiefenkarten. Trolling depth calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1b1f);--ink:light-dark(#0d2226,#e9f3f2);--soft:light-dark(#eaf3f1,#13292e);--line:light-dark(#c9dad7,#28444a);--dim:light-dark(#4b6468,#9dbabb);--green:light-dark(#0b7a2c,#3fce68);--on:light-dark(#fff,#04210c);--warn:light-dark(#c23a00,#ff9a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:21px;line-height:1.2;margin-bottom:10px}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=number],input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--green);color:var(--on);border-color:var(--green)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--green)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.dim{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#stage{position:sticky;top:0;z-index:5;height:46vh;height:46svh;min-height:300px;overflow:hidden;background:linear-gradient(#bfe3e6 0,#58a9ad 22%,#17626b 55%,#062b33 100%);color:#fff}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:13px;line-height:20px;padding:0 6px 0 2px;border-radius:10px;background:rgba(3,28,34,.82);color:#fff;pointer-events:auto;cursor:pointer}
+.lb b{display:inline-block;min-width:18px;text-align:center;border-radius:9px;margin-right:4px;color:#06262c;padding:0 4px}
+.lb.hit{background:#c23a00}.lb.sel{outline:2px solid #fff}
+#top{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;color:#062b33}
+#top h1{font-size:20px;line-height:1.1}#top div:last-child{text-align:right;font-weight:600;font-size:14px;line-height:1.3}#top strong{font-size:22px}
+#views{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:6px;overflow-x:auto}
+#views button{background:rgba(3,28,34,.82);color:#fff;border-color:rgba(255,255,255,.35);font-size:14px;padding:0 11px;flex:none}
+#views button[aria-pressed=true]{background:#3fce68;color:#04210c}
+#panel{padding:0 16px 40px}
+section{padding:18px 0;border-bottom:1px solid var(--line)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 400px}#stage{height:100vh}#panel{padding:0 20px 40px}}
+</style>
+<main>
+<div id="stage"><div id="labels"></div>
+<div id="top"><div><h1>greenape.app</h1><span id="st" style="font-size:14px;font-weight:600">Simulation wird geladen …</span></div><div><strong id="wd">–</strong> Wassertiefe<br><span id="sp"></span></div></div>
+<div id="views"></div></div>
+<div id="panel">
+<style>
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;margin-bottom:4px}.ctl input{grid-column:1/-1}.ctl output{font-weight:700}
+#alert{background:var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-weight:600}#alert.bad{color:var(--warn)}
+</style>
+<section><div id="alert" role="status"></div>
+<div id="glob"></div>
+<div class="row"><button id="play">Pause</button><button data-x="1">1×</button><button data-x="10">10×</button><button data-x="40">40×</button></div></section>
+<style>
+#map,#side{display:block;width:100%;border-radius:8px;background:var(--soft)}#map{height:210px;touch-action:manipulation;cursor:crosshair}#side{height:220px}
+.f{display:grid;gap:3px;font-size:14px;font-weight:600}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f>*{width:100%;font-size:16px;font-weight:400}
+</style>
+<section><h2>Köder von der Seite</h2><canvas id="side" role="img" aria-label="Seitenansicht: Ködertiefen hinter dem Boot über dem Seegrund"></canvas><p class="dim" style="margin-top:6px">Rechts das Boot, nach links der Abstand dahinter in Metern.</p></section>
+<style>
+.rod{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.rod>button{width:100%;border:0;background:none;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:400;line-height:1.3}
+.rod i{font-style:normal;font-weight:700;color:#06262c;border-radius:14px;text-align:center;line-height:28px}.rod .z{font-size:22px;font-weight:700;text-align:right}.rod small{display:block;font-size:14px;color:var(--dim);font-weight:400}.rod .bad{color:var(--warn);font-weight:600}
+.rod.off{opacity:.55}.ed{padding:4px 12px 12px}
+</style>
+<section><h2>Köder</h2><div id="rods"></div></section>
+<section><h2>Kurs und Karte</h2>
+<div class="row" id="modes" style="margin-bottom:10px"><button data-m="route">Rundkurs</button><button data-m="free">Freie Fahrt</button><button data-m="gps" id="gpsb">Handy-GPS</button></div>
+<label class="f" id="offw" style="margin-bottom:10px">Uferabstand Rundkurs<select id="off"></select></label>
+<canvas id="map" aria-label="Seekarte, antippen setzt das Boot"></canvas>
+<div class="row" style="margin-top:8px"><button data-z="0">Ganzer Obersee</button><button data-z="1">Ums Boot</button></div>
+<p class="dim" id="mapn" style="margin-top:8px">Tippe auf die Karte, um das Boot zu versetzen.</p><p class="dim" id="gpsn"></p></section>
+<section><h2>Wassertiefe</h2>
+<label class="f">Quelle<select id="src"><option value="map">Karte</option><option value="man">Echolot ablesen und einstellen</option></select></label>
+<div id="manw" style="margin-top:8px"></div>
+<p class="dim" id="srcn" style="margin:8px 0"></p>
+<label class="f">Zürichsee-Kacheln laden (swissBATHY3D)<input type="file" id="file" multiple style="padding:8px"></label>
+<p class="dim" id="filen" style="margin-top:6px"></p>
+<p class="dim" style="margin-top:6px"><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swissbathy3d" style="color:inherit">Download bei swisstopo</a>, als ESRI ASCII GRID oder XYZ. ZIP-Dateien nicht entpacken. Die Kacheln decken den unteren Zürichsee bis Rapperswil ab, nicht den Obersee.</p></section>
+<section style="border:0"><h2>So wird gerechnet</h2>
+<p class="dim">Die Ködertiefen sind berechnet, nicht gemessen. Gerechnet wird mit Gewicht, Wasserwiderstand von Schnur und Köder, Tempo und Kurven. Gewicht, Widerstand und Tauchkraft der Köder sowie Schnurdicke, Rollenblei und Bootsmasse (5,8 × 1,9 m) sind Annahmen. Strömung ist nicht enthalten. Miss mit einer Tiefenprobe nach und gleiche jeden Köder einzeln ab.</p>
+<p class="dim" style="margin-top:8px">Obersee-Tiefe: Schätzung aus dem Uferabstand, abgestimmt auf 23 m mittlere Tiefe. Keine Seekarte, nicht zum Navigieren. Uferlinie vereinfacht, Bundesamt für Statistik.</p>
+<button id="reset" style="margin-top:12px">Alles auf Plan zurücksetzen</button></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script>
+{
+const GEO={"E0":2700000,"N0":1227000,"ob":[3791,3787,4195,4241,4656,3997,5030,4042,5231,3782,5532,3495,6351,3463,6417,3313,6791,3541,7024,3463,6758,3727,6873,4058,7576,4115,8077,3712,8788,3660,9002,3413,11317,4256,11907,4319,11876,4494,12813,4615,14295,4485,14175,4175,13762,4115,13826,3780,14060,3661,13569,3274,13339,3244,13462,3384,13268,3465,13190,3122,10526,2217,10552,2376,10408,2167,10477,2378,10011,2587,10284,2252,9874,2237,9748,2559,9916,2593,9685,2646,9364,2433,9023,2465,8879,2234,8537,2385,7937,2247,7950,1821,7804,2195,7735,1850,7715,2032,7520,1855,7647,2147,7433,2074,7433,1861,7308,2039,7103,2004,7261,1863,7005,1993,7327,1596,7112,1586,7272,1462,7118,1529,7091,967,6464,690,6192,682,5574,1082,5150,941,4721,1141,4510,1042,4274,1623,3489,1798,3085,2103,3112,1902,2956,1925,3020,2171,2928,1939,2612,1987,2819,2130,2603,2183,2673,2293,3016,2201,2697,2385,2996,2303,3028,2894,3550,3123,3545,3454,3791,3787],"un":[2758,5905,3003,5980,3119,5779,4371,5597,4454,4875,3952,4571,4260,4365,3758,3817,2632,3058,2434,2256,1282,2276,1253,2421,969,2131,-251,2425,-894,2214,-1060,2344,-1057,2214,-1529,2036,-1636,2201,-1158,2364,-1277,2581,-1504,2411,-1702,2477,-2137,1783,-2644,1665,-2857,1547,-3426,1798,-3554,2172,-3998,2577,-3954,2799,-4167,2817,-4545,3388,-5187,3675,-5592,4127,-6138,4372,-6398,4861,-7363,5535,-7722,6316,-8034,6418,-8188,6857,-8842,7144,-9429,6882,-9999,7080,-12532,8289,-13067,9102,-13416,9570,-13669,10462,-15082,12657,-15499,14142,-16534,16330,-16762,16484,-16708,16665,-16771,16755,-17004,17303,-17102,17607,-17171,17646,-17027,17871,-17102,18057,-17042,18742,-17050,18743,-17049,18937,-17073,19187,-17096,19189,-16820,19679,-16497,19815,-16357,19508,-15997,18274,-15354,18133,-14939,17527,-14377,15972,-13874,14779,-13925,14341,-13202,13210,-12450,12235,-12282,11765,-11377,10537,-10971,10003,-9920,9267,-9413,9202,-9062,8879,-8503,8885,-8188,8572,-7553,8557,-7332,8283,-7002,8210,-6177,7867,-3962,6530,-3273,5828,-2548,5677,-1819,5214,-1312,5361,-77,5231,1138,5382,2108,5363,2758,5905],"rt":{"100":[3106,2244,3095,2292,3121,2767,3135,2815,3171,2848,3584,3029,3624,3057,3639,3078,3650,3126,3646,3401,3664,3447,3889,3747,4172,4065,4215,4090,4239,4093,4287,4079,4596,3915,4643,3898,4941,3930,4989,3919,5025,3885,5164,3707,5453,3431,5494,3403,5543,3394,6243,3366,6287,3343,6335,3256,6352,3237,6396,3215,6421,3213,6468,3227,6790,3420,6839,3420,7005,3365,7055,3368,7097,3395,7111,3415,7124,3463,7112,3511,6903,3726,6887,3773,6889,3798,6921,3893,6943,3937,6962,3954,7009,3969,7533,4008,7577,3986,8026,3626,8074,3612,8722,3562,8763,3536,8947,3331,8969,3319,9018,3315,11322,4152,11942,4226,11983,4254,11996,4275,12005,4299,12009,4349,12019,4372,12054,4406,12078,4414,12822,4513,13918,4417,13963,4397,13991,4356,13993,4307,13984,4284,13949,4249,13925,4240,13728,4209,13706,4198,13673,4160,13662,4112,13726,3768,13745,3722,13793,3666,13801,3617,13781,3571,13624,3448,13576,3439,13551,3445,13509,3472,13301,3559,13252,3564,13228,3557,13207,3544,13176,3505,13113,3237,13084,3197,13062,3185,10741,2396,10692,2392,10669,2401,10648,2415,10616,2453,10595,2466,10571,2474,10497,2479,10040,2683,9965,2685,9722,2740,9672,2745,9626,2727,9376,2561,9331,2540,9032,2564,8983,2556,8944,2526,8877,2420,8859,2403,8813,2385,8764,2394,8558,2483,8508,2481,7923,2347,7899,2339,7836,2300,7763,2286,7722,2257,7699,2248,7649,2247,7600,2237,7411,2173,7343,2141,7219,2126,7048,2092,6973,2088,6951,2077,6917,2041,6905,1993,6909,1968,6932,1925,7057,1769,7070,1721,7067,1696,7056,1674,7025,1634,7013,1587,7018,1537,7015,1462,6992,1063,6963,1023,6941,1010,6437,790,6262,784,6213,790,5645,1155,5601,1178,5551,1179,5195,1061,5146,1056,4735,1240,4686,1235,4616,1210,4568,1220,4532,1255,4361,1671,4328,1707,4256,1730,3548,1887,3525,1897,3146,2183,3127,2200],"150":[3153,2261,3146,2311,3168,2710,3174,2760,3184,2782,3221,2815,3611,2986,3669,3032,3692,3076,3698,3101,3696,3376,3709,3423,3918,3704,4185,4003,4204,4019,4227,4028,4252,4031,4300,4016,4610,3854,4659,3847,4908,3876,4957,3871,4996,3840,5136,3664,5426,3388,5467,3360,5540,3344,6215,3316,6257,3290,6295,3226,6330,3191,6375,3169,6424,3163,6449,3166,6495,3185,6796,3365,6845,3365,6988,3318,7037,3314,7062,3318,7107,3339,7143,3373,7166,3417,7174,3466,7154,3538,7140,3559,6963,3736,6945,3782,6946,3807,6971,3877,6987,3897,7030,3920,7504,3958,7529,3953,7571,3927,7980,3598,8023,3572,8072,3562,8696,3515,8738,3489,8903,3301,8923,3286,8969,3267,9019,3265,9067,3277,11348,4107,11920,4170,11968,4182,11990,4194,12026,4229,12049,4273,12062,4321,12076,4342,12118,4368,12812,4463,13634,4391,13677,4367,13701,4324,13699,4275,13687,4252,13652,4217,13625,4175,13617,4152,13613,4102,13677,3758,13693,3710,13719,3668,13726,3644,13725,3619,13705,3574,13626,3512,13603,3503,13554,3506,13324,3604,13275,3614,13226,3609,13202,3600,13162,3571,13133,3530,13073,3287,13065,3264,13031,3228,10757,2454,10708,2451,10685,2460,10626,2506,10603,2517,10505,2530,10047,2733,9973,2735,9729,2790,9679,2795,9630,2785,9608,2774,9336,2596,9287,2591,9037,2614,9012,2614,8964,2602,8942,2591,8905,2557,8849,2474,8806,2450,8757,2453,8573,2531,8498,2530,7913,2396,7866,2379,7824,2352,7751,2335,7685,2300,7611,2293,7397,2221,7328,2192,7033,2142,6983,2142,6935,2126,6896,2096,6868,2054,6860,2031,6856,1981,6868,1933,6880,1911,6989,1774,7005,1728,6995,1679,6981,1658,6965,1611,6965,1462,6949,1137,6940,1088,6926,1067,6885,1040,6426,840,6301,835,6227,840,5659,1206,5614,1226,5589,1231,5539,1227,5183,1110,5158,1109,5111,1124,4770,1283,4721,1291,4623,1277,4599,1285,4562,1317,4409,1687,4397,1709,4362,1744,4318,1767,4293,1773,3561,1936,3180,2220],"200":[3232,2242,3215,2260,3197,2306,3218,2706,3235,2752,3273,2783,3639,2945,3698,2990,3727,3031,3748,3103,3746,3353,3756,3401,3965,3682,4199,3943,4242,3966,4291,3963,4557,3823,4604,3804,4653,3797,4902,3824,4949,3810,4968,3794,5075,3656,5110,3620,5400,3344,5465,3307,5538,3294,6188,3265,6229,3237,6271,3176,6310,3144,6355,3123,6429,3113,6478,3123,6523,3143,6802,3310,6852,3310,6971,3271,7020,3263,7069,3269,7116,3286,7175,3332,7202,3374,7219,3421,7223,3471,7216,3520,7181,3586,7041,3729,7021,3774,7021,3799,7041,3844,7082,3872,7506,3904,7549,3880,7939,3566,8002,3527,8051,3514,8674,3465,8697,3455,8715,3438,8883,3253,8950,3221,9025,3215,9073,3226,11354,4056,11925,4120,11974,4131,12019,4154,12056,4186,12072,4206,12116,4295,12157,4323,12826,4413,13524,4351,13569,4332,13586,4313,13602,4267,13600,4242,13565,4149,13563,4099,13627,3754,13654,3659,13642,3611,13607,3576,13558,3566,13534,3571,13349,3648,13301,3662,13252,3664,13203,3654,13138,3617,13091,3559,13074,3512,13028,3317,13018,3295,12980,3263,10777,2514,10728,2507,10704,2514,10618,2564,10520,2579,10062,2781,9963,2788,9743,2838,9669,2845,9620,2835,9575,2813,9324,2648,9275,2642,9026,2664,8952,2651,8889,2613,8827,2535,8782,2513,8733,2517,8619,2568,8571,2582,8496,2581,7887,2440,7863,2433,7797,2397,7748,2387,7681,2355,7583,2337,7324,2244,7028,2193,6978,2191,6930,2179,6887,2154,6850,2120,6824,2078,6806,2005,6809,1956,6824,1908,6929,1768,6945,1722,6913,1602,6918,1527,6901,1177,6894,1128,6882,1106,6843,1076,6431,894,6406,889,6281,885,6256,886,6233,895,5707,1234,5665,1260,5618,1277,5568,1281,5519,1274,5210,1171,5161,1163,5114,1178,4797,1326,4748,1339,4674,1336,4625,1346,4605,1361,4579,1403,4445,1726,4414,1765,4374,1796,4280,1827,3573,1987],"300":[3335,2290,3306,2329,3300,2354,3314,2628,3325,2676,3360,2712,3702,2865,3743,2894,3778,2929,3819,2992,3843,3063,3849,3112,3847,3337,3853,3361,4014,3584,4079,3660,4212,3809,4253,3838,4277,3843,4325,3833,4525,3728,4595,3704,4670,3698,4844,3717,4893,3711,4931,3679,5025,3563,5333,3270,5373,3240,5441,3209,5540,3194,6114,3171,6160,3152,6210,3096,6292,3040,6339,3023,6413,3013,6463,3016,6535,3037,6815,3201,6865,3200,6985,3166,7060,3166,7155,3194,7218,3235,7253,3270,7282,3311,7318,3404,7323,3478,7310,3552,7291,3598,7251,3661,7241,3709,7257,3756,7296,3787,7320,3793,7444,3803,7493,3794,7864,3498,7925,3454,7970,3432,8018,3418,8067,3412,8616,3371,8660,3349,8775,3217,8852,3154,8945,3119,9020,3114,9069,3121,9117,3136,11372,3957,11943,4022,12016,4040,12061,4062,12101,4091,12152,4146,12192,4209,12235,4234,12830,4312,13402,4260,13444,4234,13465,4189,13463,4090,13510,3819,13494,3772,13456,3741,13432,3735,13407,3735,13311,3761,13236,3763,13163,3746,13097,3711,13041,3661,13000,3599,12981,3553,12939,3383,12907,3346,10777,2620,10728,2622,10637,2664,10539,2680,10151,2854,10081,2879,9981,2887,9737,2941,9662,2945,9589,2930,9543,2910,9291,2749,9266,2744,9042,2764,8967,2759,8919,2746,8874,2725,8777,2647,8729,2635,8587,2681,8488,2681,7854,2535,7646,2451,7549,2431,7289,2340,7018,2293,6944,2287,6896,2273,6830,2237,6775,2186,6725,2100,6707,2028,6708,1953,6727,1881,6764,1815,6811,1757,6830,1711,6814,1613,6816,1488,6804,1239,6795,1190,6782,1169,6741,1140,6398,990,6298,986,6251,1001,5747,1327,5704,1352,5657,1370,5583,1381,5509,1374,5224,1281,5175,1270,5127,1282,4833,1419,4688,1453,4653,1488,4549,1742,4525,1786,4477,1843,4416,1887,4322,1920,3615,2080],"400":[3658,2173,3420,2355,3403,2401,3412,2576,3430,2622,3470,2651,3744,2774,3805,2816,3858,2869,3900,2931,3937,3024,3949,3123,3947,3298,3962,3345,4112,3546,4245,3695,4290,3717,4339,3712,4472,3642,4565,3608,4665,3597,4814,3612,4861,3598,4961,3486,5251,3210,5309,3163,5398,3118,5471,3100,5520,3095,6070,3072,6094,3065,6114,3051,6169,2999,6210,2971,6277,2938,6350,2919,6425,2913,6474,2917,6547,2935,6637,2978,6831,3092,6856,3094,6977,3066,7052,3064,7150,3084,7219,3114,7299,3173,7333,3210,7375,3272,7405,3341,7417,3389,7424,3464,7417,3539,7429,3587,7465,3621,7488,3630,7513,3631,7559,3615,7853,3381,7942,3336,8039,3314,8563,3275,8587,3268,8608,3255,8725,3125,8763,3093,8827,3054,8944,3010,8975,2972,8982,2948,8974,2899,8942,2861,8850,2825,8744,2759,8695,2754,8623,2775,8549,2785,8474,2780,8425,2770,7840,2635,7607,2546,7510,2523,7274,2441,6904,2380,6834,2354,6769,2316,6697,2248,6655,2186,6625,2117,6606,2019,6612,1919,6633,1847,6654,1802,6710,1719,6719,1696,6713,1597,6717,1522,6704,1272,6680,1229,6660,1214,6361,1087,6311,1089,6288,1097,5783,1422,5739,1446,5668,1470,5594,1481,5519,1478,5446,1461,5184,1377,5136,1389,4887,1505,4767,1541,4729,1572,4717,1594,4642,1779,4606,1845,4559,1903,4502,1952,4436,1988,4389,2006],"500":[3701,2266,3523,2403,3505,2449,3511,2524,3521,2547,3557,2580,3740,2661,3828,2708,3887,2755,3938,2809,3993,2893,4014,2938,4036,3010,4048,3084,4048,3259,4059,3307,4177,3469,4260,3562,4279,3579,4326,3593,4351,3590,4487,3527,4559,3507,4634,3498,4784,3505,4807,3497,4828,3483,4896,3410,5224,3101,5286,3060,5354,3028,5426,3007,5500,2996,6025,2974,6049,2967,6148,2892,6192,2867,6261,2838,6334,2820,6434,2813,6557,2833,6627,2859,6844,2983,6869,2985,6967,2967,7067,2965,7165,2984,7258,3022,7341,3077,7411,3148,7466,3231,7529,3394,7569,3423,7594,3428,7642,3418,7800,3296,7889,3249,7936,3233,8034,3214,8533,3174,8573,3145,8691,3017,8704,2969,8690,2922,8654,2889,8630,2881,8505,2884,8456,2878,7797,2727,7588,2645,7491,2622,7230,2533,6860,2472,6768,2433,6685,2378,6615,2306,6561,2222,6524,2130,6507,2031,6509,1931,6524,1858,6561,1765,6611,1679,6616,1654,6616,1505,6604,1330,6593,1308,6555,1277,6395,1206,6347,1194,6299,1208,5837,1507,5770,1541,5675,1571,5576,1581,5501,1576,5404,1552,5214,1489,5164,1487,4937,1592,4821,1638,4791,1677,4735,1816,4687,1904,4623,1981,4523,2056,4479,2079,4384,2111]}};
+// Statik einer geschleppten Schnur: vom Köder aufwärts integriert. Einheiten: m, N, m/s
+function solve(o){
+  const v2=o.v*o.v, c=o.c||1, ds=o.L>40?.25:.125, d=o.d/1000;
+  const kn=.5*1000*1.2*d*v2/c, kt=.5*1000*.015*Math.PI*d*v2/c, wl=(o.wl||0)*ds;
+  let H=o.kD*v2/c, V=Math.max(o.w+o.kV*v2*c,1e-4), x=0,z=0,s=0,lead=o.lead>0, ex=(o.extra||[]).slice(), p=[[0,0,0]];
+  for(;;){
+    if(lead&&s>=Math.min(o.gap,o.L-3)){V+=o.lead/1000*9.81*.911;H+=.5*1000*.5*Math.PI*Math.pow(3*o.lead/1000/(4*Math.PI*11340),2/3)*v2/c;lead=false}
+    while(ex.length&&s>=ex[0].s){H+=ex[0].H;V+=ex[0].V;ex.shift()}
+    const f=Math.atan2(V,H),S=Math.sin(f),C=Math.cos(f);
+    if(!lead&&s+o.h/S>=o.L||s>400)return{pts:p,depth:z,back:x+(o.L-s)*C,len:s,angle:f*180/Math.PI,tension:Math.hypot(H,V)};
+    const N=kn*S*S*ds,T=kt*C*C*ds;
+    H+=N*S+T*C; V=Math.max(V-N*C+T*S+wl,1e-4);
+    x+=C*ds;z+=S*ds;s+=ds;p.push([x,z,s]);
+  }
+}
+
+const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- Montage aus dem Plan ---------- */
+const HE='#9be15d',FO='#ff9db0';
+const PLAN={v:2.25,turn:0,margin:1,mode:'route',off:'100',src:'map',man:35,x:10,
+ rods:[
+ {n:'Nays TRN 190',pos:'Ausleger aussen links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-6,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
+ {n:'Strike Pro Hecht-Dekor',pos:'Ausleger aussen rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:6,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
+ {n:'X-Rap Otus 17',pos:'Ausleger Mitte links',lo:2,hi:4,L:30,lead:8,gap:1.75,d:.25,o:-4.3,h:1.4,t:0,kD:.9,kV:.007,w:0,len:.17},
+ {n:'Silber-Wobbler',pos:'Ausleger Mitte rechts',lo:1,hi:3,L:30,lead:0,gap:1.75,d:.25,o:4.3,h:1.4,t:0,kD:.5,kV:.08,w:0,len:.12},
+ {n:'Perlmutt-Spange',pos:'Ausleger innen links',lo:3,hi:5,L:32,lead:20,gap:1.75,d:.25,o:-2.7,h:1.4,t:1,kD:.4,kV:0,w:.12,len:.1},
+ {n:'Silber-blau Curltail',pos:'Ausleger innen rechts',lo:4,hi:6,L:35,lead:25,gap:1.75,d:.25,o:2.7,h:1.4,t:0,kD:.5,kV:0,w:.15,len:.15},
+ {n:'Grüner Shad 35+ cm',pos:'Heck links',lo:6,hi:10,L:50,lead:55,gap:1.75,d:.25,o:-1.2,h:1.1,t:0,kD:1.8,kV:0,w:.3,len:.35},
+ {n:'Rotaugen-Swimbait',pos:'Heck rechts',lo:8,hi:12,L:50,lead:90,gap:1.75,d:.25,o:1.2,h:1.1,t:0,kD:1.3,kV:0,w:.1,len:.2}
+ ].map(r=>({on:true,c:1,...r})),
+ reel:{on:true,L:29,lead:2000,d:.6,step:5,z:3.25,c:1}};
+const SP=['Perlmutt-Löffel','Perlmutt-Löffel','Metall-Löffel silber','Metall-Löffel silber','Metall-Löffel gold/kupfer'];
+const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
+let cfg=copy(PLAN);
+function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel)cfg={...copy(PLAN),...o,mode:o.mode==='gps'?'route':o.mode}}catch(e){}}
+try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let sT;const save=()=>{clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}},300)};
+window.claude?.hot?.snapshot?.(()=>cfg);take(window.claude?.hot?.data);
+
+/* ---------- Tiefen ---------- */
+// Rundkurse in 25-m-Schritte teilen
+for(const k in GEO.rt){const a=GEO.rt[k],o=[],n=a.length;let rest=0;for(let i=0;i<n;i+=2){const x=a[i],y=a[i+1],dx=a[(i+2)%n]-x,dy=a[(i+3)%n]-y,l=Math.hypot(dx,dy);let t=rest;for(;t<l;t+=25)o.push(x+dx*t/l,y+dy*t/l);rest=t-l}GEO.rt[k]=o}
+// Geschätzte Obersee-Tiefe in dm*2 aus dem Uferabstand: max. 48 m, Mittel 23 m
+const G={x:2503,y:582,c:50,nx:238,ny:83},gd=new Uint8Array(G.nx*G.ny);
+{const o=GEO.ob,n=o.length;for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=G.x+i*50,y=G.y+j*50;let m=1e9,on=false;
+ for(let k=0;k<n;k+=2){const a=o[k],b=o[k+1],c=o[(k+2)%n],d=o[(k+3)%n],u=c-a,v=d-b,t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v||1),0,1);m=Math.min(m,Math.hypot(a+u*t-x,b+v*t-y));if((b>y)!==(d>y)&&x<a+u*(y-b)/v)on=!on}
+ if(on)gd[j*G.nx+i]=Math.round(240*(1-Math.exp(-m/504.5)))}}
+function estimate(e,n){const x=(e-GEO.E0-G.x)/G.c,y=(n-GEO.N0-G.y)/G.c,i=Math.floor(x),j=Math.floor(y);
+ if(i<0||j<0||i>=G.nx-1||j>=G.ny-1)return NaN;const f=x-i,g=y-j,a=(p,q)=>gd[q*G.nx+p]/5;
+ const d=mix(mix(a(i,j),a(i+1,j),f),mix(a(i,j+1),a(i+1,j+1),f),g);return d>0?d:NaN}
+const LEVEL=406,TN=200,TC=5,tiles=new Map(); // Kachel 1 km², Zellen 5 m, cm Tiefe, -1 = leer
+function tileDepth(e,n){const a=(x,y)=>{const t=tiles.get(Math.floor(x/1000)+'_'+Math.floor(y/1000));if(!t)return NaN;
+  const v=t[Math.floor((y%1000)/TC)*TN+Math.floor((x%1000)/TC)];return v<0?NaN:v/100};
+ const x=e/TC-.5,y=n/TC-.5,i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,q=(p,r)=>a((p+.5)*TC,(r+.5)*TC);
+ const d=mix(mix(q(i,j),q(i+1,j),f),mix(q(i,j+1),q(i+1,j+1),f),g);return isNaN(d)?a(e,n):d}
+function mapDepth(e,n){const d=tiles.size?tileDepth(e,n):NaN;return isNaN(d)?estimate(e,n):d}
+
+/* ---------- Boot und Spur ---------- */
+const DS=.5;let path=[],S=0,pos={e:0,n:0},H=0,K=0,vNow=cfg.v,ri=0,playing=true,fix=null;
+let route=null;const setRoute=()=>{const a=GEO.rt[cfg.off];route=[];for(let i=0;i<a.length;i+=2)route.push([a[i]+GEO.E0,a[i+1]+GEO.N0])};
+const rp=u=>{const n=route.length,i=((Math.floor(u)%n)+n)%n,f=u-Math.floor(u),a=route[i],b=route[(i+1)%n];return[mix(a[0],b[0],f),mix(a[1],b[1],f)]};
+const push=()=>{path.push({e:pos.e,n:pos.n,h:H,d:cfg.man});if(path.length>400)path.shift()};
+function place(e,n,h){pos={e,n};H=h;K=0;path=[];S=0;for(let i=240;i>=0;i--)path.push({e:e-Math.sin(h)*i*DS,n:n-Math.cos(h)*i*DS,h,d:cfg.man})}
+function onRoute(u){ri=u;const a=rp(u),b=rp(u+1),h=Math.atan2(b[0]-a[0],b[1]-a[1]);place(a[0],a[1],h);
+ path=[];for(let i=240;i>=0;i--){const q=rp(u-i*DS/25),r=rp(u-i*DS/25+.6);path.push({e:q[0],n:q[1],h:Math.atan2(r[0]-q[0],r[1]-q[1]),d:cfg.man})}}
+let rem=0;
+function advance(dist){ // in kleinen Schritten fahren
+ rem+=dist;let k=0;while(rem>=DS&&k++<200){rem-=DS;S+=DS;const h0=H;
+  if(cfg.mode==='route'){ri+=DS/25;const a=rp(ri),b=rp(ri+.6);pos={e:a[0],n:a[1]};H=Math.atan2(b[0]-a[0],b[1]-a[1])}
+  else{if(cfg.mode==='gps'&&fix){let w=Math.atan2(fix.e-pos.e,fix.n-pos.n)-H;w=Math.atan2(Math.sin(w),Math.cos(w));H+=clamp(w,-.05,.05)}
+   else H+=cfg.turn/25*DS;
+   pos={e:pos.e+Math.sin(H)*DS,n:pos.n+Math.cos(H)*DS}}
+  let dh=H-h0;dh=Math.atan2(Math.sin(dh),Math.cos(dh));K+=(dh/DS-K)*.08;push()}}
+const at=b=>{const x=path.length-1-(b-rem)/DS,i=clamp(Math.floor(x),0,path.length-2),f=clamp(x-i,0,1),p=path[i],q=path[i+1];
+ let e=mix(p.e,q.e,f),n=mix(p.n,q.n,f);if(b<rem){e+=Math.sin(H)*(rem-b);n+=Math.cos(H)*(rem-b)}return{e,n,h:q.h,d:p.d}};
+// Punkt b Meter hinter der Bootsmitte, o seitlich (rechts +)
+const world=(b,o)=>{const p=at(b);return{e:p.e+Math.cos(p.h)*o,n:p.n-Math.sin(p.h)*o,d:p.d}};
+const depthAt=(p)=>{if(cfg.src==='man')return p.d;const d=mapDepth(p.e,p.n);return isNaN(d)?0:d};
+const local=p=>{const c=at(0),x=p.e-c.e,y=p.n-c.n;return[x*Math.sin(H)+y*Math.cos(H),x*Math.cos(H)-y*Math.sin(H)]};
+
+/* ---------- Köder rechnen ---------- */
+const lures=[];
+cfg.rods.forEach((r,i)=>lures.push({i,id:String(i+1),col:r.t?FO:HE,ve:cfg.v/3.6}));
+SP.forEach((n,k)=>lures.push({k,id:'T'+(k+1),n,col:FO}));
+const ball={id:'Blei',col:'#d7dde0',ball:true};lures.push(ball);let reelR=null,reelV=cfg.v/3.6;
+const rodSolve=(r,v,o={})=>solve({v,L:r.L,h:r.h,d:r.d,lead:r.lead,gap:r.gap,kD:r.kD,kV:r.kV,w:r.w,c:r.c,...o});
+function reelSolve(v){const q=cfg.reel,v2=v*v,ex=[];for(let k=5;k>=1;k--){const s=q.L-k*q.step;if(s>=0)ex.push({s,H:.8*v2,V:.1})}
+ return solve({v,L:q.L+1,h:1,d:q.d,lead:q.lead,gap:0,kD:0,kV:0,w:.01,wl:q.d*q.d*.053,c:q.c,extra:ex})}
+const RX=-.3,SX=3.4,QX=3.1,QO=.45; // Startpunkte hinter der Bootsmitte
+function compute(dt){
+ lures.forEach(l=>{if(l.i==null)return;const r=cfg.rods[l.i];l.on=r.on;l.n=r.n;if(!r.on)return;
+  const vt=Math.max(.14,vNow/3.6*(1-K*r.o));l.ve+=(vt-l.ve)*Math.min(1,dt/5);const q=rodSolve(r,l.ve);l.r=q;l.x0=l.i<6?.3:SX;l.o=r.o;l.b=l.x0+q.back;l.z=q.depth});
+ reelV+=(Math.max(.14,vNow/3.6)-reelV)*Math.min(1,dt/5);const q=reelSolve(reelV),R=cfg.reel;reelR=q;
+ const P=s=>{const j=clamp((R.L-s)/(q.pts.length>1?q.pts[1][2]:1),0,q.pts.length-1)|0;return q.pts[j]};
+ lures.forEach(l=>{if(l.k!=null){l.on=R.on&&(l.k+1)*R.step<=R.L;const p=P((l.k+1)*R.step),a=solve({v:reelV,L:R.z,h:.001,d:.33,lead:0,gap:0,kD:.8,kV:0,w:.1});
+   l.a=[QX+q.back-p[0],q.depth-p[1]];l.b=l.a[0]+a.back;l.z=l.a[1]+a.depth;l.o=QO+(l.k%2?.3:-.3)}});
+ ball.on=R.on;ball.n='Tiefseerolle Blei';ball.b=QX+q.back;ball.z=q.depth;ball.o=QO;
+ lures.forEach(l=>{if(!l.on)return;l.bot=depthAt(world(l.b,l.o));l.clr=l.bot-l.z;l.hit=l.clr<=0;l.near=l.clr<cfg.margin;l.zs=Math.min(l.z,Math.max(0,l.bot-.05))})}
+
+/* ---------- 3D ---------- */
+const stage=$('stage'),scene=new THREE.Scene();scene.fog=new THREE.Fog(0x17626b,70,190);
+let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(gl.domElement)}catch(e){$('st').textContent='3D geht auf diesem Gerät nicht, Werte unten'}
+const cam=new THREE.PerspectiveCamera(42,1,.1,600);
+const orb=gl&&new THREE.OrbitControls(cam,gl.domElement);if(orb){orb.enableDamping=true;orb.maxDistance=170;orb.minDistance=3;orb.enablePan=true}
+scene.add(new THREE.HemisphereLight(0xffffff,0x3b6d70,.95));const sun=new THREE.DirectionalLight(0xfff3dc,.75);sun.position.set(20,40,25);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.65,...o}),add=(g,m,p,to)=>{const x=new THREE.Mesh(g,m);if(p)x.position.set(...p);(to||scene).add(x);return x};
+// Boot: x nach vorn, y nach oben, z nach rechts
+const boat=new THREE.Group();scene.add(boat);
+{const hb=t=>t<.5?.86+.09*t/.5:.95*Math.sqrt(Math.max(.03,1-Math.pow((t-.5)/.5,2.6))),sheer=t=>.66+.2*t*t,X=t=>-2.9+5.8*t;
+ const sec=t=>{const b=hb(t),s=sheer(t),k=t<.72?-.27:-.27+.5*Math.pow((t-.72)/.28,2),c=Math.min(k+.2,s-.3),w=Math.max(.07,c+.02);
+  return[[k,0],[c,b*.74],[w,b*.84],[w,b*.84],[s-.2,b*.97],[s-.17,b*1.02],[s-.13,b*.97],[s,b*.9]]};
+ const N=40,P=[],C=[],I=[],cr=new THREE.Color(0xf1ece0),bk=new THREE.Color(0x15181b),gr=new THREE.Color(0x8d9799);
+ for(const sd of[1,-1]){const base=P.length/3;for(let i=0;i<=N;i++){const t=i/N;sec(t).forEach((p,j)=>{P.push(X(t)-(t<.02?0:0),p[0],p[1]*sd);const c=j<3?bk:j===5?gr:cr;C.push(c.r,c.g,c.b)})}
+  for(let i=0;i<N;i++)for(let j=0;j<7;j++){const a=base+i*8+j,b=a+8;sd>0?I.push(a,a+1,b,b,a+1,b+1):I.push(a,b,a+1,b,b+1,a+1)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+ add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:THREE.DoubleSide}),null,boat);
+ // Deckflächen: Heckbank, Boden, Bord, Vordeck
+ const cream=M(0xf1ece0,{side:THREE.DoubleSide}),strip=(a,b,f,y,m)=>{const p=[],q=[],n=16;for(let i=0;i<=n;i++){const t=mix(a,b,i/n),e=f(t);p.push(X(t),y(t),e[0],X(t),y(t),e[1]);if(i<n){const k=i*2;q.push(k,k+1,k+2,k+2,k+1,k+3)}}
+  const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.Float32BufferAttribute(p,3));s.setIndex(q);s.computeVertexNormals();add(s,m,null,boat)};
+ strip(0,.12,t=>[-hb(t)*.9,hb(t)*.9],sheer,cream);strip(.12,.85,t=>[-hb(t)*.8,hb(t)*.8],()=>.12,M(0xb9bdb6,{side:THREE.DoubleSide}));
+ for(const s of[1,-1])strip(.1,.8,t=>[hb(t)*.72*s,hb(t)*.9*s],sheer,cream);strip(.8,1,t=>[-hb(t)*.9,hb(t)*.9],sheer,cream);
+ {const q=sec(0),s=new THREE.Shape();q.forEach((p,i)=>i?s.lineTo(p[1],p[0]):s.moveTo(0,p[0]));for(let i=7;i>0;i--)s.lineTo(-q[i][1],q[i][0]);const m=add(new THREE.ShapeGeometry(s),cream,[-2.9,0,0],boat);m.rotation.y=Math.PI/2}
+ // Kabine
+ const prof=[[-.75,.68],[.08,1.36],[1.5,1.32],[2.0,.78]],sh=(pts,z,m,lift=0)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));const e=new THREE.ExtrudeGeometry(s,{depth:z*2,bevelEnabled:false,curveSegments:4});e.translate(0,0,-z);
+  const q=e.attributes.position;for(let i=0;i<q.count;i++){const y=q.getY(i),x=q.getX(i),tt=clamp((x+2.9)/5.8,0,1);q.setZ(i,q.getZ(i)*(1-.2*(y-.68)/.68)*Math.min(1,hb(tt)/.93))}e.computeVertexNormals();return add(e,m,null,boat)};
+ sh(prof,.78,cream);const glass=M(0x1d3a42,{roughness:.15,metalness:.3}),rub=M(0x111416);
+ const win=[[.2,.86],[.62,1.2],[1.28,1.18],[1.56,.86]],cx=.9,cy=1.02;sh(win.map(([x,y])=>[cx+(x-cx)*1.08,cy+(y-cy)*1.16]),.788,rub);sh(win,.795,glass);
+ const fr=add(new THREE.PlaneGeometry(1.15,.42),glass,[1.79,1.055,0],boat);fr.rotation.set(0,Math.PI/2,0);fr.rotation.order='YXZ';fr.rotation.x=-.75;fr.position.x=1.8;
+ // Solarpanel und Reling
+ add(new THREE.BoxGeometry(1.15,.04,.95),M(0x12233f,{roughness:.25,metalness:.4}),[.78,1.42,0],boat);
+ const tube=(pts,r,m)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),24,r,6),m,null,boat),steel=M(0xc6cfd2,{metalness:.6,roughness:.3});
+ for(const s of[1,-1]){tube([[-1.35,.7,.78*s],[-.6,1.05,.72*s],[.1,1.45,.6*s],[1.4,1.42,.55*s]],.017,steel);tube([[2.75,.84,.12*s],[2.72,1.2,.16*s],[2.35,1.22,.34*s],[2.25,.82,.42*s]],.018,steel)}
+ tube([[-.55,.85,.7],[-.5,1.75,.62],[-.48,2.0,0],[-.5,1.75,-.62],[-.55,.85,-.7]],.016,steel);
+ tube([[-2.8,.68,-.5],[-3.0,.95,-.5],[-3.12,.6,-.5],[-3.1,-.05,-.5]],.018,steel);tube([[-2.8,.68,-.75],[-3.0,.95,-.75],[-3.12,.6,-.75],[-3.1,-.05,-.75]],.018,steel);
+ // Motor
+ const dk=M(0x2b3138,{roughness:.35});const cw=add(new THREE.SphereGeometry(.2,16,12),dk,[-3.05,.82,0],boat);cw.scale.set(1.15,1.1,.8);add(new THREE.BoxGeometry(.16,.95,.1),dk,[-3.05,.25,0],boat);const gb=add(new THREE.SphereGeometry(.08,12,8),dk,[-3.08,-.36,0],boat);gb.scale.set(2.2,1,1);
+ // Bugmotor, Schweizer Fahne, Steuerstand
+ const mk=add(new THREE.CylinderGeometry(.02,.02,1.1,8),dk,[2.98,.45,.25],boat);const mh=add(new THREE.SphereGeometry(.08,12,8),dk,[2.95,-.12,.25],boat);mh.scale.set(2.4,1,1);add(new THREE.BoxGeometry(.3,.12,.14),dk,[2.95,1.02,.25],boat);
+ add(new THREE.CylinderGeometry(.01,.01,.7,6),steel,[-.62,1.35,.66],boat);
+ const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t};
+ add(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({side:2,map:tx(64,64,(c)=>{c.fillStyle='#d8232a';c.fillRect(0,0,64,64);c.fillStyle='#fff';c.fillRect(26,12,12,40);c.fillRect(12,26,40,12)})}),[-.8,1.52,.66],boat);
+ // Schriftzug mit grünen Streifen
+ const nm=tx(2048,80,(c,w,h)=>{c.fillStyle='#12893a';c.fillRect(0,14,300,20);c.fillRect(0,46,300,20);c.fillRect(700,14,w,20);c.fillRect(700,46,w,20);c.font='italic 700 74px Barlow,Arial,sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillText('Grüäne Aff',498,42)});
+ for(const s of[1,-1]){const p=[],u=[],q=[],n=30;for(let i=0;i<=n;i++){const t=mix(.1,.86,i/n),y1=sheer(t)-.012,y0=sheer(t)-.125,z=hb(t);const a=s>0?i/n:1-i/n;p.push(X(t),y0,(z*.968+.008)*s,X(t),y1,(z*.908+.008)*s);const uu=s>0?i/n:i/n;u.push(uu,0,uu,1);if(i<n){const k=i*2;q.push(k,k+2,k+1,k+1,k+2,k+3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));let uv=u;if(s<0){uv=u.map((v,i)=>i%2?v:1-v)}g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(q);
+  add(g,new THREE.MeshBasicMaterial({map:nm,transparent:true,side:2}),null,boat)}
+}
+// Ruten und Ausleger
+const rodM=M(0x20282b),rodG=new THREE.Group();boat.add(rodG);
+function drawRods(){rodG.clear();const seg=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=add(new THREE.CylinderGeometry(r*.4,r,A.distanceTo(B),6),rodM,null,rodG);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize())};
+ cfg.rods.forEach((r,i)=>{if(!r.on)return;const s=Math.sign(r.o)||1;i<6?seg([-.7-(i>>1)*.45,.7,.85*s],[-.3,r.h,r.o],.022):seg([-2.3,.7,.7*s],[-SX,r.h,r.o],.018)});
+ if(cfg.reel.on){seg([-2.6,.7,.45],[-QX,1,.45],.03);const d=add(new THREE.CylinderGeometry(.14,.14,.12,18),M(0xc9a24a),[-2.55,.85,.45],rodG);d.rotation.x=Math.PI/2}}
+// Wasseroberfläche und Seegrund
+const wat=add(new THREE.PlaneGeometry(420,420,1,1),new THREE.MeshBasicMaterial({color:0x2c8792,transparent:true,opacity:.3,side:2,depthWrite:false}));wat.rotation.x=-Math.PI/2;
+const WL=[];{const m=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.35});for(let i=0;i<46;i++){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.01,0),new THREE.Vector3(0,.01,1.5+(i*7%5))]);const l=new THREE.Line(g,m);l.userData={x:(i*37)%110,z:((i*53)%80)-40};scene.add(l);WL.push(l)}}
+const FX=44,FZ=28,CL=3.2,fg=new THREE.BufferGeometry(),fp=new Float32Array((FX+1)*(FZ+1)*3),fc=new Float32Array(fp.length);
+{const q=[];for(let i=0;i<FX;i++)for(let j=0;j<FZ;j++){const a=i*(FZ+1)+j,b=a+FZ+1;q.push(a,a+1,b,b,a+1,b+1)}fg.setIndex(q);fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('color',new THREE.BufferAttribute(fc,3))}
+const flo=add(fg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:2}));flo.frustumCulled=false;
+const wire=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xd9efe6,transparent:true,opacity:.16}));wire.frustumCulled=false;scene.add(wire);
+{const q=[];for(let i=0;i<=FX;i+=2)for(let j=0;j<FZ;j++){const a=i*(FZ+1)+j;q.push(a,a+1)}for(let j=0;j<=FZ;j+=2)for(let i=0;i<FX;i++){const a=i*(FZ+1)+j;q.push(a,a+FZ+1)}wire.geometry.setAttribute('position',fg.attributes.position);wire.geometry.setIndex(q)}
+const ca=new THREE.Color(0xa58d58),cb=new THREE.Color(0x4a6a5c),cc=new THREE.Color(0x173f4b),tc=new THREE.Color();
+function drawFloor(){const c=at(0),sh=Math.sin(H),ch=Math.cos(H);let k=0;for(let i=0;i<=FX;i++){const x=-100+i*CL-(S%CL);for(let j=0;j<=FZ;j++){const z=(j-FZ/2)*CL;
+  let d;if(cfg.src==='man')d=x>0?cfg.man:at(-x).d;else{d=mapDepth(c.e+sh*x+ch*z,c.n+ch*x-sh*z);if(isNaN(d))d=0}
+  fp[k]=x;fp[k+1]=-d+(d<.1?.15:0);fp[k+2]=z;d<12?tc.copy(ca).lerp(cb,d/12):tc.copy(cb).lerp(cc,Math.min(1,(d-12)/25));fc[k]=tc.r;fc[k+1]=tc.g;fc[k+2]=tc.b;k+=3}}
+ fg.attributes.position.needsUpdate=fg.attributes.color.needsUpdate=true;fg.computeVertexNormals()}
+// Köder, Schnüre, Schilder
+const mkLine=(c,n,o=.95)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,fog:false}));l.frustumCulled=false;scene.add(l);return l};
+const setLine=(l,p)=>{const a=l.geometry.attributes.position,n=Math.min(p.length,a.count);for(let i=0;i<n;i++)a.setXYZ(i,...p[i]);l.geometry.setDrawRange(0,n);a.needsUpdate=true};
+const LN=64;let sel=null;
+lures.forEach(l=>{l.g=new THREE.Group();scene.add(l.g);const m=M(l.col,{roughness:.35,metalness:l.k!=null?.5:.1,emissive:l.col,emissiveIntensity:.25});
+ if(l.ball)add(new THREE.SphereGeometry(.32,16,12),m,null,l.g);
+ else if(l.k!=null||l.i===4){const s=add(new THREE.SphereGeometry(.3,14,8),m,null,l.g);s.scale.set(1.3,.12,.55)}
+ else{const z=cfg.rods[l.i].len*3.2,b=add(new THREE.SphereGeometry(.5,16,10),m,null,l.g);b.scale.set(z*1.6,z*.45,z*.32);const t=add(new THREE.ConeGeometry(z*.3,z*.6,4),m,[-z*.95,0,0],l.g);t.rotation.z=-Math.PI/2;t.scale.z=.25}
+ if(l.i!=null){l.ld=add(new THREE.SphereGeometry(.13,10,8),M(0xaab4b8))}
+ l.ln=mkLine(l.ball?0xffffff:l.col,LN);l.dr=mkLine(0xffffff,2,.28);
+ l.el=document.createElement('div');l.el.className='lb';l.el.innerHTML='<b style="background:'+l.col+'">'+l.id+'</b><span></span>';l.el.onclick=()=>pick(l);$('labels').append(l.el)});
+const V=(b,o,z)=>{const q=local(world(b,o));return[q[0],-z,q[1]]};
+function draw3(){
+ lures.forEach(l=>{const on=!!l.on;l.g.visible=l.ln.visible=l.dr.visible=on;if(l.ld)l.ld.visible=on&&cfg.rods[l.i].lead>0;if(!on)return;
+  const p=V(l.b,l.o,l.zs);l.p=p;l.g.position.set(...p);const pr=V(l.b-1,l.o,l.zs);l.g.rotation.y=-Math.atan2(pr[2]-p[2],pr[0]-p[0]);
+  setLine(l.dr,[p,[p[0],-l.bot,p[2]]]);
+  if(l.k!=null){setLine(l.ln,[p,V(l.a[0],QO,Math.min(l.a[1],l.bot))]);return}
+  const q=l.ball?reelR:l.r,n=q.pts.length,out=[],f=l.z>0?l.zs/l.z:1;for(let i=0;i<LN-1;i++){const s=q.pts[Math.round(i*(n-1)/(LN-2))];out.push(V(l.b-s[0],l.o,(l.z-s[1])*f))}
+  out.push(l.ball?[-QX,1,QO]:l.i<6?[-.3,cfg.rods[l.i].h,l.o]:[-SX,cfg.rods[l.i].h,l.o]);setLine(l.ln,out);
+  if(l.ld){const s=q.pts[Math.min(n-1,Math.round(cfg.rods[l.i].gap/(q.pts[1]?q.pts[1][2]:1)))];l.ld.position.set(...V(l.b-s[0],l.o,(l.z-s[1])*f))}
+  l.ln.material.opacity=sel&&sel!==l?.55:1});
+ WL.forEach(l=>{const x=((l.userData.x-S)%110+110)%110;l.position.set(x-85,0,l.userData.z)})}
+const v3=new THREE.Vector3();
+function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
+ lures.forEach(l=>{if(!l.on||!l.p){l.el.hidden=true;return}v3.set(...l.p).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02;l.el.hidden=!ok;if(ok)ps.push({l,x:(v3.x+1)/2*W+9,y:(1-v3.y)/2*Hh-10})});
+ ps.sort((a,b)=>a.y-b.y);const done=[];ps.forEach(p=>{const w=(p.l.ball?92:p.l.k!=null?84:78)+(p.l.hit&&W>600?44:0);p.x=Math.min(p.x,W-w-4);p.y=Math.max(54,p.y);let t=0;while(t++<30){const c=done.find(q=>Math.abs(q.y-p.y)<21&&p.x<q.x+q.w+3&&q.x<p.x+w+3);if(!c)break;p.y=c.y+21}p.w=w;done.push(p);
+  p.l.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';p.l.el.lastChild.textContent=(p.l.hit&&W>600?'Grund ':'')+fm(p.l.zs)+' m';p.l.el.classList.toggle('hit',p.l.hit);p.l.el.classList.toggle('sel',sel===p.l)})}
+const VW={all:['Übersicht',[14,16,52],[-23,-7,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],back:['Von hinten',[-78,3,16],[-10,-8,0]],top:['Von oben',[-22,75,.1],[-22,0,0]],lure:['Köder folgen']};let view='all';
+$('views').innerHTML=Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
+function setView(k){view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
+ if(v[1]){const f=stage.clientWidth/stage.clientHeight<1.25?1.35:1,t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot')cam.position.sub(t).multiplyScalar(f).add(t)}else if(sel?.p){orb.target.set(...sel.p);cam.position.set(sel.p[0]+3,sel.p[1]+1.2,sel.p[2]+6)}}
+$('views').onclick=e=>e.target.dataset.v&&setView(e.target.dataset.v);
+if(gl)new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(stage);
+
+/* ---------- Seitenansicht und Karte ---------- */
+const css=n=>{const s=document.createElement('i');s.style.color='var('+n+')';document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
+const ctx=(c)=>{const r=Math.min(2,devicePixelRatio),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=w*r;c.height=h*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h]};
+function side(){const[c,w,h]=ctx($('side'));if(!w)return;const act=lures.filter(l=>l.on),mb=Math.max(20,...act.map(l=>l.b))+6,md=Math.max(8,...act.map(l=>l.zs))+4,X=b=>w-14-b/mb*(w-28),Y=z=>16+z/md*(h-34);
+ c.fillStyle='#12535c';c.fillRect(0,16,w,h);c.beginPath();c.moveTo(w,h);for(let b=-3;b<=mb+4;b+=1)c.lineTo(X(b),Y(depthAt(world(b,0))));c.lineTo(0,h);c.closePath();c.fillStyle='#b89f68';c.fill();
+ c.font='600 12px Barlow,sans-serif';c.textAlign='left';c.textBaseline='middle';const st=md>24?10:5;for(let z=st;z<md;z+=st){c.strokeStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(0,Y(z));c.lineTo(w,Y(z));c.stroke();c.fillStyle='#fff';c.fillText(z+' m',4,Y(z)-7)}
+ c.fillStyle='#fff';c.textAlign='center';for(let b=10;b<mb-3;b+=10)c.fillText(b,X(b),h-8);
+ act.forEach(l=>{c.strokeStyle=l.col;c.globalAlpha=.75;c.lineWidth=sel===l?2.5:1.2;c.beginPath();c.moveTo(X(l.b),Y(l.zs));if(l.k!=null)c.lineTo(X(l.a[0]),Y(Math.min(l.a[1],l.bot)));else{const q=l.ball?reelR:l.r;q.pts.forEach((s,i)=>i%4||c.lineTo(X(l.b-s[0]),Y((l.z-s[1])*(l.z?l.zs/l.z:1))));c.lineTo(X(l.ball?QX:l.x0),6)}c.stroke();c.globalAlpha=1});
+ act.forEach(l=>{const x=X(l.b),y=Y(l.zs);c.fillStyle=l.hit?'#ff7a3c':l.col;c.beginPath();c.arc(x,y,l.ball?6:9,0,7);c.fill();if(!l.ball){c.fillStyle='#06262c';c.fillText(l.id,x,y+.5)}});
+ c.fillStyle=css('--ink');c.beginPath();c.moveTo(X(2.9),8);c.lineTo(X(-2.9)+4,8);c.lineTo(X(-2),17);c.lineTo(X(2.7),17);c.fill()}
+let zoom=0,mv=null;
+function drawMap(){const[c,w,h]=ctx($('map'));if(!w)return;let ce,cn,sc;if(zoom){ce=pos.e;cn=pos.n;sc=w/700}else{ce=GEO.E0+8450;cn=GEO.N0+2650;sc=Math.min(w/12300,h/4500);const inO=pos.e>GEO.E0+2400&&pos.e<GEO.E0+14500&&pos.n<GEO.N0+5000;if(!inO){ce=GEO.E0-1300;cn=GEO.N0+10000;sc=Math.min(w/33000,h/21000)}}
+ mv={ce,cn,sc,w,h};const X=e=>w/2+(e-ce)*sc,Y=n=>h/2-(n-cn)*sc,pl=(a)=>{c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(X(a[i]+GEO.E0),Y(a[i+1]+GEO.N0));c.closePath()};
+ c.fillStyle='#8fc7cc';pl(GEO.un);c.fill();pl(GEO.ob);c.fill();
+ const q=4;for(let y=0;y<h;y+=q)for(let x=0;x<w;x+=q){const d=mapDepth(ce+(x+2-w/2)/sc,cn-(y+2-h/2)/sc);if(d>0){const t=Math.min(1,d/45);c.fillStyle=`rgb(${190-170*t|0},${225-135*t|0},${225-105*t|0})`;c.fillRect(x,y,q,q)}}
+ c.strokeStyle=css('--ink');c.lineWidth=1;pl(GEO.ob);c.stroke();pl(GEO.un);c.stroke();
+ if(cfg.mode==='route'){c.strokeStyle='#fff';c.setLineDash([5,4]);c.lineWidth=1.5;pl(GEO.rt[cfg.off]);c.stroke();c.setLineDash([])}
+ if(zoom){c.strokeStyle='#ff6a1f';c.lineWidth=2;c.beginPath();path.forEach((p,i)=>i%4||c.lineTo(X(p.e),Y(p.n)));c.stroke();lures.forEach(l=>{if(!l.on||l.k!=null)return;const p=world(l.b,l.o);c.fillStyle=l.col;c.beginPath();c.arc(X(p.e),Y(p.n),3.5,0,7);c.fill()})}
+ c.save();c.translate(X(pos.e),Y(pos.n));c.rotate(H);c.fillStyle='#ff6a1f';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(0,-11);c.lineTo(7,8);c.lineTo(-7,8);c.closePath();c.stroke();c.fill();c.restore();
+ const m=zoom?100:(sc>.02?1000:5000);c.fillStyle=css('--ink');c.fillRect(10,h-12,m*sc,3);c.font='600 13px Barlow,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText(m<1000?m+' m':m/1000+' km',10,h-17)}
+$('map').onclick=ev=>{if(!mv||cfg.mode==='gps')return;const r=ev.target.getBoundingClientRect(),e=mv.ce+(ev.clientX-r.left-mv.w/2)/mv.sc,n=mv.cn-(ev.clientY-r.top-mv.h/2)/mv.sc;
+ if(cfg.mode==='route'){let b=0,bd=1e9;route.forEach((p,i)=>{const d=Math.hypot(p[0]-e,p[1]-n);if(d<bd){bd=d;b=i}});onRoute(b)}else place(e,n,H);drawMap()};
+
+/* ---------- Bedienung ---------- */
+const slider=(id,name,min,max,step,val,f)=>`<label class="ctl" for="${id}"><span>${name}</span><output id="${id}o">${f(val)}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+const bind=(id,f,set)=>{$(id).oninput=e=>{const v=+e.target.value;$(id+'o').textContent=f(v);set(v);save();dirty=true}};let dirty=true;
+const km=v=>fm(v,2)+' km/h',tu=v=>v===0?'geradeaus':(v<0?'links ':'rechts ')+Math.round(25/Math.abs(v))+' m Radius',mt=v=>fm(v)+' m';
+function globals(){$('glob').innerHTML=slider('gv','Tempo über Wasser',.5,6,.05,cfg.v,km)+slider('gm','Warnung ab Abstand zum Grund',0,5,.5,cfg.margin,mt)+`<div id="gtw">`+slider('gt','Kurve',-1,1,.05,cfg.turn,tu)+'</div>';
+ bind('gv',km,v=>cfg.v=v);bind('gm',mt,v=>cfg.margin=v);bind('gt',tu,v=>cfg.turn=v);
+ $('manw').innerHTML=slider('md','Tiefe unter dem Boot',1,140,.5,cfg.man,mt);bind('md',mt,v=>cfg.man=v)}
+function modes(){document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===cfg.mode));$('offw').hidden=cfg.mode!=='route';$('gtw').hidden=cfg.mode!=='free';$('manw').hidden=cfg.src!=='man';$('src').value=cfg.src;$('mapn').hidden=cfg.mode==='gps';
+ $('gv').closest('label').hidden=cfg.mode==='gps';
+ $('srcn').textContent=cfg.src==='man'?'Stell hier laufend ein, was das Echolot anzeigt. Die Werte wandern mit der Fahrt nach hinten, so siehst du die Tiefe unter den Ködern.':'Obersee: geschätzte Tiefen. Geladene swisstopo-Kacheln haben Vorrang.'}
+$('off').innerHTML=Object.keys(GEO.rt).map(k=>`<option value="${k}">${k} m</option>`).join('');$('off').value=cfg.off;
+$('off').onchange=e=>{const p={...pos};cfg.off=e.target.value;setRoute();let b=0,bd=1e9;route.forEach((q,i)=>{const d=Math.hypot(q[0]-p.e,q[1]-p.n);if(d<bd){bd=d;b=i}});onRoute(b);save()};
+$('src').onchange=e=>{cfg.src=e.target.value;path.forEach(p=>p.d=cfg.man);modes();save()};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(m==='gps')return gps();stopGps();cfg.mode=m;if(m==='route'){setRoute();$('off').onchange({target:$('off')})}modes();save()};
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;zb();drawMap()});const zb=()=>document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===zoom));zb();
+const xb=()=>document.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.x===cfg.x));document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{cfg.x=+b.dataset.x;xb();save()});xb();
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Weiter'};
+let rs;$('reset').onclick=e=>{if(!rs){e.target.textContent='Wirklich zurücksetzen?';rs=setTimeout(()=>{rs=0;e.target.textContent='Alles auf Plan zurücksetzen'},4000);return}clearTimeout(rs);rs=0;e.target.textContent='Alles auf Plan zurücksetzen';stopGps();cfg=copy(PLAN);$('off').value=cfg.off;setRoute();onRoute(START);globals();modes();xb();list();drawRods();save()};
+/* ---------- Köderliste ---------- */
+function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r${i}"><button aria-expanded="false" data-r="${i}"><i style="background:${r.t?FO:HE}">${i+1}</i><span><span class="nm">${esc(r.n)}</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`).join('')
+ +`<div class="rod" id="r8"><button aria-expanded="false" data-r="8"><i style="background:${FO}">T</i><span><span class="nm">Tiefseerolle</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`;
+ document.querySelectorAll('.rod>button').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,l=i<8?lures[i]:ball;if(sel&&(i<8?sel===l:sel.k!=null||sel===ball)){sel=null;open()}else pick(l,true)});open();vals()}
+function pick(l,quiet){sel=l;open();if(view==='lure')setView('lure');if(!quiet){const i=l.i!=null?l.i:8;const t=$('r'+i);if(innerWidth>=900)t.scrollIntoView({block:'nearest'})}}
+const eds=(id,n,unit)=>`<label class="f" for="${id}">${n}<input type="number" inputmode="decimal" id="${id}" step="0.1" min="0" placeholder="${unit}"></label>`;
+function open(){for(let i=0;i<9;i++){const on=sel&&(i<8?sel.i===i:sel.i==null),d=$('r'+i),e=d.querySelector('.ed');d.firstChild.setAttribute('aria-expanded',!!on);e.hidden=!on;if(!on){e.innerHTML='';continue}
+ const re=()=>{open();vals()};
+ if(i<8){const r=cfg.rods[i],p=(k)=>v=>{r[k]=v};
+  e.innerHTML=`<label class="f" for="en">Name<input type="text" id="en" maxlength="40"></label>`+slider('eL','Schnur draussen',5,120,1,r.L,v=>v+' m')+slider('eB','Bleigewicht',0,300,1,r.lead,v=>v+' g')+slider('eG','Abstand Blei zum Köder',.5,20,.25,r.gap,v=>fm(v,2)+' m')+slider('eD','Schnurdurchmesser',.1,.6,.01,r.d,v=>fm(v,2)+' mm')+slider('eO','Seitlich vom Boot',0,15,.1,Math.abs(r.o),mt)+slider('eH','Höhe Rutenspitze',.2,4,.1,r.h,mt)
+  +slider('eW','Ködergewicht unter Wasser',0,150,1,Math.round(r.w/.00981),v=>v+' g')+slider('eT','Tauchkraft (Schaufel)',0,.6,.005,r.kV,v=>v?fm(v,3):'keine')
+  +`<div class="g2">${eds('eZ','Zieltiefe','m')}${eds('eM','Gemessene Tiefe','m')}<button id="eZb">Schnur anpassen</button><button id="eMb">Abgleichen</button></div><p class="dim" id="eN" style="margin:8px 0">${r.c!==1?'Mit Messung abgeglichen.':'Noch nicht mit einer Messung abgeglichen.'}</p><div class="row"><button id="eOn">${r.on?'Rute einholen':'Rute ausbringen'}</button><button id="eR">Auf Plan</button></div>`;
+  $('en').value=r.n;$('en').oninput=x=>{r.n=x.target.value;d.querySelector('.nm').textContent=r.n;save()};
+  bind('eL',v=>v+' m',p('L'));bind('eB',v=>v+' g',p('lead'));bind('eG',v=>fm(v,2)+' m',p('gap'));bind('eD',v=>fm(v,2)+' mm',p('d'));const s=Math.sign(r.o)||1;bind('eO',mt,v=>{r.o=s*Math.max(v,.01);drawRods()});bind('eH',mt,v=>{r.h=v;drawRods()});bind('eW',v=>v+' g',v=>r.w=v*.00981);bind('eT',v=>v?fm(v,3):'keine',p('kV'));
+  const v=()=>Math.max(.14,vNow/3.6),note=t=>{$('eN').textContent=t};
+  $('eZb').onclick=()=>{const t=parseFloat($('eZ').value);if(!(t>0))return note('Gib zuerst eine Zieltiefe ein.');const f=L=>rodSolve(r,v(),{L}).depth;if(f(120)<t)return note(`Mit diesem Blei sind höchstens ${fm(f(120))} m möglich. Nimm mehr Blei oder fahr langsamer.`);let a=5,b=120;for(let k=0;k<30;k++){const m=(a+b)/2;f(m)<t?a=m:b=m}r.L=Math.round(b);save();re();$('eN').textContent=`${r.L} m Schnur ergeben rund ${fm(f(r.L))} m Tiefe.`};
+  $('eMb').onclick=()=>{const t=parseFloat($('eM').value);if(!(t>0))return note('Gib zuerst die gemessene Tiefe ein.');const f=c=>rodSolve(r,v(),{c}).depth;if(f(.05)>t+.2||f(20)<t-.2)return note('Dieser Wert passt nicht zu den Einstellungen. Prüfe Schnurlänge, Blei und Tempo.');let a=.05,b=20;for(let k=0;k<40;k++){const m=Math.sqrt(a*b);f(m)<t?a=m:b=m}r.c=b;save();re();$('eN').textContent='Abgeglichen. Die Rechnung für diesen Köder stimmt jetzt mit deiner Messung überein.'};
+  $('eOn').onclick=()=>{r.on=!r.on;drawRods();save();re()};$('eR').onclick=()=>{cfg.rods[i]=copy(PLAN.rods[i]);drawRods();save();d.querySelector('.nm').textContent=cfg.rods[i].n;re()}}
+ else{const r=cfg.reel;e.innerHTML=slider('kL','Zählwerk',5,60,1,r.L,v=>v+' m')+slider('kB','Bleigewicht',500,6000,100,r.lead,v=>v+' g')+slider('kD','Drahtdurchmesser',.3,1.5,.05,r.d,v=>fm(v,2)+' mm')+slider('kS','Abstand der Anbissstellen',1,10,.5,r.step,mt)+slider('kZ','Länge der Zügel',.5,8,.25,r.z,v=>fm(v,2)+' m')+`<table style="width:100%;border-spacing:0 4px" id="kt"></table><div class="row" style="margin-top:8px"><button id="kOn">${r.on?'Rolle einholen':'Rolle ausbringen'}</button><button id="kR">Auf Plan</button></div>`;
+  bind('kL',v=>v+' m',v=>r.L=v);bind('kB',v=>v+' g',v=>r.lead=v);bind('kD',v=>fm(v,2)+' mm',v=>r.d=v);bind('kS',mt,v=>r.step=v);bind('kZ',v=>fm(v,2)+' m',v=>r.z=v);
+  $('kOn').onclick=()=>{r.on=!r.on;drawRods();save();re()};$('kR').onclick=()=>{cfg.reel=copy(PLAN.reel);drawRods();save();re()}}}}
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+function vals(){for(let i=0;i<8;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.z==null)continue;
+  put(z,fm(l.z)+' m');z.classList.toggle('bad',l.hit);s.classList.toggle('bad',l.near);
+  put(s,(l.hit?`Grundkontakt, hier nur ${fm(l.bot)} m tief`:`${fm(l.clr)} m über Grund`)+` · Plan ${r.lo}–${r.hi} m`)}
+ const d=$('r8'),R=cfg.reel;d.classList.toggle('off',!R.on);const s=d.querySelector('small'),z=d.querySelector('.z');if(!R.on){put(s,'eingeholt');put(z,'–')}else if(ball.z!=null){put(z,fm(ball.z)+' m');z.classList.toggle('bad',ball.hit);s.classList.toggle('bad',ball.near);put(s,ball.hit?`Blei am Grund, hier nur ${fm(ball.bot)} m tief`:`Blei ${fm(ball.clr)} m über Grund`)}
+ const t=$('kt');if(t)t.innerHTML=lures.filter(l=>l.k!=null).map(l=>`<tr><td>${l.id} ${esc(l.n)}</td><td style="text-align:right;font-weight:700;white-space:nowrap" class="${l.on&&l.hit?'bad':''}">${l.on?fm(l.z)+' m'+(l.hit?' Grund':''):'–'}</td></tr>`).join('');
+ const act=lures.filter(l=>l.on),h=act.filter(l=>l.hit),n=act.filter(l=>l.near&&!l.hit),a=$('alert'),nm=x=>x.map(l=>l.id).join(', ');
+ const cl=[];for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.i==null&&q.i==null)continue;if(Math.hypot(p.b-q.b,p.o-q.o,p.z-q.z)<1.2)cl.push(p.id+' und '+q.id)}
+ a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':'Alle Köder laufen frei.');
+ const raw=cfg.src==='man'?cfg.man:mapDepth(pos.e,pos.n);put($('wd'),isNaN(raw)?'keine':fm(raw)+' m');put($('sp'),km(vNow));
+ put($('st'),(cfg.mode==='gps'?(fix?'GPS ±'+Math.round(fix.acc)+' m':'Warte auf GPS …'):cfg.mode==='route'?'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':' · Tiefe geschätzt'))}
+
+/* ---------- Handy-GPS ---------- */
+function lv95(la,lo){const p=(la*3600-169028.66)/1e4,l=(lo*3600-26782.5)/1e4;return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3]}
+let wid=null;const pol=document.permissionsPolicy||document.featurePolicy;
+const geoOk='geolocation'in navigator&&isSecureContext&&!(pol?.allowsFeature&&!pol.allowsFeature('geolocation'))&&!window.claude;
+if(!geoOk){$('gpsb').hidden=true;$('gpsn').textContent='Handy-GPS ist eingebaut, läuft aber nur, wenn die Seite unter einer eigenen Webadresse geöffnet wird. Innerhalb von Claude ist der Standort gesperrt.'}
+function stopGps(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}fix=null;vNow=cfg.v}
+function gps(){stopGps();cfg.mode='gps';zoom=1;zb();modes();let last=null;wid=navigator.geolocation.watchPosition(g=>{const[e,n]=lv95(g.coords.latitude,g.coords.longitude);let v=g.coords.speed;if(v==null&&last)v=Math.hypot(e-last.e,n-last.n)/Math.max(.5,(g.timestamp-last.t)/1000);v=Math.min(v||0,6);
+  last={e,n,t:g.timestamp};const f=!fix;fix={e,n,acc:g.coords.accuracy,v:f?v:mix(fix.v,v,.35)};if(f||Math.hypot(e-pos.e,n-pos.n)>80)place(e,n,g.coords.heading!=null&&!isNaN(g.coords.heading)?g.coords.heading*Math.PI/180:H);$('gpsn').textContent=''},
+ er=>{$('gpsn').textContent=er.code===1?'Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.':'Kein GPS-Signal. Ich versuche es weiter.';if(er.code===1){stopGps();cfg.mode='route';modes();onRoute(ri)}},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+
+/* ---------- swissBATHY3D-Import ---------- */
+const idb=()=>new Promise((a,b)=>{const r=indexedDB.open('grueaeneaff',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+async function keep(){try{const d=await idb(),t=d.transaction('t','readwrite').objectStore('t');tiles.forEach((v,k)=>t.put(v,k))}catch(e){}}
+async function restore(){try{const d=await idb(),s=d.transaction('t').objectStore('t'),k=s.getAllKeys(),v=s.getAll();v.onsuccess=()=>{k.result.forEach((x,i)=>tiles.set(x,v.result[i]));tileNote()}}catch(e){}}
+const tileNote=t=>{$('filen').textContent=(t||'')+(tiles.size?tiles.size+(tiles.size===1?' Kachel ist':' Kacheln sind')+' auf diesem Gerät gespeichert.':'Noch keine Kacheln geladen.')};
+function parse(u){ // Uint8Array, ESRI ASCII GRID oder XYZ
+ const sum=new Map(),addp=(e,n,h)=>{const dd=LEVEL-h;if(!(h>200&&h<LEVEL+3))return;const k=Math.floor(e/1000)+'_'+Math.floor(n/1000);let t=sum.get(k);if(!t)sum.set(k,t={s:new Float64Array(TN*TN),c:new Uint16Array(TN*TN)});const i=Math.floor((n%1000)/TC)*TN+Math.floor((e%1000)/TC);t.s[i]+=Math.max(0,dd);t.c[i]++};
+ let i=0;const N=u.length,num=()=>{let c;while(i<N&&!((c=u[i])>=48&&c<=57||c===45||c===46))i++;if(i>=N)return NaN;let s=1,v=0,f=0;if(u[i]===45){s=-1;i++}for(;i<N;i++){c=u[i];if(c>=48&&c<=57){if(f){v+=(c-48)*f;f/=10}else v=v*10+c-48}else if(c===46)f=.1;else break}
+  if((c===101||c===69)&&i<N){let j=++i,g='';while(i<N&&(u[i]>=48&&u[i]<=57||u[i]===45||u[i]===43))g+=String.fromCharCode(u[i++]);v*=10**(+g||0)}return s*v};
+ const head=new TextDecoder().decode(u.subarray(0,600));
+ if(/ncols/i.test(head)){const q=k=>{const m=head.match(new RegExp(k+'\\s+(-?[\\d.eE+]+)','i'));return m?+m[1]:null},nc=q('ncols'),nr=q('nrows'),cs=q('cellsize'),nd=q('nodata_value')??-9999,ctr=q('xllcenter')!=null,x0=(q('xllcorner')??q('xllcenter'))+(ctr?0:cs/2),y0=(q('yllcorner')??q('yllcenter'))+(ctr?0:cs/2);
+  const L=head.split('\n');let k=0;while(k<L.length&&/^\s*[a-z]/i.test(L[k])){i+=L[k].length+1;k++}
+  for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const h=num();if(isNaN(h))break;if(h!==nd)addp(x0+c*cs,y0+(nr-1-r)*cs,h)}}
+ else{if(/^[^\d-]*[a-z]/i.test(head)){while(i<N&&u[i]!==10)i++}while(i<N){const e=num(),n=num(),h=num();if(isNaN(h))break;if(e>2400000&&e<2900000&&n>1000000)addp(e,n,h)}}
+ let c=0;sum.forEach((t,k)=>{const o=tiles.get(k)||new Int16Array(TN*TN).fill(-1);t.c.forEach((m,j)=>{if(m)o[j]=Math.round(t.s[j]/m*100)});tiles.set(k,o);c++});return c}
+$('file').onchange=async e=>{let ok=0,bad=0;const fs=[...e.target.files];for(let k=0;k<fs.length;k++){$('filen').textContent=`Lese Datei ${k+1} von ${fs.length} …`;await new Promise(r=>setTimeout(r,20));
+  try{const u=new Uint8Array(await fs[k].arrayBuffer());let c=0;if(u[0]===80&&u[1]===75){const z=fflate.unzipSync(u,{filter:f=>/\.(asc|xyz|txt|grd)$/i.test(f.name)});for(const n in z)c+=parse(z[n])}else c=parse(u);c?ok++:bad++}catch(x){bad++}}
+ await keep();tileNote((ok?ok+' Dateien gelesen. ':'')+(bad?bad+' Dateien enthielten keine lesbaren Zürichsee-Tiefen. ':''));e.target.value='';drawMap()};
+
+/* ---------- Los ---------- */
+setRoute();const START=route.reduce((b,p,i)=>{const d=Math.hypot(p[0]-2706400,p[1]-1227800);return d<b[1]?[i,d]:b},[0,1e9])[0];onRoute(START);globals();modes();list();drawRods();restore();tileNote();compute(1e6);compute(1e6);vals();setView('all');
+let tl=performance.now(),tv=0,tm=0;
+function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;
+ if(cfg.mode==='gps'){if(fix){vNow=fix.v*3.6;const d=Math.hypot(fix.e-pos.e,fix.n-pos.n);if(d>1.5)advance(Math.min(d*.4,6)*dt);compute(dt)}}
+ else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}
+ boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
+ drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wat.material.opacity=up?clamp(.92-(d-12)/40,.3,.88):.25}gl.render(scene,cam);labels()}
+ if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
+}
+const loop=n=>{tick(n);requestAnimationFrame(loop)};
+if(!window.__still)requestAnimationFrame(loop);
+window.__sim={lv95,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,adv:advance,compute,pick,get pos(){return pos}};
+}
+</script>
+</body></html>
