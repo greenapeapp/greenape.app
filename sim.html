@@ -221,7 +221,7 @@ function compute(dt){
 
 /* ---------- 3D ---------- */
 const stage=$('stage'),scene=new THREE.Scene();scene.fog=new THREE.Fog(0x17626b,90,1150);
-let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(gl.domElement)}catch(e){$('st').textContent='3D geht auf diesem Gerät nicht, Werte unten'}
+let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio));stage.prepend(gl.domElement)}catch(e){$('st').textContent='3D geht auf diesem Gerät nicht, Werte unten'}
 const cam=new THREE.PerspectiveCamera(42,1,.3,2600);
 const orb=gl&&new THREE.OrbitControls(cam,gl.domElement);if(orb){orb.enableDamping=true;orb.maxDistance=600;orb.minDistance=3;orb.enablePan=true}
 const hemi=new THREE.HemisphereLight(0xf2f8ff,0x4d7a7c,.8),sun=new THREE.DirectionalLight(0xfff0d2,.8);sun.position.set(20,40,25);scene.add(hemi,sun);for(const l of[hemi,sun]){l.layers.enable(1);l.layers.enable(2)}
@@ -675,10 +675,11 @@ function fahrGps(dt){if(!fix)return;if(fix.fern&&fix.h!=null&&fix.v>.3&&Date.now
 function verdeckt(){const now=performance.now();if(now-tl<1000||cfg.mode!=='gps')return;for(let s=Math.min(10,(now-tl)/1000);s>0;s-=1)fahrGps(Math.min(1,s));tl=now;warner();tell()}
 setInterval(()=>{const now=performance.now();if(now-tl>1500&&cfg.mode==='gps'){fahrGps(Math.min(2,(now-tl)/1000));tl=now-1000}else if(now-tl>1500){if(dirty){vNow=cfg.v;compute(1e6);dirty=false}return}warner()},500);
 // Schwaches Gerät: zeichnet es über 3 s unter 22 Bildern pro Sekunde, zeichnet es in zwei Stufen gröber
-let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>.045?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>3){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false);if(lahm>1&&dorf)for(const m of[...dorf.nah,...dorf.fern])m.visible=false}};
+let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>(HANDY?.036:.045)?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>(HANDY?1.5:3)){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(HANDY?1.1:1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false);if(lahm>1&&dorf)for(const m of[...dorf.nah,...dorf.fern])m.visible=false}};
+function rechne(dt){if(cfg.mode==='gps')fahrGps(dt);
+ else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}}
 function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL.value>0&&LU.uL.value<1)LU.uL.value=Math.min(1,LU.uL.value+dt*1.2);
- if(cfg.mode==='gps')fahrGps(dt);
- else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}
+ rechne(dt);
  boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
  {const g=boat.userData.fahne.geometry.attributes.position,s=.35+Math.min(1,vNow/6)*.65;if(playing)boat.userData.prop.rotation.x-=dt*(4+vNow*4);for(let i=0;i<g.count;i++){const x=-g.getX(i);g.setZ(i,Math.sin(x*17-now*.0065*(.6+s))*.05*Math.min(1,x*5)*(1.25-s*.4))}g.needsUpdate=true;boat.userData.fahne.geometry.computeVertexNormals()}
  drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}if(kino)kinoFahrt(dt);else orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
@@ -718,7 +719,9 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
  if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='kol')kolAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
  const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
-const loop=n=>{tick(n);requestAnimationFrame(loop)};
+// Ist eine andere Seite offen, wird nur gerechnet (4-mal pro Sekunde) und nichts gezeichnet, sonst bremst das unsichtbare 3D-Bild die ganze App
+if(gl&&!stage.clientWidth)nullG=true;
+const loop=n=>{if(!nullG)tick(n);else if(n-tl>=250){const dt=Math.min(.5,(n-tl)/1000);tl=n;rechne(dt/2);rechne(dt/2)}requestAnimationFrame(loop)};
 if(!window.__still)requestAnimationFrame(loop);
 window.__sim={lv95,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
 }

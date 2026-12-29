@@ -102,7 +102,7 @@ body:has(#kwarn:not([hidden])) #meld{top:calc(104px + env(safe-area-inset-top))!
 <h3>Ton</h3><p class="dim">Musik, Klicktöne und Lautstärke auf diesem Gerät.</p><button id="snd2" style="margin-top:10px">Ton einstellen</button>
 <h3>Standort auf dem See</h3><p class="dim">Bist du mit offener App auf dem See, sieht die Crew das Boot live im Simulator und auf der Karte. Geteilt wird nur der aktuelle Ort, kein Verlauf. Gäste sehen nichts davon.</p><div class="st"><label class="c"><input type="checkbox" id="gpa">Standort mit der Crew teilen</label></div><p class="dim" id="gpt"></p>
 <h3>Benachrichtigungen</h3><p class="dim">Gilt nur für dieses Gerät. Die Meldung erscheint mit einem Ton auf jeder Seite der App, solange sie offen und der Bildschirm an ist.</p><div id="mel" class="st" style="margin-top:6px"></div><button id="mels" style="margin-top:10px" hidden></button><p class="dim" id="melt" style="margin-top:6px"></p><h3>Skirennen auf SRF</h3><div id="skil"></div>
-<div id="gza" hidden><h3>Gäste</h3><p class="dim">Siehst nur du. Gezählt werden Geräte, nicht Personen.</p><div id="gzl" class="st" style="margin-top:6px"></div><button id="gzn" style="margin-top:10px">Neu laden</button></div><h3>App auf dem Handy</h3><p class="dim" id="offs"></p><p class="dim" id="ver"></p><button id="inst" class="cta" style="margin-top:10px" hidden>Auf den Startbildschirm legen</button><button id="upd" style="margin-top:10px" hidden>Neue Version laden</button></div></section>
+<div id="gza" hidden><h3>Gäste</h3><p class="dim">Siehst nur du. Gezählt werden Geräte, nicht Personen.</p><div id="gzl" class="st" style="margin-top:6px"></div><button id="gzn" style="margin-top:10px">Neu laden</button></div><h3>App auf dem Handy</h3><p class="dim" id="offs"></p><p class="dim" id="ver"></p><button id="inst" class="cta" style="margin-top:10px" hidden>Auf den Startbildschirm legen</button><button id="upd" style="margin-top:10px" hidden>Neue Version laden</button><p class="dim" id="hul" hidden></p><button id="hub" class="cta" style="margin:10px 10px 0 0" hidden>App aktualisieren</button><button id="hup" style="margin-top:10px" hidden>GPS-Probe öffnen</button></div></section>
 </main>
 <style>
 nav{flex:none;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:1.6fr 1fr 1.02fr .85fr .88fr .85fr;background:var(--deck);border-top:1px solid var(--line);overflow:hidden}nav button{border:0;background:none;padding:0;font-size:21px;color:var(--dim);transform:skewX(-14deg);border-radius:0}nav button span{display:inline-block;transform:skewX(14deg)}nav [aria-pressed=true]{background:var(--go);color:#031a09}@media(max-width:480px){nav button{font-size:17px}}@media(max-width:350px){nav button{font-size:15px}}
@@ -305,7 +305,7 @@ $('snd').onclick=()=>{dlg.onclick=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musik(false);else if(platz()&&(ac||mAn))musik(true)});
 
 /* ---------- 3D-Köder ---------- */
-let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.outputEncoding=THREE.sRGBEncoding;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.1;$('stage').prepend(gl.domElement)}catch(e){}
+let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});gl.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches?1.75:2,devicePixelRatio));gl.outputEncoding=THREE.sRGBEncoding;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.1;$('stage').prepend(gl.domElement)}catch(e){}
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,2,.1,60),V3=(...a)=>new THREE.Vector3(...a);
 if(gl){const r=new THREE.Scene(),b=(x,y,z,w,h,c,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);r.add(m)};
  r.background=new THREE.Color(0x0a0d0e);b(0,6,1,8,1,0xffffff,9);b(0,5,4,8,.6,0xffffff,7);b(-6,1,2,1,6,0x6dff94,3);b(6,1.5,-1,1,6,0x6dff94,3);b(0,1,-6,9,1,0xdfeeee,1.6);b(0,-5,0,9,9,0x1a2022,.6);sc.environment=new THREE.PMREMGenerator(gl).fromScene(r,.02).texture}
@@ -357,44 +357,63 @@ function raum(h){veil.material.color.set(h?0xb9c6c0:0x070909);for(const m of roo
 raum(hellAn());const HOME=.42;let letzt=0,cur=null,rot=HOME,tilt=.06,vel=0,slide=0,drag=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,texL=new THREE.TextureLoader();
 // Köder mit Foto: aus dem Umriss einen runden Körper formen (Poisson-Gleichung, ergibt bei einem Streifen genau eine Ellipse) und das Foto von beiden Seiten auflegen
 const relief={},DICK={loeffel:.13,curl:.8,shad:.6};
-function koerper(l){const k=l.id+l.t+l.foto.length+l.foto.slice(-24);return relief[k]??=(async()=>{const im=new Image();im.src=l.foto;await im.decode();const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D0=x.getImageData(0,0,W,H),p=D0.data;
+// Die Rechnung läuft im Hintergrund (Worker), damit die App dabei nicht stockt. Die Funktion darf darum nichts von aussen brauchen
+function koerperRechne(p,W,H,D){
  let leer=0;for(let i=3;i<p.length;i+=4)if(p[i]<128)leer++;if(leer<W*H*.05)return null;
  // Randpixel tragen noch Farbe vom Hintergrund: durch die Farbe weiter innen ersetzen
  {const A=new Uint8Array(W*H);for(let i=0;i<W*H;i++)A[i]=p[i*4+3]>200?1:0;const q=p.slice(),R=2,in_=(X,Y)=>X>=0&&Y>=0&&X<W&&Y<H&&A[Y*W+X],tief=(X,Y)=>in_(X-R,Y)&&in_(X+R,Y)&&in_(X,Y-R)&&in_(X,Y+R);
-  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=Y*W+X;if(!p[i*4+3]||tief(X,Y))continue;let b=99,m=-1;for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++){const d=u*u+v*v;if(d<b&&d<26&&in_(X+u,Y+v)&&tief(X+u,Y+v)){b=d;m=(Y+v)*W+X+u}}if(m>=0)for(let z=0;z<3;z++)p[i*4+z]=q[m*4+z]}x.putImageData(D0,0,0)}
- const w=Math.min(3.3,2*W/H),h=w*H/W,N=W>=H?200:Math.max(40,200*W/H|0),M=Math.max(12,Math.round(N*H/W)),n=N+3,m=M+3,s=w/N,u=new Float32Array(n*m),f=new Uint8Array(n*m);
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=Y*W+X;if(!p[i*4+3]||tief(X,Y))continue;let b=99,m=-1;for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++){const d=u*u+v*v;if(d<b&&d<26&&in_(X+u,Y+v)&&tief(X+u,Y+v)){b=d;m=(Y+v)*W+X+u}}if(m>=0)for(let z=0;z<3;z++)p[i*4+z]=q[m*4+z]}}
+ const w=Math.min(3.3,2*W/H),h=w*H/W,K=140,N=W>=H?K:Math.max(40,K*W/H|0),M=Math.max(12,Math.round(N*H/W)),n=N+3,m=M+3,s=w/N,u=new Float32Array(n*m),f=new Uint8Array(n*m);
  for(let j=1;j<m-1;j++)for(let i=1;i<n-1;i++){const X=Math.min(W-1,(i-1)/N*W|0),Y=Math.min(H-1,(j-1)/M*H|0);f[j*n+i]=p[(Y*W+X)*4+3]>128?1:0}
- for(let r=0;r<260;r++)for(let j=1;j<m-1;j++)for(let i=1+(r&1);i<n-1;i++){const o=j*n+i;if(f[o])u[o]+=1.85*((u[o-1]+u[o+1]+u[o-n]+u[o+n]+s*s)/4-u[o])}
+ for(let r=0;r<200;r++)for(let j=1;j<m-1;j++)for(let i=1+(r&1);i<n-1;i++){const o=j*n+i;if(f[o])u[o]+=1.85*((u[o-1]+u[o+1]+u[o-n]+u[o+n]+s*s)/4-u[o])}
  // Kopf ist dort, wo der Körper höher ist, der Schwanz schwingt
  let li=0,re=0;for(let j=0;j<m;j++)for(let i=0;i<n;i++)if(f[j*n+i])i<n*.35?li++:i>n*.65&&re++;
- const P=[],T=[],I=[],d=DICK[l.t]??.55,V=n*m;for(const z of[1,-1])for(let j=0;j<m;j++)for(let i=0;i<n;i++){P.push((i-1)*s-w/2,h/2-(j-1)*h/M,z*d*Math.sqrt(2*Math.max(0,u[j*n+i])));T.push((i-1)/N,1-(j-1)/M)}
+ const V=n*m,P=new Float32Array(V*6),T=new Float32Array(V*4),I=[],O=new Float32Array(V*6);let k=0,t=0;for(const z of[1,-1])for(let j=0;j<m;j++)for(let i=0;i<n;i++){P[k++]=(i-1)*s-w/2;P[k++]=h/2-(j-1)*h/M;P[k++]=z*D*Math.sqrt(2*Math.max(0,u[j*n+i]));T[t++]=(i-1)/N;T[t++]=1-(j-1)/M}
  for(let j=0;j<m-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+1,e=a+n,g=e+1;if(!(f[a]||f[b]||f[e]||f[g]))continue;I.push(a,e,b,b,e,g,a+V,b+V,e+V,b+V,g+V,e+V)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.setIndex(I);g.computeVertexNormals();
+ for(let q=0;q<I.length;q+=3){const a=I[q]*3,b=I[q+1]*3,c=I[q+2]*3,x1=P[c]-P[b],y1=P[c+1]-P[b+1],z1=P[c+2]-P[b+2],x2=P[a]-P[b],y2=P[a+1]-P[b+1],z2=P[a+2]-P[b+2],X=y1*z2-z1*y2,Y=z1*x2-x1*z2,Z=x1*y2-y1*x2;for(const o of[a,b,c]){O[o]+=X;O[o+1]+=Y;O[o+2]+=Z}}
  // Naht oben und unten: beide Hälften teilen sich dort die Richtung, sonst sieht man eine Kante
- {const o=g.attributes.normal;for(let i=0;i<V;i++)if(P[i*3+2]<1e-4){const a=o.getX(i),b=o.getY(i),q=Math.hypot(a,b)||1;for(const k of[i,i+V])o.setXYZ(k,a/q,b/q,0)}}
+ for(let i=0;i<V;i++)if(P[i*3+2]<1e-4){O[i*3+2]=O[(i+V)*3+2]=0;O[(i+V)*3]=O[i*3];O[(i+V)*3+1]=O[i*3+1]}
+ for(let i=0;i<O.length;i+=3){const q=Math.hypot(O[i],O[i+1],O[i+2])||1;O[i]/=q;O[i+1]/=q;O[i+2]/=q}
+ return{p,P,T,O,I:new Uint32Array(I),w,li,re}}
+let kwk=null,kwn=0;const kwo=new Map();
+function koerperWeg(p,W,H,D){try{if(!kwk){kwk=new Worker(URL.createObjectURL(new Blob([koerperRechne+';onmessage=e=>{const[n,p,W,H,D]=e.data;let r=null;try{r=koerperRechne(p,W,H,D)}catch(x){}postMessage([n,r],r?[r.p.buffer,r.P.buffer,r.T.buffer,r.O.buffer,r.I.buffer]:[])}'],{type:'text/javascript'})));
+  kwk.onmessage=e=>{const f=kwo.get(e.data[0]);kwo.delete(e.data[0]);f?.ja(e.data[1])};kwk.onerror=()=>{for(const f of kwo.values())f.nein(Error('Worker'));kwo.clear()}}
+  return new Promise((ja,nein)=>{const n=++kwn;kwo.set(n,{ja,nein});kwk.postMessage([n,p,W,H,D])}).catch(()=>koerperRechne(p,W,H,D))}catch(e){return Promise.resolve(koerperRechne(p,W,H,D))}}
+function koerper(l){const k=l.id+l.t+l.foto.length+l.foto.slice(-24);return relief[k]??=(async()=>{const im=new Image();im.src=l.foto;await im.decode();const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ const R=await koerperWeg(x.getImageData(0,0,W,H).data,W,H,DICK[l.t]??.55);if(!R)return null;const{w,li,re}=R;x.putImageData(new ImageData(R.p,W,H),0,0);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(R.P,3));g.setAttribute('uv',new THREE.BufferAttribute(R.T,2));g.setAttribute('normal',new THREE.BufferAttribute(R.O,3));g.setIndex(new THREE.BufferAttribute(R.I,1));
  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=gl.capabilities.getMaxAnisotropy();
  const mt=new THREE.MeshPhysicalMaterial({map:tx,alphaTest:.5,side:THREE.DoubleSide,roughness:l.t==='loeffel'?.22:.42,metalness:l.t==='loeffel'?.35:0,clearcoat:.7,clearcoatRoughness:.18,envMapIntensity:.95});
- mt.onBeforeCompile=q=>{q.uniforms.uT=welle;q.vertexShader='uniform float uT;\n'+q.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n float wq=clamp((${re>li?'':'-'}position.x+${(w*.15).toFixed(3)}*-1.)/${(-w*.65).toFixed(3)},0.,1.);transformed.z+=${l.t==='loeffel'?'0.':'.17'}*wq*wq*sin(uT-wq*2.2);`)};mt.customProgramCacheKey=()=>'k'+(re>li)+w.toFixed(3)+l.t;
+ // Werte pro Köder gehen als Uniform hinein, damit alle dasselbe Shader-Programm teilen (ein eigenes pro Köder ruckelt auf Handys)
+ const kw={value:new THREE.Vector4(re>li?1:-1,w*.15,-w*.65,l.t==='loeffel'?0:.17)};
+ mt.onBeforeCompile=q=>{q.uniforms.uT=welle;q.uniforms.uK=kw;q.vertexShader='uniform float uT;uniform vec4 uK;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float wq=clamp((uK.x*position.x-uK.y)/uK.z,0.,1.);transformed.z+=uK.w*wq*wq*sin(uT-wq*2.2);')};mt.customProgramCacheKey=()=>'koerper';
  const o=new THREE.Mesh(g,mt);o.frustumCulled=false;return o})().catch(()=>null)}
 const welle={value:0};
-function model(l){return build(l)}
+// Gebaute Modelle behalten, damit das Wechseln nicht jedes Mal neu baut
+const modelle={};function model(l){return modelle[tkey(l)]??=build(l)}
 function show(l,d){const setz=m=>{hold.clear();mh.clear();cur=m;const c=cur.clone();c.traverse(o=>o.renderOrder=-2);hold.add(cur);mh.add(c);segs=[];for(const g of[cur,c])g.traverse(o=>{if(o.userData.schwanz)segs.push(o)})};
- const nr=++zeigNr;rot=HOME;tilt=.06;vel=0;ruhe=0;slide=calm?0:d*2.4;const b=model(l);b.userData.seg?.forEach(s=>s.userData.schwanz=1);setz(b);
- if(l.foto&&gl){hold.visible=mir.visible=false;koerper(l).then(m=>{if(nr!==zeigNr)return;if(m){const g=new THREE.Group();g.add(m);setz(g)}hold.visible=mir.visible=true})}}
+ const nr=++zeigNr;rot=HOME;tilt=.06;vel=0;ruhe=0;slide=calm?0:d*2.4;const bau=()=>{const b=model(l);b.userData.seg?.forEach(s=>s.userData.schwanz=1);setz(b)};
+ if(l.foto&&gl){hold.visible=mir.visible=false;koerper(l).then(m=>{if(nr!==zeigNr)return;if(m){const g=new THREE.Group();g.add(m);setz(g)}else bau();hold.visible=mir.visible=true})}else bau();
+ // Die Nachbarn schon vorbereiten, sobald man kurz stehen bleibt
+ clearTimeout(vorT);vorT=setTimeout(()=>{const Q=shown(),i=Q.findIndex(q=>q.id===l.id);if(i<0||$('koeder').hidden)return;const n=[1,-1].map(q=>Q[(i+q+Q.length)%Q.length]).filter(q=>q.foto&&gl);(async()=>{for(const q of n){if(nr!==zeigNr||drag)return;await koerper(q);await new Promise(a=>setTimeout(a,120))}})()},700)}
+let vorT=0;
 let zeigNr=0,segs=[],ruhe=0;
 const thumbs={},tkey=l=>[l.id,l.t,l.c1,l.c2,l.m,l.kV>.03,(l.foto||'').length].join();
 function thumb(l){if(l.foto)return l.foto;const k=tkey(l);if(thumbs[k])return thumbs[k];if(!gl)return'';const m=build(l),c2=new THREE.PerspectiveCamera(22,2,.1,50);c2.position.set(.7,.7,5.5);c2.lookAt(-.08,-.1,0);m.rotation.y=.28;const V=[hold,mir,room,veil];V.forEach(o=>o.visible=false);sc.add(m);const pr=gl.getPixelRatio();gl.setPixelRatio(1);gl.setSize(220,110,false);gl.render(sc,c2);thumbs[k]=gl.domElement.toDataURL();sc.remove(m);V.forEach(o=>o.visible=true);gl.setPixelRatio(pr);fit();return thumbs[k]}
 function fit(){const cr=!$('crew').hidden,st=$(cr?'cstage':'stage'),w=st.clientWidth,h=st.clientHeight;if(!gl||!w)return;if(gl.domElement.parentNode!==st)st.prepend(gl.domElement);gl.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(5.6,4.4/Math.tan(15*Math.PI/180)/2/cam.aspect);if(cr){const e=Math.max(6.1,2.3/Math.tan(15*Math.PI/180)/2/cam.aspect);cam.position.set(0,.5,e);cam.lookAt(0,.06,0)}else{cam.position.set(0,.1*d,d);cam.lookAt(0,-.3,0)}cam.updateProjectionMatrix();gl.render(sc,cam)}
 {const o=new ResizeObserver(fit);o.observe($('stage'));o.observe($('cstage'))}
-function frame(){if(($('koeder').hidden&&$('crew').hidden)||!gl)return;const jetzt=performance.now(),dt=Math.min(.05,(jetzt-letzt)/1000);letzt=jetzt;if(!drag){rot+=vel;vel*=.95;ruhe+=dt}else ruhe=0;slide*=.8;
+function frame(){if(($('koeder').hidden&&$('crew').hidden)||!gl)return;const jetzt=performance.now(),dt=Math.min(.05,(jetzt-letzt)/1000);letzt=jetzt;knapp(dt);if(!drag){rot+=vel;vel*=.95;ruhe+=dt}else ruhe=0;slide*=.8;
  const kd=!$('koeder').hidden&&!calm;let ro=0,gi=0,he=0;if(kd){welle.value+=dt*5.2;const t=welle.value;ro=Math.sin(t)*.07;gi=Math.sin(t-.6)*.05;he=Math.sin(t*.31)*.05;rot+=dt*.45*clamp((ruhe-1.2)/1.5,0,1);segs.forEach((s,i)=>s.rotation.y=Math.sin(t-1-(i%4)*.5)*.16)}
  for(const h of[hold,mh]){h.rotation.set(tilt+ro,rot+gi,0,'XYZ');h.position.x=slide;h.position.y=he}gl.render(sc,cam)}
+// Ruckelt es länger als eine Sekunde, feiner Schritt um Schritt weglassen: zuerst Bildpunkte, zuletzt die Spiegelung im Boden
+let ruck=0,grob=0;function knapp(dt){if(grob>2||dt<=0)return;ruck=dt>.024?ruck+dt:Math.max(0,ruck-dt*2);if(ruck<1)return;ruck=0;grob++;gl.setPixelRatio(Math.min(devicePixelRatio,[2,1.4,1.1,1][grob]));if(grob>2)mh.visible=false;fit()}
 const loop=t=>{frame(t);requestAnimationFrame(loop)};
 if(gl){const c=gl.domElement;c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};vel=0;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;rot+=dx*.011;vel=dx*.004;tilt=clamp(tilt+(e.clientY-drag.y)*.006,-.6,.9);drag={x:e.clientX,y:e.clientY}};c.onpointerup=c.onpointercancel=()=>drag=null}
 
 /* ---------- Köder ---------- */
 const shown=()=>D.lures.filter(l=>D.filter<0||(l.o===D.filter&&(!D.box||l.b===D.box))),wo=l=>{const b=D.boxes.find(b=>b.id===l.b);return b.n+' von '+D.crew[l.o]};
-function strip(){$('strip').innerHTML=shown().map(x=>`<button data-l="${x.id}" aria-pressed="${x.id===D.sel}"><img src="${thumb(x)}" alt=""><span>${esc(x.n)}</span></button>`).join('')}
+// Gleiche Köder wie vorher: nur die Markierung ändern, nicht alle Bilder neu aufbauen
+let stripN='';function strip(){const Q=shown(),n=Q.map(x=>tkey(x)+x.n).join('|');if(n===stripN&&$('strip').children.length===Q.length){for(const b of $('strip').children)b.setAttribute('aria-pressed',b.dataset.l===D.sel);return}stripN=n;$('strip').innerHTML=Q.map(x=>`<button data-l="${x.id}" aria-pressed="${x.id===D.sel}"><img src="${thumb(x)}" alt=""><span>${esc(x.n)}</span></button>`).join('')}
 function stats(){const l=L(D.sel);if(!l)return;const k=D.slots.indexOf(l.id),r=k>=0?S.rods[k]:{L:30,lead:0},z=depth(l,r);
  $('sub').textContent=art(l)+(k>=0?`, montiert an Rute ${k+1}`:`, in ${wo(l)}`);
  $('stats').innerHTML=[['Lauftiefe',fm(z)+' m',z/25,`${r.L} m Schnur, ${r.lead} g Blei`],['Länge',l.cm+' cm',l.cm/40,l.u?'':'geschätzt'],['Gewicht',l.g?l.g+' g':'offen',l.g/120,l.g?'':'noch eintragen']].map(([a,b,p,c])=>`<div><span class="dim">${a}</span><div class="num">${b}</div><i><b style="width:${clamp(p,0,1)*100}%"></b></i><span class="dim">${c}</span></div>`).join('');
@@ -406,7 +425,9 @@ function koeder(d=0,anim=true){const Q=shown();if(Q.length&&!Q.some(l=>l.id===D.
  if(!l){$('nm').textContent='Leere Box';$('sub').textContent='Mit «+ Neu» den ersten Köder erfassen.';$('stats').innerHTML=$('inf').innerHTML='';return}
  $('nm').textContent=l.n.replace(/-/g,'\u2011');$('ph').textContent=l.foto?'Foto ersetzen':'Platzhalter: Foto aufnehmen';stats();if(anim)show(l,d);const b=$('strip').querySelector('[aria-pressed=true]');if(b)$('strip').scrollLeft=b.offsetLeft-$('strip').offsetLeft-$('strip').clientWidth/2+44}
 // Zuerst anzeigen, dann speichern: Klemmt Ton oder Speicher auf einem Handy, wechselt der Köder trotzdem
-const kWahl=(id,d)=>{D.sel=id;koeder(d);for(const f of[()=>fx('next'),save])try{f()}catch(e){console.warn('Köder',e.message)}};
+const kWahl=(id,d)=>{D.sel=id;koeder(d);try{fx('next')}catch(e){console.warn('Köder',e.message)}clearTimeout(kwT);kwT=setTimeout(kwSpeichern,150)};let kwT=0;
+const kwSpeichern=()=>{clearTimeout(kwT);kwT=0;try{save()}catch(e){console.warn('Köder',e.message)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&kwT)kwSpeichern()});addEventListener('pagehide',()=>{if(kwT)kwSpeichern()});
 const step=d=>{const Q=shown(),i=Q.findIndex(l=>l.id===D.sel);if(Q.length)kWahl(Q[(i+d+Q.length)%Q.length].id,d)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('koeder').hidden||dlg.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
@@ -1026,6 +1047,16 @@ function ansicht(){const h=hellAn(),t=h?'light':'dark',a=ANSICHT();document.docu
 $('ans').onclick=e=>{const v=e.target.dataset.v;if(!v)return;try{localStorage.setItem('greenape-ansicht',v)}catch(x){toast('Das Gerät speichert die Ansicht nicht.')}fx('ok');ansicht()};
 for(const i of['sim','karte'])$(i).addEventListener('load',ansicht);matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',ansicht);ansicht();
 globalThis.caches?.keys().then(k=>{const v=k.map(x=>/\d{4}-\d\d-\d\d-\d+$/.exec(x)?.[0]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'de',{numeric:true})).pop();$('ver').textContent=v?'Version '+v:''}).catch(()=>{});
+
+/* ---------- Android-App aktualisieren ---------- */
+// Die Seiten erneuern sich selbst. Nur wenn sich die Hülle ändert (selten), braucht es eine neue Installationsdatei: app/greenape.apk, Nummer in app/version.json
+if(window.NATIV){const N=window.GreenapeNative,hat=()=>{try{return N.bau()}catch(e){return 1}},kann=typeof N.neu==='function';let neu=null,gz=0;
+ const T={laden:'Wird geladen',erlauben:'Bitte im geöffneten Fenster greenape das Installieren erlauben, dann zurück und nochmals antippen.',fragen:'Android fragt jetzt nach. Bitte «Aktualisieren» wählen.',aktuell:'Die App ist schon auf dem neusten Stand.',abgebrochen:'Abgebrochen. Du kannst es jederzeit nochmals antippen.',fertig:'Fertig.',fehler:'Das hat nicht geklappt. Bitte mit gutem Empfang nochmals versuchen.'};
+ const zeig=t=>{$('hul').hidden=false;$('hul').textContent=t||(neu?`Neue Android-App ${neu.name} ist da, installiert ist ${N.version()}.`:`Android-App ${N.version()}, auf dem neusten Stand.`);$('hub').hidden=!neu||!kann};
+ const schau=async()=>{if(Date.now()-gz<36e5)return;try{const r=await fetch('app/version.json',{cache:'no-store'});if(!r.ok)return;const v=await r.json();gz=Date.now();const war=neu;neu=v.bau>hat()?{bau:+v.bau,name:String(v.name)}:null;zeig();if(neu&&!war&&kann)toast('Neue Android-App bereit','Ansehen',()=>{go('boot');$('btab').querySelector('[data-b="b2"]')?.click();$('hub').scrollIntoView({block:'center'})})}catch(e){}};
+ window.__neu=(a,p)=>{zeig(T[a]?T[a]+(a==='laden'?`: ${p} %`:''):'');$('hub').disabled=a==='laden'};
+ $('hub').onclick=()=>frage('App aktualisieren','Eine laufende Aufzeichnung der Strecke wird dabei kurz unterbrochen. Köder, Fänge und Strecken bleiben erhalten.','Aktualisieren',()=>N.neu());
+ if(N.probe){$("hup").hidden=false;$("hup").onclick=()=>N.probe()}$('hul').hidden=false;$('hul').textContent='Android-App '+N.version();setTimeout(schau,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)schau()})}
 
 /* ---------- Startbildschirm und offline ---------- */
 const solo=window.NATIV||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let pwaAsk=null,pwaNeu=null,pwaState=location.protocol==='https:'||/[?&]sw\b/.test(location.search)?'lädt':'aus';
