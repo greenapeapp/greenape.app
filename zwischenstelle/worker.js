@@ -1,4 +1,5 @@
-// Zwischenstelle zwischen greenape.app und Claude, läuft als Cloudflare Worker.
+// Zwischenstelle von greenape.app, läuft als Cloudflare Worker: Meldungen aufs Handy, Wassertemperatur und Claude-Chat.
+// Meldungen und Wassertemperatur brauchen nur den Speicher (KV) mit der Bindung ZAEHLER, der Chat dazu den Schlüssel.
 // Der geheime Schlüssel steht NICHT hier, sondern bei Cloudflare als Geheimnis (Secret) mit dem Namen ANTHROPIC_API_KEY.
 // Antwortet nur Leuten, die in der App angemeldet sind. Modell, Länge und Auftrag sind hier fest, die App kann sie nicht ändern.
 // Bewusst ohne Zusatzpakete, damit sich die Datei bei Cloudflare direkt einfügen lässt.
@@ -86,13 +87,143 @@ function pruefe(d) {
   return n;
 }
 
+/* ---------- Meldungen aufs Handy ---------- */
+// Speicher (KV): «push-schluessel» das Schlüsselpaar für Web-Push, entsteht beim ersten Aufruf und verlässt den Speicher nie ganz,
+// «abo:…» ein Eintrag pro Handy (Konto, Person, Zustelladresse), «gemeldet:…» was schon verschickt ist, «post» die letzten Meldungen für die Android-App.
+// Den Text der Meldung schreibt immer diese Stelle, aus der Reservation im gemeinsamen Speicher. Die App schickt nur die Kennung.
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.apple\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
+const KONTAKT = 'https://greenapeapp.github.io/greenape.app/';
+const u64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+const roh = s => new TextEncoder().encode(s);
+const zusammen = (...t) => { const r = new Uint8Array(t.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of t) { r.set(x, i); i += x.length; } return r; };
+const fingerabdruck = async s => u64(await crypto.subtle.digest('SHA-256', roh(s)));
+
+async function pushSchluessel(env, neu) {
+  const s = await env.ZAEHLER.get('push-schluessel');
+  if (s) return JSON.parse(s);
+  if (!neu) return null;
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const o = { o: u64(await crypto.subtle.exportKey('raw', k.publicKey)), g: await crypto.subtle.exportKey('jwk', k.privateKey) };
+  await env.ZAEHLER.put('push-schluessel', JSON.stringify(o));
+  return o;
+}
+
+// Verschlüsselt nach RFC 8291, nur das Handy selber kann die Meldung lesen
+export async function verschluesseln(text, p256dh, auth, salz = crypto.getRandomValues(new Uint8Array(16)), paar = null) {
+  const EC = { name: 'ECDH', namedCurve: 'P-256' };
+  paar = paar || await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+  const ihr = b64(p256dh), mein = new Uint8Array(await crypto.subtle.exportKey('raw', paar.publicKey));
+  const geheim = await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ihr, EC, false, []) }, paar.privateKey, 256);
+  const hkdf = async (stoff, salt, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', stoff, 'HKDF', false, ['deriveBits']), n * 8));
+  const ikm = await hkdf(geheim, b64(auth), zusammen(roh('WebPush: info\0'), ihr, mein), 32);
+  const key = await crypto.subtle.importKey('raw', await hkdf(ikm, salz, roh('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']);
+  const iv = await hkdf(ikm, salz, roh('Content-Encoding: nonce\0'), 12);
+  const inhalt = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, zusammen(roh(text), new Uint8Array([2]))));
+  return zusammen(salz, new Uint8Array([0, 0, 16, 0, mein.length]), mein, inhalt);
+}
+
+async function schicke(abo, k, text) {
+  const ziel = new URL(abo.endpoint);
+  const a = u64(roh(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + u64(roh(JSON.stringify({ aud: ziel.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: KONTAKT })));
+  const key = await crypto.subtle.importKey('jwk', k.g, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const jwt = a + '.' + u64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, roh(a)));
+  const r = await fetch(abo.endpoint, { method: 'POST', headers: { Authorization: `vapid t=${jwt}, k=${k.o}`, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' }, body: await verschluesseln(text, abo.p256dh, abo.auth) });
+  return r.status;
+}
+
+// Liest einen Eintrag mit der Anmeldung der Person, die fragt. Die Regeln des Speichers gelten also weiter
+async function eintrag(token, weg) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJEKT}/databases/(default)/documents/${weg}`, { headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('Speicher ' + r.status);
+  return Object.fromEntries(Object.entries((await r.json()).fields || {}).map(([k, v]) => [k, v.stringValue ?? (v.integerValue != null ? +v.integerValue : v.doubleValue ?? null)]));
+}
+
+const TEIL = { g: 'ganzer Tag', v: 'Vormittag', n: 'Nachmittag', a: 'Abend' };
+function wann(r) {
+  const tag = d => new Date(d + 'T12:00Z').toLocaleDateString('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' }).replace('., ', ' ');
+  if (r.d2 > r.d) return `${tag(r.d)} bis ${tag(r.d2)}`;
+  return `${tag(r.d)}, ${r.vo && r.bi ? `${r.vo} bis ${r.bi} Uhr` : r.vo ? `ab ${r.vo} Uhr` : r.bi ? `bis ${r.bi} Uhr` : TEIL[r.zt] || ''}`;
+}
+
+async function alleAbos(env) {
+  const l = [];
+  for (const { name } of (await env.ZAEHLER.list({ prefix: 'abo:' })).keys) { const a = await env.ZAEHLER.get(name); if (a) l.push({ name, ...JSON.parse(a) }); }
+  return l;
+}
+
+async function melden(was, req, env, kopf, nein) {
+  const gut = o => new Response(JSON.stringify(o), { headers: { ...kopf, 'Content-Type': 'application/json' } });
+  if (!env.ZAEHLER) return nein(500, 'speicher');
+  try {
+    if (was === 'schluessel' && req.method === 'GET') return gut({ k: (await pushSchluessel(env, true)).o });
+    if (req.method !== 'POST') return nein(405, 'anfrage');
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer /, ''), wer = await person(token);
+    if (!wer) return nein(401, 'anmeldung');
+    const text = await req.text(); let d = null;
+    try { if (text.length < 5000) d = JSON.parse(text); } catch {}
+    if (!d || typeof d !== 'object') return nein(400, 'anfrage');
+    if (was === 'an' || was === 'aus') {
+      const web = typeof d.endpoint === 'string', geheim = web ? d.endpoint : d.s;
+      if (web) { let h; try { const u = new URL(d.endpoint); h = u.protocol === 'https:' && !u.port ? u.hostname : ''; } catch {} if (!h || !PUSH_HOSTS.some(x => x.test(h)) || !/^[\w-]{80,100}$/.test(d.p256dh) && was === 'an' || !/^[\w-]{16,30}$/.test(d.auth) && was === 'an') return nein(400, 'anfrage'); }
+      else if (!/^[0-9a-f]{40}$/.test(d.s || '')) return nein(400, 'anfrage');
+      const name = 'abo:' + await fingerabdruck(geheim);
+      if (was === 'aus') { const a = await env.ZAEHLER.get(name); if (a && JSON.parse(a).u === wer) await env.ZAEHLER.delete(name); return gut({ ok: 1 }); }
+      const p = (await eintrag(token, 'konten/' + wer))?.p || null;
+      await env.ZAEHLER.put(name, JSON.stringify(web ? { u: wer, p, t: 'web', endpoint: d.endpoint, p256dh: d.p256dh, auth: d.auth } : { u: wer, p, t: 'app' }));
+      return gut({ ok: 1 });
+    }
+    if (was !== 'neu' || !/^[\w-]{2,60}$/.test(d.id || '')) return nein(400, 'anfrage');
+    const p = (await eintrag(token, 'konten/' + wer))?.p, x = await eintrag(token, 'buchungen/' + d.id);
+    if (!p || !x || x.w !== p) return nein(403, 'fremd');
+    const schon = 'gemeldet:' + d.id;
+    if (await env.ZAEHLER.get(schon)) return gut({ ok: 1, n: 0 });
+    const r = x.k === 'm' ? await eintrag(token, 'buchungen/' + x.r) : x, heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+    if (!r || r.k !== 'r' || !(r.d2 >= heute)) return gut({ ok: 1, n: 0 });
+    await env.ZAEHLER.put(schon, '1', { expirationTtl: 400 * 86400 });
+    const name = String(x.wn || 'Jemand').slice(0, 30), termin = x.k === 'm' ? x.r : d.id;
+    const m = { z: Date.now(), termin, u: wer, an: x.k === 'm' ? r.w : null,
+      titel: x.k === 'm' ? `${name} kommt mit` : `${name} hat das Boot reserviert`,
+      text: wann(r) + (x.k === 'm' ? '' : r.c ? `. Die Crew kann mit, ${r.pl === 1 ? '1 Platz' : r.pl + ' Plätze'} frei.` : '. Ohne Crew.') };
+    // Post für die Android-App: die letzten 20 Meldungen
+    let post = []; try { post = JSON.parse(await env.ZAEHLER.get('post')) || []; } catch {}
+    await env.ZAEHLER.put('post', JSON.stringify([...post, m].slice(-20)));
+    const k = await pushSchluessel(env, false); let n = 0;
+    if (k) await Promise.all((await alleAbos(env)).filter(a => a.t === 'web' && fuer(m, a)).map(async a => {
+      try { const s = await schicke(a, k, JSON.stringify({ titel: m.titel, text: m.text, termin })); if (s === 404 || s === 410) await env.ZAEHLER.delete(a.name); else if (s < 300) n++; else console.log('Push', s); } catch (e) { console.log('Push', e?.message); }
+    }));
+    return gut({ ok: 1, n });
+  } catch (e) {
+    console.log('Melden', e?.message);
+    return nein(502, 'melden');
+  }
+}
+// Nie an sich selber. «Kommt mit» nur an die Person, die reserviert hat
+const fuer = (m, a) => a.u !== m.u && (!m.an || a.p === m.an);
+
+// Android-App: alle Meldungen seit einem Zeitpunkt
+async function post(req, env) {
+  const nein = s => new Response('[]', { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  const s = req.headers.get('X-Geraet') || '', seit = +new URL(req.url).searchParams.get('seit') || 0;
+  if (!env.ZAEHLER || !/^[0-9a-f]{40}$/.test(s)) return nein(400);
+  const a = await env.ZAEHLER.get('abo:' + await fingerabdruck(s));
+  if (!a) return nein(401);
+  const abo = JSON.parse(a); let l = [];
+  try { l = JSON.parse(await env.ZAEHLER.get('post')) || []; } catch {}
+  return new Response(JSON.stringify(l.filter(m => m.z > seit && fuer(m, abo)).map(({ z, titel, text, termin }) => ({ z, titel, text, termin }))), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(req, env) {
+    const pfad = req.url ? new URL(req.url).pathname : '/';
+    // Die Android-App fragt ohne Webseite, darum vor der Prüfung der Herkunft. Ausweis ist ihre geheime Zufallsnummer
+    if (pfad === '/post' && req.method === 'GET') return post(req, env);
     const seite = req.headers.get('Origin'), erlaubt = SEITEN.includes(seite);
     const kopf = { 'Access-Control-Allow-Origin': erlaubt ? seite : SEITEN[0], 'Access-Control-Expose-Headers': 'X-Rest', 'Vary': 'Origin', 'Cache-Control': 'no-store' };
     const nein = (status, fehler) => new Response(JSON.stringify({ fehler }), { status, headers: { ...kopf, 'Content-Type': 'application/json' } });
     if (!erlaubt) return nein(403, 'seite');
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...kopf, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
+    if (pfad.startsWith('/melden/')) return melden(pfad.slice(8), req, env, kopf, nein);
     if (req.method === 'GET') return wasser(req, kopf, nein);
     if (req.method !== 'POST') return nein(405, 'anfrage');
     if (!env.ANTHROPIC_API_KEY || !env.ZAEHLER) return nein(500, 'schluessel');
