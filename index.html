@@ -1136,7 +1136,7 @@ function tankFahrt(m){if(GAST)return;const v=m.v==null?null:m.v*3.6;fahrt={v,t:m
  if(a.t&&m.t>a.t&&h>0&&h<3)tg.off+=h*(m.t-a.t<90000||a.r&&r?(a.r+r)/2:tVer(Math.hypot(m.e-a.e,m.n-a.n)/1000/((m.t-a.t)/36e5)));
  Object.assign(tg,{t:m.t,e:m.e,n:m.n,r});const frei=tk.gw===tg.g||!tk.gz||m.t-tk.gz>24e4;if(tg.off>0&&frei&&(m.t-(tk.gz||0)>12e4||!r&&tg.off>.02))tankSetz({},true);else tankSpar();
  if(!tWarn&&tk.z&&tJetzt()<TTIEF){tWarn=true;melde('tank','Benzin fast leer',`Laut Rechnung nur noch ${fm(tJetzt())} Liter im Tank. Denk an den Heimweg.`)}}
-addEventListener('message',e=>{const m=e.data;if(e.source===$('karte').contentWindow&&m?.app==='greenape'&&m.k==='fahrt'&&Number.isFinite(m.t)){tankFahrt(m);tvNeu(m);gpsTeil(m)}});
+addEventListener('message',e=>{const m=e.data;if(e.source===$('karte').contentWindow&&m?.app==='greenape'&&m.k==='fahrt'&&Number.isFinite(m.t)){fahrtZ=Date.now();tankFahrt(m);tvNeu(m);gpsTeil(m)}});
 // Live-GPS für die Crew: Das Handy auf dem See schickt alle 10 s Ort, Tempo und Richtung in die Firestore-Sammlung tank, Eintrag gps. Immer nur der letzte Ort, kein Verlauf.
 // Es sendet nur ein Handy: Sendet schon eines, warten die anderen. Eines, das fährt, löst eines ab, das stillsteht (zum Beispiel jemand am Ufer)
 const GTKEY='greenape-ortteilen';let gAn=true,gF=null,gS=0,gP=null;try{gAn=localStorage.getItem(GTKEY)!=='0'}catch(e){}const gWart=3e4+Math.random()*1e4,gDa=()=>!!gF&&Date.now()-gF.r<18e4,gWer=()=>D.crew[D.pid.indexOf(gF?.w)]||'der Crew';
@@ -1296,14 +1296,22 @@ function pwa(){const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.pla
  $('offs').textContent={aus:'Vorschau auf dem Computer. Der Offline-Speicher ist hier ausgeschaltet.','lädt':'Die App wird für unterwegs gespeichert. Bitte kurz mit Empfang offen lassen.',ok:'Bereit für den See: Die App startet auch ohne Empfang.',fehler:'Noch nicht für unterwegs gespeichert. Öffne die App nochmals mit gutem Empfang.'}[pwaState]
   +(solo||pwaState==='aus'||pwaAsk?'':ios?' Auf den Startbildschirm: in Safari auf Teilen tippen, dann «Zum Home-Bildschirm».':' Auf den Startbildschirm: Browser-Menü mit den drei Punkten öffnen, dann «Zum Startbildschirm hinzufügen».');
  $('inst').hidden=!pwaAsk||solo;$('upd').hidden=!pwaNeu}
-const pwaLoad=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});pwaNeu.postMessage('neue-version')};
+// Neue Version immer von selbst laden, bei allen, auch beim Gast (Wunsch des Besitzers): auf der Startseite sofort, sonst sobald die App verdeckt ist oder 20 s niemand tippt.
+// Gewartet wird nur, solange etwas verloren ginge: offenes Fenster, Eingabe, Hochladen, Fahrt auf dem See, verbundene Batterie
+let pwaDa=false,pwaJa=false,pwaTipp=Date.now(),fahrtZ=0;
+const pwaLoad=()=>{if(pwaJa)return;pwaJa=true;if(pwaDa)return location.reload();pwaNeu.postMessage('neue-version')},pwaRuhe=()=>{pwaTipp=Date.now()};
+function pwaFrei(){const a=document.activeElement,n=Date.now();if($('ae')?.value||$('ap')?.value)return false;if(!$('start').hidden&&!pit)return true;if(document.querySelector('dialog[open]')||cEd||meLies||ulLauf||bWill||n-fahrtZ<6e5||[...document.querySelectorAll('textarea')].some(t=>t.offsetParent&&t.value&&t===a)||a?.matches('input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button])'))return false;return !$('start').hidden||document.hidden||n-pwaTipp>=2e4}
+function pwaTun(){if(!pwaNeu&&!pwaDa||pwaJa)return;for(const f of document.querySelectorAll('iframe')){const w=f.contentWindow;try{if(w&&!w.__ruhe){w.__ruhe=1;pwaRuhe();for(const k of['pointerdown','keydown','wheel'])w.addEventListener(k,pwaRuhe,{capture:true,passive:true})}}catch(e){}}if(pwaFrei())pwaLoad()}
+for(const k of['pointerdown','keydown','wheel'])addEventListener(k,pwaRuhe,{capture:true,passive:true});
 $('upd').onclick=pwaLoad;$('inst').onclick=async()=>{const a=pwaAsk;pwaAsk=null;a.prompt();await a.userChoice;pwa()};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaAsk=e;pwa()});addEventListener('appinstalled',()=>{pwaAsk=null;pwa();toast('Die App liegt jetzt auf dem Startbildschirm')});
 (async()=>{pwa();if(pwaState==='aus')return;try{const s=navigator.serviceWorker,r=await s.register('sw.js',{updateViaCache:'none'});
- // Auf der Startseite gleich übernehmen, ausser jemand tippt gerade die Anmeldung ein. Sonst nachfragen
- const fresh=w=>{pwaNeu=w;pwa();if(!$('start').hidden&&!$('ae')?.value&&!$('ap')?.value)return pwaLoad();toast('Neue Version bereit','Neu laden',pwaLoad)},watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&s.controller)fresh(w);if(w.state==='redundant'&&!r.active){pwaState='fehler';pwa()}});
+ // Übernimmt ein anderes offenes Fenster die neue Version, lädt auch dieses neu. Beim allerersten Öffnen gibt es noch keine alte
+ let alt=!!s.controller;s.addEventListener('controllerchange',()=>{if(!alt){alt=true;return}pwaDa=true;pwaJa?location.reload():pwaTun()});
+ const fresh=w=>{pwaNeu=w;pwa();pwaTun()},such=()=>{if(navigator.onLine!==false)r.update().catch(()=>{})};
+ const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&s.controller)fresh(w);if(w.state==='redundant'&&!r.active){pwaState='fehler';pwa()}});
  if(r.waiting&&s.controller)fresh(r.waiting);watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));
- s.ready.then(()=>{pwaState='ok';pwa()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+ s.ready.then(()=>{pwaState='ok';pwa()});document.addEventListener('visibilitychange',()=>{pwaTun();if(!document.hidden)such()});addEventListener('online',such);setInterval(()=>{if(!document.hidden)such()},3e5);setInterval(pwaTun,5000);
  if(solo)navigator.storage?.persist?.().catch(()=>{})}catch(e){pwaState='fehler';pwa()}})();
 
 /* ---------- Navigation ---------- */
