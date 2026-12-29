@@ -12,7 +12,10 @@ h1,h2,p{margin:0}h2{font-size:21px;line-height:1.2;margin-bottom:10px}
 button,select,input{font:inherit;color:inherit}
 button,select,input[type=number],input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
 button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--green);color:var(--on);border-color:var(--green)}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--green)}
+/* Schieber reagieren nur, wenn man den runden Knopf selber anfasst. Beim Scrollen verstellt sich so nichts (Wunsch des Besitzers) */
+input[type=range]{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 6px no-repeat;pointer-events:none;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--green);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--green);pointer-events:auto;cursor:grab;touch-action:pan-y}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--green);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--green);pointer-events:auto;cursor:grab}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .dim{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -39,28 +42,34 @@ section{padding:18px 0;border-bottom:1px solid var(--line)}
 <style>
 #top h1{display:none}#grip{display:none}
 @media(max-width:899px){html,body{height:100%;overflow:hidden}main{height:100%;display:flex;flex-direction:column}#stage{position:relative;flex:1;height:auto;min-height:0}
-#panel{flex:none;height:196px;overflow-y:auto;overscroll-behavior:contain;transition:height .25s;padding-bottom:16px}#panel.up{height:56%}#panel input[type=range]{touch-action:pan-y}
-#grip{display:block;position:sticky;top:0;z-index:3;width:calc(100% + 32px);margin:0 -16px;border:0;border-top:2px solid var(--green);border-radius:0;background:var(--bg);min-height:40px;font-size:15px}#panel section:first-of-type{padding-top:4px}}
+#panel{flex:none;height:46px;overflow:hidden;overscroll-behavior:contain;transition:height .25s;padding-bottom:0}#panel.up{height:58%;overflow-y:auto;padding-bottom:16px}#panel:not(.up) section{visibility:hidden}
+#grip{display:block;position:sticky;top:0;z-index:3;width:calc(100% + 32px);margin:0 -16px;border:0;border-top:2px solid var(--green);border-radius:0;background:var(--bg);min-height:44px;font-size:15px;touch-action:none}#panel section:first-of-type{padding-top:4px}}
+/* Einstellungen liegen hinter einem Knopf, mit × zurück */
+#panel:not(.est) .es,#panel.est section:not(.es){display:none}#esk{display:flex;align-items:center;justify-content:space-between}#esk h2{margin:0}#esk button,#vz{font-size:24px;line-height:1;width:44px;padding:0}
+/* Vollbild: nur Bild und Ansichten */
+#views{scrollbar-width:none}#vb{position:absolute;right:10px;bottom:62px;z-index:2;background:rgba(3,28,34,.82);color:#fff;border-color:rgba(255,255,255,.35);font-size:14px;display:flex;align-items:center;gap:7px}#vb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#vz{position:absolute;right:10px;top:10px;z-index:4;background:rgba(3,28,34,.82);color:#fff;border-color:rgba(255,255,255,.35)}
+body.voll #panel,body.voll #modus,body.voll #vb,body:not(.voll) #vz,body.voll #views [data-c]{display:none}body.voll main{display:block;height:100%}body.voll #stage{height:100vh;height:100dvh}body.voll #top{top:4px;right:58px}body.voll #mh{top:76px}
 /* Kamerafahrt für die Startseite: nur das Bild, ohne Knöpfe */
-html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;height:100%;min-height:0;z-index:50}body.kino #labels,body.kino #modus,body.kino #mh,body.kino #top,body.kino #kw,body.kino #views,body.kino #panel{visibility:hidden}
+html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;height:100%;min-height:0;z-index:50}body.kino #labels,body.kino #modus,body.kino #mh,body.kino #top,body.kino #kw,body.kino #views,body.kino #vb,body.kino #vz,body.kino #panel{visibility:hidden}
 </style><main>
 <div id="stage"><div id="labels"></div>
 <div id="modus"><div role="group" aria-label="Simulation oder Live-GPS"><button data-l="sim" aria-pressed="true">Simulation</button><button data-l="gps" aria-pressed="false">Live-GPS</button></div></div><p id="mh" role="status" hidden></p>
 <div id="top"><div><h1>greenape.app</h1><span id="st" style="font-size:14px;font-weight:600">Simulation wird geladen …</span></div><div><strong id="wd">–</strong> Wassertiefe<br><span id="sp"></span></div></div>
-<div id="kw" role="alert" hidden><span></span><button id="kwb">Verstanden</button></div><div id="views"></div></div>
-<div id="panel"><button id="grip" aria-expanded="false">Alle Regler, Karte und Ruten</button>
+<div id="kw" role="alert" hidden><span></span><button id="kwb">Verstanden</button></div><button id="vb"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>Vollbild</button><button id="vz" aria-label="Vollbild schliessen">×</button><div id="views"></div></div>
+<div id="panel"><button id="grip" aria-expanded="false">Köder, Karte und Einstellungen</button>
 <style>
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;margin-bottom:4px}.ctl input{grid-column:1/-1}.ctl output{font-weight:700}
 #alert{background:var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-weight:600}#alert.bad{color:var(--warn)}
 </style>
 <section><div id="alert" role="status"></div>
-<div class="row" style="margin-bottom:12px"><button id="ein">Alles einholen</button><button id="ausb" hidden>Köder ausbringen</button></div>
-<div id="glob"></div>
+<div class="row" style="margin-bottom:12px"><button id="ein">Alles einholen</button><button id="ausb" hidden>Köder ausbringen</button><button id="esa">Einstellungen</button></div>
 <div class="row" id="lauf"><button id="play">Pause</button><button data-x="1">1×</button><button data-x="10">10×</button><button data-x="40">40×</button></div></section>
 <style>
 #map,#side{display:block;width:100%;border-radius:8px;background:var(--soft)}#map{height:210px;touch-action:manipulation;cursor:crosshair}#side{height:220px}
 .f{display:grid;gap:3px;font-size:14px;font-weight:600}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f>*{width:100%;font-size:16px;font-weight:400}
 </style>
+<section class="es"><div id="esk"><h2>Einstellungen</h2><button id="esz" aria-label="Einstellungen schliessen">×</button></div><p class="dim" style="margin:6px 0 12px">Zum Verstellen den runden Knopf anfassen und zur Seite schieben.</p><div id="glob"></div></section>
 <section><h2>Köder von der Seite</h2><canvas id="side" role="img" aria-label="Seitenansicht: Ködertiefen hinter dem Boot über dem Seegrund"></canvas><p class="dim" style="margin-top:6px">Rechts das Boot, nach links der Abstand dahinter in Metern.</p></section>
 <style>
 .rod{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
@@ -73,17 +82,17 @@ html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;heig
 <section><h2>Kurs und Karte</h2>
 <div class="row" id="modes" style="margin-bottom:10px"><button data-m="route">Rundkurs</button><button data-m="free">Freie Fahrt</button><button data-m="gps" id="gpsb">Handy-GPS</button></div>
 <label class="f" id="offw" style="margin-bottom:10px">Uferabstand Rundkurs<select id="off"></select></label>
-<canvas id="map" aria-label="Seekarte, antippen setzt das Boot"></canvas>
+<div id="gtw"></div><canvas id="map" aria-label="Seekarte, antippen setzt das Boot"></canvas>
 <div class="row" style="margin-top:8px"><button data-z="0">Obersee</button><button data-z="2">Beide Seen</button><button data-z="1">Ums Boot</button></div>
 <p class="dim" id="mapn" style="margin-top:8px">Tippe auf die Karte, um das Boot zu versetzen.</p><p class="dim" id="gpsn"></p></section>
-<section><h2>Wassertiefe</h2>
+<section class="es"><h2>Wassertiefe</h2>
 <label class="f">Quelle<select id="src"><option value="map">Karte</option><option value="man">Echolot ablesen und einstellen</option></select></label>
 <div id="manw" style="margin-top:8px"></div>
 <p class="dim" id="srcn" style="margin:8px 0"></p>
 <label class="f">Feinere Zürichsee-Kacheln laden (swissBATHY3D, freiwillig)<input type="file" id="file" multiple style="padding:8px"></label>
 <p class="dim" id="filen" style="margin-top:6px"></p><button id="filew" hidden style="margin-top:6px">Kacheln löschen</button>
 <p class="dim" style="margin-top:6px"><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swissbathy3d" style="color:inherit">Download bei swisstopo</a>, als ESRI ASCII GRID oder XYZ. ZIP-Dateien nicht entpacken. Die Kacheln decken den unteren Zürichsee bis Rapperswil ab, nicht den Obersee.</p></section>
-<section style="border:0"><h2>So wird gerechnet</h2>
+<section class="es" style="border:0"><h2>So wird gerechnet</h2>
 <p class="dim">Die Ködertiefen sind berechnet, nicht gemessen. Gerechnet wird mit Gewicht, Wasserwiderstand von Schnur und Köder, Tempo und Kurven. Gewicht, Widerstand und Tauchkraft der Köder sowie Zugkraft der Brettchen, Schnurdicke, Rollenblei und Bootsmasse (5,8 × 1,9 m) sind Annahmen. Strömung ist nicht enthalten. Miss mit einer Tiefenprobe nach und gleiche jeden Köder einzeln ab.</p>
 <p class="dim" style="margin-top:8px">Seetiefen und Gelände: © swisstopo. Zürichsee aus swissBATHY3D (Aufnahme 2014), Obersee und Flachwasser aus Tiefenlinien (alle 10 m) und Tiefenpunkten der Landeskarte berechnet. Dort sind Abweichungen von mehreren Metern möglich. Keine Seekarte, nicht zum Navigieren. Uferlinie vereinfacht, Bundesamt für Statistik.</p>
 <button id="reset" style="margin-top:12px">Alles auf Plan zurücksetzen</button></section>
@@ -116,8 +125,8 @@ const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Montage aus dem Plan ---------- */
-const HE='#9be15d',FO='#ff9db0';
-const PLAN={v:2.25,turn:0,margin:1,vor:60,ton:true,kol:true,mode:'route',off:'tief',ver:8,src:'map',man:35,x:1,
+const HE='#9be15d'; // eine Farbe für alle Schnüre und Köder
+const PLAN={v:3,turn:0,margin:1,vor:60,ton:true,kol:true,mode:'route',off:'tief',ver:8,src:'map',man:35,x:1,
  rods:[
  {n:'Nays TRN 190',pos:'Vorne links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-2.3,br:1,bl:15,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
  {n:'Strike Pro Hecht-Dekor',pos:'Vorne rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:2.3,br:1,bl:15,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
@@ -133,7 +142,7 @@ const tAb=k=>k*cfg.reel.step;
 const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
 let cfg=copy(PLAN);
 function take(o){try{if(o&&o.rods&&o.rods.length>=6&&o.reel){o={...o,rods:o.rods.slice(0,6)}; // Früher waren es 8 Ruten, die zwei am Heck fallen weg (Wunsch des Besitzers: höchstens 6)
- cfg={...copy(PLAN),...o,ver:8,mode:'route',off:PLAN.off,x:PLAN.x}; // Start immer auf dem Rundkurs im tiefen Obersee und in Echtzeit (1×), GPS kommt am See dazu
+ cfg={...copy(PLAN),...o,ver:8,v:PLAN.v,mode:'route',off:PLAN.off,x:PLAN.x}; // Tempo in der Simulation immer 3 km/h, ohne Regler (Wunsch des Besitzers). Start immer auf dem Rundkurs im tiefen Obersee und in Echtzeit (1×), GPS kommt am See dazu
  // Ab ver 3 laufen die seitlichen Ruten mit Brettchen, o ist die Rutenspitze
  if(!(o.ver>=3))cfg.rods=cfg.rods.map((r,i)=>{const{o,br,bl,pos}=PLAN.rods[i];return{...r,o,br,bl,pos}});
  // ver 4: neue Standardlängen, selber eingestellte bleiben
@@ -208,8 +217,8 @@ const local=p=>{const c=at(0),x=p.e-c.e,y=p.n-c.n;return[x*Math.sin(H)+y*Math.co
 
 /* ---------- Köder rechnen ---------- */
 const lures=[];
-cfg.rods.forEach((r,i)=>lures.push({i,id:String(i+1),col:r.t?FO:HE,ve:cfg.v/3.6}));
-SP.forEach((n,k)=>lures.push({k,id:'T'+(k+1),n,col:FO}));
+cfg.rods.forEach((r,i)=>lures.push({i,id:String(i+1),col:HE,ve:cfg.v/3.6}));
+SP.forEach((n,k)=>lures.push({k,id:'T'+(k+1),n,col:HE}));
 const ball={id:'Blei',col:'#d7dde0',ball:true};lures.push(ball);let reelR=null,reelV=cfg.v/3.6;
 // Brettchen: die Schnur zum Köder beginnt an der Wasseroberfläche. Der Seitenzug wächst mit dem Quadrat des Tempos,
 // der Köder bremst: je mehr Widerstand hinten, desto weniger weit kommt es raus. Annahme: Brettchen mit 200 cm² Fläche
@@ -550,8 +559,8 @@ const slider=(id,name,min,max,step,val,f)=>`<label class="ctl" for="${id}"><span
 const bind=(id,f,set)=>{$(id).oninput=e=>{const v=+e.target.value;$(id+'o').textContent=f(v);set(v);save();dirty=true}};let dirty=true;
 const km=v=>fm(v,2)+' km/h',tu=v=>v===0?'geradeaus':(v<0?'links ':'rechts ')+Math.round(25/Math.abs(v))+' m Radius',mt=v=>fm(v)+' m',gm=v=>(v%1?fm(v,2):v)+' m';
 const kolAn=an=>{cfg.kol=an;kwStumm=false;save();globals();warner()};
-function globals(){$('glob').innerHTML=slider('gv','Tempo über Wasser',.5,6,.05,cfg.v,km)+slider('gm','Warnung ab Abstand zum Grund',0,5,.5,cfg.margin,mt)+slider('gk','Kollisionswarnung, Vorwarnzeit',15,180,15,cfg.vor,v=>v+' s')+`<div class="row" style="margin-bottom:12px"><button id="gkaus" aria-pressed="${cfg.kol!==false}">${cfg.kol!==false?'Kollisionswarner ist an':'Kollisionswarner ist aus'}</button><button id="gw" aria-pressed="${cfg.ton}">${cfg.ton?'Warnton ist an':'Warnton ist aus'}</button><button id="gp">Ton testen</button></div>`+`<div id="gtw">`+slider('gt','Kurve',-1,1,.05,cfg.turn,tu)+'</div>';
- bind('gv',km,v=>cfg.v=v);bind('gm',mt,v=>cfg.margin=v);bind('gt',tu,v=>cfg.turn=v);bind('gk',v=>v+' s',v=>cfg.vor=v);$('gkaus').onclick=()=>kolAn(cfg.kol===false);$('gw').onclick=()=>{cfg.ton=!cfg.ton;$('gw').textContent=cfg.ton?'Warnton ist an':'Warnton ist aus';$('gw').setAttribute('aria-pressed',cfg.ton);save()};$('gp').onclick=()=>piep(2);
+function globals(){$('glob').innerHTML=slider('gm','Warnung ab Abstand zum Grund',0,5,.5,cfg.margin,mt)+slider('gk','Kollisionswarnung, Vorwarnzeit',15,180,15,cfg.vor,v=>v+' s')+`<div class="row" style="margin-bottom:12px"><button id="gkaus" aria-pressed="${cfg.kol!==false}">${cfg.kol!==false?'Kollisionswarner ist an':'Kollisionswarner ist aus'}</button><button id="gw" aria-pressed="${cfg.ton}">${cfg.ton?'Warnton ist an':'Warnton ist aus'}</button><button id="gp">Ton testen</button></div>`;$('gtw').innerHTML=slider('gt','Kurve',-1,1,.05,cfg.turn,tu);
+ bind('gm',mt,v=>cfg.margin=v);bind('gt',tu,v=>cfg.turn=v);bind('gk',v=>v+' s',v=>cfg.vor=v);$('gkaus').onclick=()=>kolAn(cfg.kol===false);$('gw').onclick=()=>{cfg.ton=!cfg.ton;$('gw').textContent=cfg.ton?'Warnton ist an':'Warnton ist aus';$('gw').setAttribute('aria-pressed',cfg.ton);save()};$('gp').onclick=()=>piep(2);
  $('manw').innerHTML=slider('md','Tiefe unter dem Boot',1,140,.5,cfg.man,mt);bind('md',mt,v=>cfg.man=v)}
 // Umschalter ganz oben: Simulation oder Live-GPS
 let mhT;const melde=(t,ms)=>{clearTimeout(mhT);$('mh').textContent=t;$('mh').hidden=!t;if(t&&ms)mhT=setTimeout(()=>$('mh').hidden=true,ms)};
@@ -560,7 +569,6 @@ $('modus').onclick=e=>{const l=e.target.dataset.l;if(l==='gps'){if(cfg.mode==='g
 function modes(){document.querySelectorAll('#modus button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='gps')===(cfg.mode==='gps')));$('lauf').hidden=cfg.mode==='gps';document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===cfg.mode));$('offw').hidden=cfg.mode!=='route';$('gtw').hidden=cfg.mode!=='free';$('manw').hidden=cfg.src!=='man';$('src').value=cfg.src;$('mapn').hidden=cfg.mode==='gps';
  if(cfg.mode==='gps')rund=false;$('ein').hidden=cfg.mode!=='gps'; // In der Simulation ist immer alles draussen, «Alles rein» steht im Dashboard
 if(schauRegel()){drawRods();list();dirty=true}
- $('gv').closest('label').hidden=cfg.mode==='gps';
  $('srcn').textContent=cfg.src==='man'?'Stell hier laufend ein, was das Echolot anzeigt. Die Werte wandern mit der Fahrt nach hinten, so siehst du die Tiefe unter den Ködern.':'Zürichsee bis Rapperswil: vermessen, ein Wert alle 25 m. Obersee: grob, aus den Tiefenlinien der Landeskarte berechnet. Geladene swisstopo-Kacheln haben Vorrang.'}
 $('off').innerHTML=Object.keys(GEO.rt).map(k=>`<option value="${k}">${k==='tief'?'300 m und mehr, nur tiefes Wasser':k+' m'}</option>`).join('');$('off').value=cfg.off;
 $('off').onchange=e=>{const p={...pos};cfg.off=e.target.value;setRoute();let b=0,bd=1e9;route.forEach((q,i)=>{const d=Math.hypot(q[0]-p.e,q[1]-p.n);if(d<bd){bd=d;b=i}});onRoute(b);save()};
@@ -573,13 +581,13 @@ let rs;$('reset').onclick=e=>{if(!rs){e.target.textContent='Wirklich zurücksetz
 /* ---------- Köderliste ---------- */
 // Boot von oben, Bug oben, die Rute i farbig (ab 8 die Tiefseerolle, ganz hinten links). In index.html und sim.html gleich halten
 const bootBild=i=>`<svg class="bb" viewBox="0 0 44 46" aria-hidden="true"><path class="bh" d="M22 2C28 8 30 15 30 23V42H14V23C14 15 16 8 22 2Z"/>${[0,1,2,3,4,5].map(k=>{const y=14+(k>>1)*10,r=k%2,a=k===i;return`<path class="${a?'ba':'br'}" d="M${r?30:14} ${y}L${r?41:3} ${y-4}"/>${a?`<circle class="bp" cx="${r?40:4}" cy="${y-4}" r="4"/>`:''}`}).join('')}${i>=8?'<path class="ba" d="M14 40H4"/><circle class="bp" cx="5" cy="40" r="5"/>':''}</svg>`;
-function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r${i}"><button aria-expanded="false" data-r="${i}"><i style="background:${r.t?FO:HE}">${i+1}</i>${bootBild(i)}<span><span class="nm">${esc(r.n)}</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`).join('')
- +`<div class="rod" id="r8"><button aria-expanded="false" data-r="8"><i style="background:${FO}">T</i>${bootBild(8)}<span><span class="nm">Tiefseerolle</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`;
+function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r${i}"><button aria-expanded="false" data-r="${i}"><i style="background:${HE}">${i+1}</i>${bootBild(i)}<span><span class="nm">${esc(r.n)}</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`).join('')
+ +`<div class="rod" id="r8"><button aria-expanded="false" data-r="8"><i style="background:${HE}">T</i>${bootBild(8)}<span><span class="nm">Tiefseerolle</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`;
  document.querySelectorAll('.rod>button').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,l=i<8?lures[i]:ball;if(sel&&(i<8?sel===l:sel.k!=null||sel===ball)){sel=null;open()}else pick(l,true)});open();vals()}
 function pick(l,quiet){sel=l;open();if(view==='lure')setView('lure');if(!quiet){const i=l.i!=null?l.i:8;const t=$('r'+i);if(innerWidth>=900)t.scrollIntoView({block:'nearest'})}}
 const eds=(id,n,unit)=>`<label class="f" for="${id}">${n}<input type="number" inputmode="decimal" id="${id}" step="0.1" min="0" placeholder="${unit}"></label>`;
 // Vorschlag für eine Zieltiefe t: so wenig Blei wie möglich bei üblicher Schnurlänge (Annahme: höchstens 40 m ab Brettchen, 50 m ohne), dann die passende Schnur
-const zv=()=>cfg.mode==='gps'&&vNow>=1?vNow:cfg.v; // Tempo dafür: GPS, im Stand der Wert vom Regler
+const zv=()=>cfg.mode==='gps'&&vNow>=1?vNow:cfg.v; // Tempo dafür: GPS, im Stand 3 km/h
 function vorschlag(r,t,nur){const f=(lead,L)=>rodSolve(r,zv()/3.6,{lead,L}).depth,such=(a,b,ok)=>{while(a<b){const m=a+b>>1;ok(m)?b=m:a=m+1}return a};let M=r.br?40:50,lead=r.lead;
  if(nur)M=120;else{if(f(300,M)<t)M=120;lead=such(0,60,k=>f(k*5,M)>=t)*5}
  let L=such(2,M/2,k=>f(lead,k*2)>=t)*2;if(L>4&&Math.abs(f(lead,L-2)-t)<Math.abs(f(lead,L)-t))L-=2;return{lead,L,z:f(lead,L)}}
@@ -610,7 +618,7 @@ function open(){zf=null;for(const i of[...cfg.rods.keys(),8]){const on=sel&&(i<8
   bind('kL',v=>v+' m',v=>r.L=v);bind('kB',v=>v+' g',v=>r.lead=v);bind('kD',v=>fm(v,2)+' mm',v=>r.d=v);bind('kS',mt,v=>r.step=v);bind('kZ',v=>fm(v,2)+' m',v=>r.z=v);
   $('kOn').onclick=()=>{umlegen(r);drawRods();save();re()};$('kR').onclick=()=>{{const a=echtAn(r);cfg.reel={...copy(PLAN.reel),T:r.T,on:a};schauRegel()}drawRods();save();re()}}}}
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function vals(){zf?.();$('ein').hidden=!cfg.reel.on&&!cfg.rods.some(r=>r.on);for(let i=0;i<cfg.rods.length;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.clr==null)continue;
+function vals(){zf?.();$('ein').hidden=cfg.mode!=='gps'||!cfg.reel.on&&!cfg.rods.some(r=>r.on);for(let i=0;i<cfg.rods.length;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.clr==null)continue;
   put(z,fm(l.z)+' m');z.classList.toggle('bad',l.hit);s.classList.toggle('bad',l.near);
   put(s,(l.hit?`Grundkontakt, hier nur ${fm(l.bot)} m tief`:`${fm(l.clr)} m über Grund`)+(r.br?` · ${Math.round(Math.abs(l.o))} m seitlich`:'')+(r.lo==null?'':` · Plan ${r.lo}–${r.hi} m`))}
  const d=$('r8'),R=cfg.reel;d.classList.toggle('off',!R.on);const s=d.querySelector('small'),z=d.querySelector('.z');if(!R.on){put(s,'eingeholt');put(z,'–')}else if(ball.clr!=null){put(z,fm(ball.z)+' m');z.classList.toggle('bad',ball.hit);s.classList.toggle('bad',ball.near);put(s,ball.hit?`Blei am Grund, hier nur ${fm(ball.bot)} m tief`:`Blei ${fm(ball.clr)} m über Grund`)}
@@ -702,12 +710,17 @@ function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL
  drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}if(kino||rund)kinoFahrt(dt);else orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
-// Handy: Wischen in den Reglern klappt sie von selbst auf, nicht nur der Knopf
-let gz=0;const griff=(u,halt)=>{$('panel').classList.toggle('up',u);if(!halt)$('panel').scrollTop=0;if(!u)gz=Date.now();$('grip').setAttribute('aria-expanded',u);$('grip').textContent=u?'Regler schliessen':'Alle Regler, Karte und Ruten'};$('panel').addEventListener('scroll',()=>{const p=$('panel');if(p.scrollTop>6&&!p.classList.contains('up')&&Date.now()-gz>600)griff(true,true)},{passive:true});$('grip').onclick=()=>griff(!$('panel').classList.contains('up'));
+// Handy: zu ist nur ein schmaler Balken zu sehen, das Bild ist gross. Antippen oder Hochwischen öffnet
+const estAn=an=>{$('panel').classList.toggle('est',an);$('panel').scrollTop=0;if(an)griff(true)};$('esa').onclick=()=>estAn(true);$('esz').onclick=()=>estAn(false);
+function griff(u){const p=$('panel');p.classList.toggle('up',u);if(!u)p.classList.remove('est');p.scrollTop=0;$('grip').setAttribute('aria-expanded',u);$('grip').textContent=u?'Schliessen':'Köder, Karte und Einstellungen'}
+{let y0=null,w=false;const G=$('grip');G.onpointerdown=e=>{y0=e.clientY;w=false;try{G.setPointerCapture(e.pointerId)}catch(x){}};G.onpointermove=e=>{if(y0==null||Math.abs(e.clientY-y0)<24)return;w=true;griff(e.clientY<y0);y0=null};G.onpointerup=G.onpointercancel=()=>y0=null;G.onclick=()=>{if(w)return w=false;griff(!$('panel').classList.contains('up'))}}
+// Vollbild: Die Hülle legt den Simulator über Kopf- und Fussleiste, wo möglich auch über die Leisten des Handys
+function vollAn(an,still){if(document.body.classList.contains('voll')===an)return;document.body.classList.toggle('voll',an);if(parent!==window){if(!still)parent.postMessage({app:'greenape',k:'voll',an},'*')}else if(an)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
+$('vb').onclick=()=>vollAn(true);$('vz').onclick=()=>vollAn(false);addEventListener('keydown',e=>{if(e.key==='Escape')vollAn(false)});if(parent===window)document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)vollAn(false)});
 const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',fern:cfg.mode==='gps'&&fix?.fern?fix.name:'',ton:!!cfg.ton,kol:cfg.kol!==false,m:cfg.mode,la:cfg.mode==='gps'&&fix?fix.la:null,lo:cfg.mode==='gps'&&fix?fix.lo:null,v:vNow,wd:depthAt(pos0()),reel:{on:echtAn(cfg.reel),L:cfg.reel.L,z:ball.z,T:lures.filter(l=>l.k!=null).map(l=>({on:!!l.on&&!l.sch,z:l.z}))},rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,br:r.br,bl:r.bl,h:r.br?BH:r.h,on:echtAn(r),z:lures[i].z,hit:lures[i].hit}))},'*')};
 // Köder an eine Rute. Gleicher Köder: Rute bleibt drin oder draussen, Abgleich bleibt. raus = sicher ausbringen
 function montier(i,q,raus){const l=lures[i],r=cfg.rods[i],o={n:String(q.n).slice(0,40),t:q.t?1:0,on:true,c:1,lo:null,hi:null};for(const k of['kD','kV','w','len'])if(isFinite(q[k]))o[k]=+q[k];
- if(r.n===o.n){delete o.c;if(!raus)delete o.on}else o.zt=null;if(o.on){delete r.sch;delete r.aus}Object.assign(r,o);l.col=o.t?FO:HE;l.ln.material.color.set(l.col);l.tw.material.color.set(l.col);l.fl.color.set(l.col);l.el.firstChild.style.background=l.col;l.g.traverse(x=>x.material&&(x.material.color.set(l.col),x.material.emissive.set(l.col)));drawRods();list();save();dirty=true}
+ if(r.n===o.n){delete o.c;if(!raus)delete o.on}else o.zt=null;if(o.on){delete r.sch;delete r.aus}Object.assign(r,o);l.el.firstChild.style.background=l.col;l.g.traverse(x=>x.material&&(x.material.color.set(l.col),x.material.emissive.set(l.col)));drawRods();list();save();dirty=true}
 function einAus(i,an){if(i!==8&&!cfg.rods[i])return;const r=i===8?cfg.reel:cfg.rods[i];if(an)delete r.sch;else schauWeg(r);delete r.aus;r.on=an;schauRegel();drawRods();list();save();dirty=true;tell()}
 function alleEin(){for(const r of[...cfg.rods,cfg.reel]){schauWeg(r);delete r.aus;r.on=false}schauRegel();sel=null;drawRods();list();save();dirty=true;tell()}
 // Empfehlung für die Seite Tipp: Blei und Schnur für einen Köder, der noch nicht draussen ist. 2 m Abstand zum Grund unter dem Boot
@@ -733,11 +746,11 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='tief'||m.k==='raus'&&m.i===8&&'T'in m){cfg.reel.T=Array.isArray(m.T)?SP.map((_,k)=>{const q=m.T[k];return q?{n:String(q.n).slice(0,40),kD:+q.kD||.5,kV:+q.kV||0,w:+q.w||0}:null}):null;save();vals();dirty=true}
  if(m.k==='raus'){if(m.i===8){if(m.L>0)cfg.reel.L=+m.L;einAus(8,true)}else if(cfg.rods[m.i]&&m.rod){const r=cfg.rods[m.i];montier(m.i,m.rod,true);if(m.L>0)r.L=+m.L;if(m.lead>=0)r.lead=+m.lead;r.zt=+m.zt||null;einAus(m.i,true)}}
  if(m.k==='frage')parent.postMessage({app:'greenape',k:'antwort',id:m.id,...rat(m)},'*');
- if(m.k==='rund')rundAn();
+ if(m.k==='rund')rundAn();if(m.k==='voll')vollAn(!!m.an,true);
  if(m.k==='messung'){messAuf(m.b);dirty=true}
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
  if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='kol')kolAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
- const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
+ const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){vollAn(false);estAn(false);griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
 // Ist eine andere Seite offen, wird nur gerechnet (4-mal pro Sekunde) und nichts gezeichnet, sonst bremst das unsichtbare 3D-Bild die ganze App
 if(gl&&!stage.clientWidth)nullG=true;
 if(gl)for(const t of['pointerdown','wheel'])gl.domElement.addEventListener(t,()=>{rund=false},{passive:true,capture:true});
