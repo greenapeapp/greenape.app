@@ -177,6 +177,10 @@ if(TF)try{const b=fflate.inflateSync(Uint8Array.from(atob(TF.z),c=>c.charCodeAt(
 // Eigene Messungen: seetiefen.js gehört zur App und gilt für alle, auch den Gast. Neuere der Crew kommen von der Hülle (null = keine) und gehen vor
 let gd0=null,messM=null,messN=0;const mess=(e,n)=>!!messM&&messM[Math.round((n-TF.N0)/TF.c)*TF.nx+Math.round((e-TF.E0)/TF.c)]===1;
 function messAuf(b){if(!TF)return;if(!gd0)gd0=gd.slice();let o=null;const B=[];if(window.EIGEN)B.push(Uint8Array.from(atob(window.EIGEN),c=>c.charCodeAt(0)));if(b)B.push(b);if(B.length)try{o=MESSUNG.korr(TF,gd0,...B)}catch(e){console.warn('Messung',e.message)}gd.set(o?o.gd:gd0);messM=o?o.m:null;messN++}
+// Nach dem Start im Hintergrund gerechnet, damit das Bild nicht stockt. Geht das nicht, wie bisher sofort
+let messW=null,messR=0,messB;function messHol(b){if(messB!==undefined&&!b&&!messB)return;messB=b;const nr=++messR,alt=()=>{if(nr===messR){messAuf(b);dirty=true}};if(warm||!TF||!b)return alt();if(!gd0)gd0=gd.slice();
+ try{if(!messW)messW=new Worker(URL.createObjectURL(new Blob([`self.window=self;importScripts(${JSON.stringify(new URL('messung.js',location.href).href)});onmessage=e=>{const m=e.data;try{const o=MESSUNG.korr(m.T,m.g,...m.B);postMessage({nr:m.nr,gd:o.gd,m:o.m})}catch(x){postMessage({nr:m.nr})}}`],{type:'text/javascript'})));
+  messW.onerror=()=>{messW=null;alt()};messW.onmessage=e=>{const o=e.data;if(o.nr!==messR)return;if(!o.gd)return alt();gd.set(o.gd);messM=o.m;messN++;dirty=true};const B=[];if(window.EIGEN)B.push(Uint8Array.from(atob(window.EIGEN),c=>c.charCodeAt(0)));B.push(b);messW.postMessage({nr,T:{nx:TF.nx,ny:TF.ny,c:TF.c,E0:TF.E0,N0:TF.N0},g:gd0,B})}catch(e){messW=null;alt()}}
 function rasterDepth(e,n){if(!TF)return NaN;const x=(e-TF.E0)/TF.c,y=(n-TF.N0)/TF.c,i=Math.floor(x),j=Math.floor(y);
  if(i<0||j<0||i>=TF.nx-1||j>=TF.ny-1)return NaN;const f=x-i,g=y-j,a=(p,q)=>gd[q*TF.nx+p]/5;
  const d=mix(mix(a(i,j),a(i+1,j),f),mix(a(i,j+1),a(i+1,j+1),f),g);return d>0?d:NaN}
@@ -241,11 +245,13 @@ function compute(dt){
 
 /* ---------- 3D ---------- */
 const stage=$('stage'),scene=new THREE.Scene();scene.fog=new THREE.Fog(0x17626b,90,1150);
-let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio));stage.prepend(gl.domElement)}catch(e){$('st').textContent='3D geht auf diesem Gerät nicht, Werte unten'}
+let warm=!window.__still,ruhT=0,crewDa=false; // warm: noch am Vorbereiten, ruhT: bis dann nicht wegen Ruckeln gröber zeichnen
+let gl=null;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio));gl.debug.checkShaderErrors=false;stage.prepend(gl.domElement)}catch(e){$('st').textContent='3D geht auf diesem Gerät nicht, Werte unten'}
 const cam=new THREE.PerspectiveCamera(42,1,.3,2600);
 const orb=gl&&new THREE.OrbitControls(cam,gl.domElement);if(orb){orb.enableDamping=true;orb.maxDistance=600;orb.minDistance=3;orb.enablePan=true}
 const hemi=new THREE.HemisphereLight(0xf2f8ff,0x4d7a7c,.8),sun=new THREE.DirectionalLight(0xfff0d2,.8);sun.position.set(20,40,25);scene.add(hemi,sun);for(const l of[hemi,sun]){l.layers.enable(1);l.layers.enable(2)}
 // Schatten nur auf dem Boot, einmal pro Bild gerechnet (bild())
+if(!gl)warm=false;
 if(gl){gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-4.6,right:4.6,top:4.6,bottom:-4.6,near:20,far:80});sun.shadow.normalBias=.045;sun.shadow.bias=-.0006}
 // Alles am Boot wirft Schatten, spiegelt sich im Wasser (Ebene 2) und glänzt leicht nach dem Himmel
 let glanz=null;function anBord(){boat.traverse(o=>{if(!o.isMesh)return;o.layers.enable(2);const m=o.material;if(!m.isMeshStandardMaterial)return;o.castShadow=o.receiveShadow=true;if(glanz&&!m.envMap){m.envMap=glanz;m.envMapIntensity=m.metalness>.2?1.1:.2;m.needsUpdate=true}})}
@@ -309,7 +315,9 @@ const boat=new THREE.Group();scene.add(boat);
 {const weiss=M(0xe9e6dc),bx=(w,h,d,p)=>add(new THREE.BoxGeometry(w,h,d),weiss,p,boat);bx(.42,.1,.46,[-1.12,.5,.34]);bx(.08,.42,.46,[-1.36,.74,.34]);add(new THREE.CylinderGeometry(.04,.12,.36,10),weiss,[-1.12,.29,.34],boat);bx(.22,.8,.44,[-.46,.5,.34]);
  const rad=add(new THREE.TorusGeometry(.16,.018,8,24),M(0x16191c),[-.6,.98,.34],boat);rad.rotation.y=Math.PI/2;rad.rotation.order='YXZ';rad.rotation.x=.35}
 const crewG=new THREE.Group(),PLATZ=[[-1.12,.04,.34,Math.PI/2,true],[-1.3,.12,-.42,Math.PI*.42],[-1.98,.12,.12,-Math.PI*.42]],bauFigur=FIGUREN(true);boat.add(crewG);
-function crewAuf(F){crewG.children.forEach(g=>g.children.forEach(o=>{o.geometry.dispose();o.material.dispose()}));crewG.clear();F.slice(0,3).forEach((f,i)=>{const[x,y,z,ry,sitz]=PLATZ[i],g=figurKompakt(bauFigur({...f,hand:2},sitz));g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(.68);crewG.add(g)});anBord()}
+// Am Steuer sitzt immer jemand (der Erste an Bord). Zu zweit steht der andere hinten, erst der Dritte steht neben dem Steuer. Fertige Figuren bleiben für den nächsten Wechsel liegen
+let crewNr=0;const crewB=new Map;async function crewAuf(F){const nr=++crewNr,Z=[];F=F.slice(0,3);for(const[k,f]of F.entries()){const i=F.length===2&&k?2:k,[x,y,z,ry,sitz]=PLATZ[i],id=JSON.stringify(f)+!!sitz+k;let g=crewB.get(id);if(g){g.position.set(x,y,z);g.rotation.y=ry;Z.push(g);continue}g=figurKompakt(bauFigur({...f,hand:2},sitz));crewB.set(id,g);g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(.68);Z.push(g);await new Promise(r=>setTimeout(r,30));if(nr!==crewNr)return} // eine Figur nach der anderen, damit das Bild nicht stockt
+ crewG.clear();for(const g of Z)crewG.add(g);if(crewB.size>12)for(const[k,g]of crewB)if(!Z.includes(g)){g.children.forEach(o=>{o.geometry.dispose();o.material.dispose()});crewB.delete(k)}anBord();crewDa=true}
 // Ohne Hülle (sim.html allein geöffnet) stehen die drei mit ihrem Aussehen nach Foto da
 if(parent===window)crewAuf([{kopf:5,haar:3,bart:1,mund:1,top:2,haut:'#f0bd95',auge:'#6f93a8',haarc:'#96522a',hutc:'#3a3d45',jacke:'#17191d',weste:'#15181b',hose:'#2b586e'},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#3a3d45',jacke:'#20242e',weste:'#15181b',hose:'#15181b'},{kopf:4,haar:0,bart:3,brille:2,ohr:1,top:1,haut:'#f0bd95',haarc:'#33241b',hutc:'#6b6845',jacke:'#1c2438',weste:'#15181b',hose:'#776d5b'}]);
 // Ruten und Ausleger
@@ -438,7 +446,7 @@ void main(){vec3 c=vC;if(vA>0.){float n=no(vQ.xz*.9+vQ.y*vec2(.7,-.5))*.6+no(vQ.
  const satz=(n,h,l)=>[bau([[l,0]]),bau(tanne),bau([[wand,1],[dach,0]])].map((g,i)=>{const m=new THREE.InstancedMesh(g,mat,i===2?h:n);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.count*3),3);m.count=0;m.frustumCulled=false;return m});
  const nah=satz(DZ,1600,laub),fern=satz(DZ,1600,new THREE.IcosahedronGeometry(.5,0).translate(0,.45,0));for(const m of nah){weit.add(m);m.layers.enable(1)}for(const m of fern)fernG.add(m);const c=document.createElement('canvas');c.width=c.height=2*DR/10;return{nah,fern,x:c.getContext('2d',{willReadFrequently:true})}}
 function dorfSetz(e0,n0){if(!LU.tN.value||!fernG||lahm>1)return;if(!dorf)dorf=dorfBau();if(dLen&&Math.hypot(e0-dE,n0-dNo)<250)return dorfOrt();dLen=1;dE=e0;dNo=n0;
- const W=2*DR/10,x=dorf.x;x.fillStyle='#246';x.fillRect(0,0,W,W);x.drawImage(LU.tN.value.image,-(e0-DR-2681000)/10,-(1238000-n0-DR)/10);const b=x.getImageData(0,0,W,W).data,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P=new THREE.Vector3(),G=new THREE.Vector3(),C=new THREE.Color();
+ const W=2*DR/10,x=dorf.x;x.fillStyle='#246';x.fillRect(0,0,W,W);{const t=LU.tN.value,l=-(e0-DR-2681000)/10,o=-(1238000-n0-DR)/10;if(t.kopf){x.save();x.translate(l,o+t.image.height);x.scale(1,-1);x.drawImage(t.image,0,0);x.restore()}else x.drawImage(t.image,l,o)}const b=x.getImageData(0,0,W,W).data,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P=new THREE.Vector3(),G=new THREE.Vector3(),C=new THREE.Color();
  // Zufall hängt am Ort, damit die Bäume beim Neurechnen stehen bleiben
  const zu=(a,c,k)=>{const s=Math.sin(a*12.9898+c*78.233+k*37.719)*43758.5453;return s-Math.floor(s)},art=(i,j)=>{if(i<0||j<0||i>=W||j>=W)return 0;const k=(j*W+i)*4,r=b[k],g=b[k+1],u=b[k+2],l=.3*r+.59*g+.11*u,s=Math.max(r,g,u)-Math.min(r,g,u);return u>r+7&&l<75?0:l<66?1:s<26&&l>78?2:0};
  const liste=[[],[]],hs=[[],[]];for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const t=art(i,j);if(!t)continue;const E=Math.floor((e0-DR)/10)+i,N=Math.floor((n0+DR)/10)-j,dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),f=r>DN?1:0;
@@ -467,7 +475,9 @@ let fernG=null,fernS=null,fernK=null,fernW=null;if(FERN&&gl){fernS=new THREE.Sce
    vec2 q=vec2(r.x*s+r.z*c,r.x*c-r.z*s)/(y+.16)*1.15+uT*.002;float d=wolke(q),l=clamp(.62+(d-wolke(q+vec2(-.16,-.14)))*3.2,0.,1.),m=smoothstep(.50,.66,d)*smoothstep(.015,.13,y);
    k=mix(k,mix(vec3(.66,.73,.80),vec3(1.,.995,.97),l),m*.92);gl_FragColor=vec4(k,1.);}`}));hi.renderOrder=-1;hi.frustumCulled=false;fernS.add(hi);gl.autoClear=false;
  // Luftbilder erst nach dem ersten Bild laden, bis dahin gilt die gemalte Landschaft
- let da=0;const lad=(f,u)=>new THREE.TextureLoader().load(f,t=>{t.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());u.value=t;gl.initTexture(t);if(++da===2)LU.uL.value=.001},undefined,()=>console.warn('Luftbild fehlt',f));setTimeout(()=>{lad('gelaende-nah.jpg',LU.tN);lad('gelaende-fern.jpg',LU.tF)},300)}
+ let da=0;const fert=(t,u)=>{t.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());u.value=t;gl.initTexture(t);if(++da===2)LU.uL.value=warm?1:.001},alt=(f,u)=>new THREE.TextureLoader().load(f,t=>fert(t,u),undefined,()=>{da-=9;console.warn('Luftbild fehlt',f)});
+ // Chrome packt die Bilder im Hintergrund aus, sonst steht die App dabei still. Sie liegen dann auf dem Kopf (kopf), das weiss dorfSetz()
+ const lad=async(f,u)=>{if(!/Chrome\//.test(navigator.userAgent)||!window.createImageBitmap)return alt(f,u);let b;try{b=await createImageBitmap(await(await fetch(f)).blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return alt(f,u)}const t=new THREE.Texture(b);t.flipY=false;t.kopf=true;t.needsUpdate=true;fert(t,u)};setTimeout(()=>{lad('gelaende-nah.jpg',LU.tN);lad('gelaende-fern.jpg',LU.tF)},50)}
 // Spiegelbild: Landschaft und Himmel mit gespiegelter Kamera, das Boot selber auf den Kopf gestellt (sonst stimmen Vorder- und Rückseiten nicht). Kleiner gerechnet, auf dem Handy nur jedes zweite Bild
 const SPM=new THREE.Matrix4().makeScale(1,-1,1),spA=new THREE.PerspectiveCamera(),spB=new THREE.PerspectiveCamera(),HANDY=matchMedia('(pointer:coarse)').matches;let spT=null,spN=0;spB.layers.set(1);spA.matrixAutoUpdate=spB.matrixAutoUpdate=false;
 function spiegeln(){const an=lahm<1&&!!fernW&&cam.position.y>0&&cam.position.y<150;SU.uS.value=an?1:0;gl.getDrawingBufferSize(SU.uR.value);if(!an||HANDY&&spT&&spN++%2)return;
@@ -516,7 +526,9 @@ function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
 const VW={all:['Übersicht',[14,15,52],[-23,-4,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22.1,75,0],[-22,0,0]],lure:['Köder folgen']};let view='all';
 $('views').innerHTML=(parent!==window?'<button data-c>Cockpit</button>':'')+'<button data-v="rund">Ums Boot</button>'+Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 function setView(k){if(k==='rund')return rundAn();rund=false;view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
- if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot'&&k!=='vor')cam.position.sub(t).multiplyScalar(f).add(t)}
+ if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);
+  // Boot: so weit weg, dass auch hochkant das ganze Boot ins Bild passt (3,9 m links und rechts der Mitte, Wunsch des Besitzers)
+  const g=k==='boot'?Math.max(1,3.9/Math.tan(Math.atan(Math.tan(cam.fov*Math.PI/360)*(stage.clientWidth/stage.clientHeight||1)))/cam.position.distanceTo(t)):k==='vor'?1:f;cam.position.sub(t).multiplyScalar(g).add(t)}
  // Köder folgen: 7 m hinter dem Köder, Blick über ihn zum Boot. Tiefe Köder leicht von unten, damit das Boot im Bild bleibt
  else if(sel?.p){const[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
 $('views').onclick=e=>{if('c'in e.target.dataset)return parent.postMessage({app:'greenape',k:'cockpit'},'*');if(e.target.dataset.v)setView(e.target.dataset.v)};
@@ -524,7 +536,7 @@ $('views').onclick=e=>{if('c'in e.target.dataset)return parent.postMessage({app:
 // Fahrt ums Boot, wenn man den Simulator ohne Live-GPS öffnet (Wunsch des Besitzers). Eine Berührung hält sie an
 function rundAn(){if(!orb||cfg.mode==='gps')return;rund=true;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='rund'))}
 let rund=false,kino=false,kiW=2.05,kiT=0;function kinoAn(an){if(kino===an)return;kino=an;document.body.classList.toggle('kino',an);if(!an)rund?rundAn():setView(view)}
-function kinoFahrt(dt){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){kiW+=dt*.075;kiT+=dt}const a=stage.clientWidth/(stage.clientHeight||1),r=(a<.8?16.5:a<1.3?12.5:10)*(1+.14*Math.sin(kiT*.11)),y=2.3+1.1*Math.sin(kiT*.083);
+function kinoFahrt(dt){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){kiW+=dt*.13;kiT+=dt}const a=stage.clientWidth/(stage.clientHeight||1),r=(a<.8?16.5:a<1.3?12.5:10)*(1+.14*Math.sin(kiT*.11)),y=2.3+1.1*Math.sin(kiT*.083);
  orb.target.set(-.2,1,0);cam.position.set(-.2+Math.cos(kiW)*r,y,Math.sin(kiW)*r);cam.lookAt(-.2,1+r*(a<.8?.14:.05),0)}
 
 let nullG=false; // Startet die App auf einer anderen Seite, ist die Fläche zuerst null gross. Danach die Ansicht neu setzen
@@ -587,7 +599,7 @@ function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r$
 function pick(l,quiet){sel=l;open();if(view==='lure')setView('lure');if(!quiet){const i=l.i!=null?l.i:8;const t=$('r'+i);if(innerWidth>=900)t.scrollIntoView({block:'nearest'})}}
 const eds=(id,n,unit)=>`<label class="f" for="${id}">${n}<input type="number" inputmode="decimal" id="${id}" step="0.1" min="0" placeholder="${unit}"></label>`;
 // Vorschlag für eine Zieltiefe t: so wenig Blei wie möglich bei üblicher Schnurlänge (Annahme: höchstens 40 m ab Brettchen, 50 m ohne), dann die passende Schnur
-const zv=()=>cfg.mode==='gps'&&vNow>=1?vNow:cfg.v; // Tempo dafür: GPS, im Stand 3 km/h
+const zvEcht=()=>cfg.mode==='gps'&&vNow>=2&&vNow<=6,zv=()=>zvEcht()?vNow:cfg.v; // Tempo dafür: das echte vom GPS, solange ihr mit 2 bis 6 km/h schleppt, sonst das Zieltempo vom Dashboard
 function vorschlag(r,t,nur){const f=(lead,L)=>rodSolve(r,zv()/3.6,{lead,L}).depth,such=(a,b,ok)=>{while(a<b){const m=a+b>>1;ok(m)?b=m:a=m+1}return a};let M=r.br?40:50,lead=r.lead;
  if(nur)M=120;else{if(f(300,M)<t)M=120;lead=such(0,60,k=>f(k*5,M)>=t)*5}
  let L=such(2,M/2,k=>f(lead,k*2)>=t)*2;if(L>4&&Math.abs(f(lead,L-2)-t)<Math.abs(f(lead,L)-t))L-=2;return{lead,L,z:f(lead,L)}}
@@ -700,7 +712,12 @@ function fahrGps(dt){if(!fix)return;if(fix.fern&&fix.h!=null&&fix.v>.3&&Date.now
 function verdeckt(){const now=performance.now();if(now-tl<1000||cfg.mode!=='gps')return;for(let s=Math.min(10,(now-tl)/1000);s>0;s-=1)fahrGps(Math.min(1,s));tl=now;warner();tell()}
 setInterval(()=>{const now=performance.now();if(now-tl>1500&&cfg.mode==='gps'){fahrGps(Math.min(2,(now-tl)/1000));tl=now-1000}else if(now-tl>1500){if(dirty){vNow=cfg.v;compute(1e6);dirty=false}return}warner()},500);
 // Schwaches Gerät: zeichnet es über 3 s unter 22 Bildern pro Sekunde, zeichnet es in zwei Stufen gröber
-let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>(HANDY?.036:.045)?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>(HANDY?1.5:3)){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(HANDY?1.1:1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false);if(lahm>1&&dorf)for(const m of[...dorf.nah,...dorf.fern])m.visible=false}};
+let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1||tl<ruhT)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>(HANDY?.036:.045)?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>(HANDY?1.5:3)){lahmN=0;stufe(lahm+1)}};
+// Wie fein gezeichnet wird (0 fein, 2 grob). Bleibt auf dem Gerät gespeichert, sonst müsste jeder Start wieder zuerst stocken
+const SFK='greenape-stufe';function stufe(n){lahm=clamp(n,0,2);if(!GAST)try{localStorage.setItem(SFK,lahm)}catch(e){}gl.setPixelRatio(lahm?lahm===1?Math.min(HANDY?1.1:1.25,devicePixelRatio):.8:Math.min(HANDY?1.5:2,devicePixelRatio));if(stage.clientWidth)gl.setSize(stage.clientWidth,stage.clientHeight,false);if(dorf)for(const m of[...dorf.nah,...dorf.fern])m.visible=lahm<2}
+// Vor der Fahrt im Verborgenen ein paar Bilder zeichnen und messen, wie lange die Grafikkarte braucht (readPixels wartet, bis sie fertig ist)
+async function messStufe(){const c=gl.getContext(),px=new Uint8Array(4),runde=async()=>{const M=[];for(let i=0;i<9;i++){const t=performance.now();tick(t);c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,px);if(i>2)M.push(performance.now()-t);if(i%3===2)await new Promise(r=>setTimeout(r,0))}return M.sort((a,b)=>a-b)[3]};
+ if(!stage.clientWidth||document.hidden)return;let a=0;if(!GAST)try{a=+localStorage.getItem(SFK)||0}catch(e){}if(a)stufe(a);let ms=await runde();if(lahm&&ms<11){stufe(lahm-1);ms=await runde()}while(ms>26&&lahm<2){stufe(lahm+1);ms=await runde()}window.__stufe=[lahm,Math.round(ms)]}
 function rechne(dt){if(cfg.mode==='gps')fahrGps(dt);
  else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}}
 function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL.value>0&&LU.uL.value<1)LU.uL.value=Math.min(1,LU.uL.value+dt*1.2);
@@ -725,9 +742,9 @@ function einAus(i,an){if(i!==8&&!cfg.rods[i])return;const r=i===8?cfg.reel:cfg.r
 function alleEin(){for(const r of[...cfg.rods,cfg.reel]){schauWeg(r);delete r.aus;r.on=false}schauRegel();sel=null;drawRods();list();save();dirty=true;tell()}
 // Empfehlung für die Seite Tipp: Blei und Schnur für einen Köder, der noch nicht draussen ist. 2 m Abstand zum Grund unter dem Boot
 function rat(m){const bot=depthAt(pos0()),v=zv();
- if(m.i===8){const R=cfg.reel,L0=R.L;let L=Math.max(PLAN.reel.L,Math.ceil(tAb(4)+1)),z=0,q;for(;L>=5;L--){R.L=L;q=reelSolve(v/3.6);z=q.depth;if(!(bot>0)||z<=bot-2)break}L=R.L=Math.max(L,5);
-  const T=SP.map((_,k)=>{const ab=tAb(k);return ab<L?{z:z-drahtP(q,L-ab)[1]+zuegel(v/3.6).depth,ab}:null});R.L=L0;return{L,lead:R.lead,z,v,bot,step:R.step,T}}
- const a=cfg.rods[m.i],q=m.rod,r={...a,kD:+q.kD,kV:+q.kV,w:+q.w,c:a.n===String(q.n).slice(0,40)?a.c:1},zt=bot>0?Math.min(m.zt,Math.max(.5,bot-2)):m.zt;return{...vorschlag(r,zt),zt,gap:r.gap,br:r.br,bl:r.bl,v,bot}}
+ if(m.i===8){const R=cfg.reel,L0=R.L;let L=Math.max(PLAN.reel.L,Math.ceil(tAb(4)+1)),z=0,q;const echt=zvEcht();for(;L>=5;L--){R.L=L;q=reelSolve(v/3.6);z=q.depth;if(!(bot>0)||z<=bot-2)break}L=R.L=Math.max(L,5);
+  const T=SP.map((_,k)=>{const ab=tAb(k);return ab<L?{z:z-drahtP(q,L-ab)[1]+zuegel(v/3.6).depth,ab}:null});R.L=L0;return{L,lead:R.lead,z,v,echt,bot,step:R.step,T}}
+ const a=cfg.rods[m.i],q=m.rod,r={...a,kD:+q.kD,kV:+q.kV,w:+q.w,c:a.n===String(q.n).slice(0,40)?a.c:1},zt=bot>0?Math.min(m.zt,Math.max(.5,bot-2)):m.zt;return{...vorschlag(r,zt),zt,gap:r.gap,br:r.br,bl:r.bl,v,echt:zvEcht(),bot}}
 let et;$('ein').onclick=e=>{const b=e.target;if(!et){b.textContent='Wirklich alles einholen?';et=setTimeout(()=>{et=0;b.textContent='Alles einholen'},4000);return}clearTimeout(et);et=0;b.textContent='Alles einholen';alleEin()};
 if(parent!==window){$('ausb').hidden=false;$('ausb').onclick=()=>parent.postMessage({app:'greenape',k:'ausbringen'},'*')}
 // Live-GPS von einem Handy der Crew an Bord: Die Hülle schickt Ort, Tempo und Richtung (crewgps), etwa alle 10 s. Dazwischen fährt das Boot in der gleichen Richtung weiter.
@@ -746,8 +763,9 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='tief'||m.k==='raus'&&m.i===8&&'T'in m){cfg.reel.T=Array.isArray(m.T)?SP.map((_,k)=>{const q=m.T[k];return q?{n:String(q.n).slice(0,40),kD:+q.kD||.5,kV:+q.kV||0,w:+q.w||0}:null}):null;save();vals();dirty=true}
  if(m.k==='raus'){if(m.i===8){if(m.L>0)cfg.reel.L=+m.L;einAus(8,true)}else if(cfg.rods[m.i]&&m.rod){const r=cfg.rods[m.i];montier(m.i,m.rod,true);if(m.L>0)r.L=+m.L;if(m.lead>=0)r.lead=+m.lead;r.zt=+m.zt||null;einAus(m.i,true)}}
  if(m.k==='frage')parent.postMessage({app:'greenape',k:'antwort',id:m.id,...rat(m)},'*');
+ if(m.k==='ziel'&&m.v>=2&&m.v<=6){cfg.v=+m.v;if(cfg.mode!=='gps')dirty=true}
  if(m.k==='rund')rundAn();if(m.k==='voll')vollAn(!!m.an,true);
- if(m.k==='messung'){messAuf(m.b);dirty=true}
+ if(m.k==='messung')messHol(m.b||null);
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
  if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='kol')kolAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
  const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){vollAn(false);estAn(false);griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
@@ -756,12 +774,19 @@ if(gl&&!stage.clientWidth)nullG=true;
 if(gl)for(const t of['pointerdown','wheel'])gl.domElement.addEventListener(t,()=>{rund=false},{passive:true,capture:true});
 // Zuerst das nächste Bild bestellen, damit ein Fehler die Schleife nie anhält
 let simF=0;
-const loop=n=>{requestAnimationFrame(loop);if(!nullG&&!gl?.getContext().isContextLost())try{tick(n)}catch(e){if(!simF++)console.warn('3D',e.message)}else if(n-tl>=250){const dt=Math.min(.5,(n-tl)/1000);tl=n;rechne(dt/2);rechne(dt/2)}};
+// Aufwärmen (Wunsch des Besitzers, der Start stockte): zuerst alles laden und vorbereiten, dann erst zeichnen und der Hülle «bereit» melden. Solange zeigt sie den ruhigen Hintergrund. Dauert es zu lange, geht es trotzdem los
+async function aufwaermen(){const t0=performance.now(),zeit=ms=>new Promise(r=>setTimeout(r,ms)),bis=async(f,ms)=>{const e=performance.now()+ms;while(!f()&&performance.now()<e)await zeit(40)};
+ // Die Farbprogramme übersetzt die Grafikkarte nebenbei, darum zuerst alle bestellen und dann warten
+ const prog=async()=>{gl.compile(scene,cam);if(fernS)gl.compile(fernS,fernK);const c=gl.getContext(),x=c.getExtension('KHR_parallel_shader_compile');if(x)await bis(()=>gl.info.programs.every(p=>c.isContextLost()||c.getProgramParameter(p.program,x.COMPLETION_STATUS_KHR)),4000)};
+ try{await zeit(0);await prog();await bis(()=>(!fernS||LU.uL.value>=1)&&(crewDa||parent===window),Math.max(500,4500-(performance.now()-t0)));drawFloor();if(dorf===null&&LU.tN.value)dorfSetz(pos.e,pos.n);await zeit(0);await prog();ruhT=1/0;await messStufe()}catch(e){console.warn('Aufwärmen',e.message)}
+ warm=false;tl=performance.now();ruhT=tl+1500;requestAnimationFrame(()=>requestAnimationFrame(()=>parent.postMessage({app:'greenape',k:'bereit'},'*')))}
+if(warm)aufwaermen();
+const loop=n=>{requestAnimationFrame(loop);if(!nullG&&!warm&&!gl?.getContext().isContextLost())try{tick(n)}catch(e){if(!simF++)console.warn('3D',e.message)}else if(n-tl>=250){const dt=Math.min(.5,(n-tl)/1000);tl=n;rechne(dt/2);rechne(dt/2);if(warm)vals()}};
 if(!window.__still)requestAnimationFrame(loop);
 // Das Boot für die Seite Crew: nur Formen und Farben, die Hülle baut es in ihrem eigenen 3D-Bild nach. Ruten sind immer alle dabei
 function bootTeile(){const T=[],inv=new THREE.Matrix4(),x=o=>{if(o===rodG)return;if(o.isMesh&&o.visible){const g=o.geometry,m=o.material,a=n=>g.attributes[n]?Array.from(g.attributes[n].array):null;T.push({p:a('position'),n:a('normal'),c:a('color'),u:a('uv'),i:g.index?Array.from(g.index.array):null,w:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).elements.slice(),f:m.color.getHex(),fv:m.vertexColors,r:m.roughness,me:m.metalness,t:m.transparent,o:m.opacity,s:m.side,bild:m.map?.image||null,hell:!!m.isMeshBasicMaterial})}o.children.forEach(x)};
  boat.updateMatrixWorld(true);inv.copy(boat.matrixWorld).invert();x(boat);return{T,ruten:cfg.rods.map((r,i)=>[[-.7-(i>>1)*.45,.7,.85*(Math.sign(r.o)||1)],[-tipX(i),r.h,r.o]]),rolle:[[-QX,.88,-.7],[-QX,1,QO]]}}
-window.__sim={lv95,bootTeile,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
+window.__sim={lv95,bootTeile,tick,setView,cfg,lures,crewG,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
 }
 </script>
 </body></html>

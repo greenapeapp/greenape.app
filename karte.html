@@ -51,15 +51,33 @@ function tiefe(e,n,G=gd){if(!tiefOk)return 0;const x=(e-TF.E0)/TF.c,y=(n-TF.N0)/
 const ST=[[0,214,243,238],[5,165,223,224],[10,111,195,210],[20,60,151,191],[35,35,106,159],[60,24,63,120],[100,16,36,79],[140,10,20,51]],FA=new Uint8Array(3*701);
 for(let k=0;k<=700;k++){const d=k/5;let i=0;while(i<ST.length-2&&d>ST[i+1][0])i++;const a=ST[i],b=ST[i+1],t=clamp((d-a[0])/(b[0]-a[0]),0,1);for(let c=0;c<3;c++)FA[k*3+c]=mix(a[c+1],b[c+1],t)}
 {const m=[0,5,10,20,35,60,100,140];window.skala=()=>{const u=eig==='diff',k=$('skala');k.setAttribute('aria-label',u?'Farben für den Unterschied zur gewöhnlichen Karte':'Farben der Wassertiefe in Metern');k.firstChild.style.background='linear-gradient(90deg,'+(u?'rgb(235,85,0),rgb(240,240,240),rgb(110,40,215)':ST.map((s,i)=>`rgb(${s.slice(1)}) ${i/(ST.length-1)*100}%`).join())+')';k.lastChild.innerHTML=u?'<span>3 m flacher</span><span>gleich</span><span>3 m tiefer</span>':m.map((v,i)=>`<span>${v}${i===m.length-1?' m':''}</span>`).join('')};skala()}
-/* ---------- Tiefenlinien alle 5 m, in Blöcken zu 80 x 80 Rasterfeldern ---------- */
+/* ---------- Tiefenlinien alle 5 m (für die Übersicht), in Blöcken zu 80 x 80 Rasterfeldern ---------- */
 const BL=80,linien=new Map(),marken=new Map();
-function linienBau(){linien.clear();marken.clear();if(!tiefOk)return;const w=TF.nx,gd=bildG();for(let j=0;j<TF.ny-1;j++)for(let i=0;i<w-1;i++){const k=j*w+i,a=gd[k]/5,b=gd[k+1]/5,c=gd[k+w+1]/5,d=gd[k+w]/5,hi=Math.max(a,b,c,d);if(hi<5)continue;const lo=Math.min(a,b,c,d);
-  for(let z=Math.floor(lo/5)*5||5;z<=hi;z+=5){const t=z-.01,q=[],s=(u,v,x,y,dx,dy)=>{if(u<t!==v<t){const r=(t-u)/(v-u);q.push(x+dx*r,y+dy*r)}};
-   s(a,b,i,j,1,0);s(b,c,i+1,j,0,1);s(d,c,i,j+1,1,0);s(a,d,i,j,0,1);if(q.length<4)continue;
+// Wo eine Linie der Tiefe t durch ein Feld läuft: Anfang und Ende, bei einem Sattel zwei Stücke
+function schnitt(a,b,c,d,i,j,g,t){const q=[],s=(u,v,x,y,dx,dy)=>{if(u<t!==v<t){const r=(t-u)/(v-u)*g;q.push(x+dx*r,y+dy*r)}};s(a,b,i,j,1,0);s(b,c,i+g,j,0,1);s(d,c,i,j+g,1,0);s(a,d,i,j,0,1);if(q.length<4)return null;if(q.length<8)return q;
+ const[x0,y0,x1,y1,x2,y2,x3,y3]=q;return(a<t)===((a+b+c+d)/4<t)?q:[x0,y0,x3,y3,x1,y1,x2,y2]}
+function linienBau(){linien.clear();marken.clear();fein.clear();if(!tiefOk)return;const w=TF.nx,gd=bildG();for(let j=0;j<TF.ny-1;j++)for(let i=0;i<w-1;i++){const k=j*w+i,a=gd[k]/5,b=gd[k+1]/5,c=gd[k+w+1]/5,d=gd[k+w]/5,hi=Math.max(a,b,c,d);if(hi<5)continue;const lo=Math.min(a,b,c,d);
+  for(let z=Math.floor(lo/5)*5||5;z-.01<=hi;z+=5){const q=schnitt(a,b,c,d,i,j,1,z-.01);if(!q)continue;
    const bk=(i/BL|0)+'_'+(j/BL|0);let m=linien.get(z);if(!m)linien.set(z,m=new Map());let p=m.get(bk);if(!p)m.set(bk,p=new Path2D);
-   if(q.length===8&&(a<t)===((a+b+c+d)/4<t)){const[x0,y0,x1,y1,x2,y2,x3,y3]=q;q.splice(0,8,x0,y0,x1,y1,x2,y2,x3,y3)}else if(q.length===8){const[x0,y0,x1,y1,x2,y2,x3,y3]=q;q.splice(0,8,x0,y0,x3,y3,x1,y1,x2,y2)}
    for(let r=0;r<q.length;r+=4){p.moveTo(q[r],q[r+1]);p.lineTo(q[r+2],q[r+3])}
    if((i*7+j*13)%9===0){if(!marken.has(z))marken.set(z,[]);marken.get(z).push([(q[0]+q[2])/2,(q[1]+q[3])/2,q[2]-q[0],q[3]-q[1]])}}}}
+/* Nah herangezoomt (Wunsch des Besitzers): Linien alle 2 m, ganz nah alle 1 m, in Blöcken zu 20 x 20 Feldern, erst gerechnet, wenn man sie sieht.
+   Dazu wird das Raster geglättet (Stufen von 0,2 m) und feiner unterteilt. Die feinen Linien gibt es nur, wo wirklich vermessen wurde: ganzer Zürichsee (swisstopo) und im Obersee, wo das eigene Echolot war. Sonst bleiben 5 m */
+const FB=20,fein=new Map(),feinS=()=>V.s<.18?0:V.s<.5?2:1;
+function feinBlock(S,bi,bj){const w=TF.nx,h=TF.ny,G=bildG(),u=S===1?3:2,n=FB*u+1,i0=bi*FB,j0=bj*FB,P={},M=[],o={P,M};if(i0<0||j0<0||i0>=w-1||j0>=h-1)return o;
+ const g=(i,j)=>i<0||j<0||i>=w||j>=h?0:G[j*w+i],D=new Float32Array((FB+3)**2);let da=false;
+ for(let j=0;j<FB+3;j++)for(let i=0;i<FB+3;i++){const x=i0+i-1,y=j0+j-1,m=g(x,y);if(!m)continue;da=true;let s=0,ok=true;for(let b=-1;b<2&&ok;b++)for(let a=-1;a<2;a++){const v=g(x+a,y+b);if(!v){ok=false;break}s+=v*(a?1:4)*(b?1:4)}D[j*(FB+3)+i]=(ok?s/36:m)/5}
+ if(!da)return o;
+ // Gemessen heisst: im Umkreis von rund 50 m mindestens fünf Rasterpunkte, sonst zerfallen die Linien zwischen den Fahrspuren (Annahme)
+ const MZ=new Uint8Array(FB*FB);if(messM&&G===gd)for(let j=0;j<FB;j++)for(let i=0;i<FB;i++){let s=0;for(let b=-2;b<4;b++)for(let a=-2;a<4;a++){const x=i0+i+a,y=j0+j+b;if(x>=0&&y>=0&&x<w&&y<h)s+=messM[y*w+x]}MZ[j*FB+i]=s>4?1:0}
+ const cr=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c)),R=[],Q=new Float32Array(n*n);
+ for(let j=0;j<FB+3;j++){const r=new Float32Array(n);for(let x=0;x<n;x++){const i=Math.min(FB-1,x/u|0),k=j*(FB+3)+i;r[x]=cr(D[k],D[k+1],D[k+2],D[k+3]||0,x/u-i)}R.push(r)}
+ for(let y=0;y<n;y++){const j=Math.min(FB-1,y/u|0),t=y/u-j;for(let x=0;x<n;x++)Q[y*n+x]=cr(R[j][x],R[j+1][x],R[j+2][x],R[j+3]?.[x]||0,t)}
+ for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const k=y*n+x,a=Q[k],b=Q[k+1],c=Q[k+n+1],d=Q[k+n],hi=Math.max(a,b,c,d);if(hi<S-.01)continue;const i=i0+(x/u|0),j=j0+(y/u|0),q=j*w+i;
+  const T=TF.E0+i*TF.c<SEEDAMM||MZ[(j-j0)*FB+i-i0]?S:5;
+  for(let z=Math.floor(Math.min(a,b,c,d)/T)*T||T;z-.01<=hi;z+=T){const l=schnitt(a,b,c,d,i0+x/u,j0+y/u,1/u,z-.01);if(!l)continue;const s=(z%10?z%5?0:1:2)+(z<20?3:0),p=P[s]||(P[s]=new Path2D);
+   for(let r=0;r<l.length;r+=4){p.moveTo(l[r],l[r+1]);p.lineTo(l[r+2],l[r+3])}if((x*7+y*13)%17===0)M.push([z,(l[0]+l[2])/2,(l[1]+l[3])/2,l[2]-l[0],l[3]-l[1]])}}
+ return o}
 linienBau();
 /* ---------- Kartenbilder von swisstopo, direkt in Schweizer Koordinaten (LV95) ---------- */
 const RES={17:100,18:50,19:20,20:10,21:5,22:2.5,23:2,24:1.5,25:1,26:.5,27:.25},LAY={tief:'pixelkarte-grau',land:'pixelkarte-farbe',luft:'swissimage'},bild=new Map();let netzFehler=false;
@@ -93,11 +111,15 @@ function unterschied(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width
 function linie(){const f=TF.c*V.s,ox=X(TF.E0),oy=Y(TF.N0),stufe=V.s<.022?20:V.s<.09?10:5,hell=V.a!=='land';
  const i0=Math.floor(-ox/f/BL),i1=Math.floor((W-ox)/f/BL),j0=Math.floor((oy-HH)/f/BL),j1=Math.floor(oy/f/BL);
  c.save();c.beginPath();c.rect(0,0,W,HH);c.clip();c.transform(f,0,0,-f,ox,oy);c.lineCap='round';
- for(const[z,m]of linien){if(z%stufe)continue;c.lineWidth=(z%10?.8:1.4)/f;c.strokeStyle=hell?(z<20&&V.a==='tief'?'rgba(6,50,66,.75)':'rgba(255,255,255,.62)'):'rgba(10,60,120,.7)';
+ const S=feinS(),FM=[];if(S){const t0=performance.now(),B=[];for(let j=Math.floor((oy-HH)/f/FB);j<=Math.floor(oy/f/FB);j++)for(let i=Math.floor(-ox/f/FB);i<=Math.floor((W-ox)/f/FB);i++){const k=S+'_'+i+'_'+j;let o=fein.get(k);if(!o){if(performance.now()-t0>14){neu();continue}o=feinBlock(S,i,j)}else fein.delete(k);fein.set(k,o);B.push(o)}
+  for(let s=0;s<6;s++){c.lineWidth=[.7,1.1,1.7][s%3]/f;c.strokeStyle=hell?(s>2&&V.a==='tief'?`rgba(6,50,66,${[.5,.7,.85][s%3]})`:`rgba(255,255,255,${[.42,.6,.8][s%3]})`):`rgba(10,60,120,${[.5,.65,.85][s%3]})`;for(const o of B)if(o.P[s])c.stroke(o.P[s])}
+  for(const o of B)FM.push(...o.M);while(fein.size>500)fein.delete(fein.keys().next().value)}
+ else for(const[z,m]of linien){if(z%stufe)continue;c.lineWidth=(z%10?.8:1.4)/f;c.strokeStyle=hell?(z<20&&V.a==='tief'?'rgba(6,50,66,.75)':'rgba(255,255,255,.62)'):'rgba(10,60,120,.7)';
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const p=m.get(i+'_'+j);if(p)c.stroke(p)}}
  c.restore();if(V.s<.03)return;
  c.font='600 12px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';const da=[];
- for(const[z,m]of marken){if(z%(V.s<.18?10:5))continue;for(const[u,v,dx,dy]of m){const x=ox+u*f,y=oy-v*f;if(x<16||y<64||x>W-16||y>HH-16||da.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===z?170:58)))continue;da.push([x,y,z]);
+ const MK=new Map();if(S){FM.sort((a,b)=>(a[0]%10?a[0]%5?2:1:0)-(b[0]%10?b[0]%5?2:1:0));for(const[z,...r]of FM){if(!MK.has(z))MK.set(z,[]);MK.get(z).push(r)}}
+ for(const[z,m]of S?MK:marken){if(!S&&z%10)continue;for(const[u,v,dx,dy]of m){const x=ox+u*f,y=oy-v*f;if(x<16||y<64||x>W-16||y>HH-16||da.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===z?170:58)))continue;da.push([x,y,z]);
    let a=Math.atan2(-dy,dx);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;c.save();c.translate(x,y);c.rotate(a);c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(6,30,42,.9)';c.strokeText(z,0,0);c.fillStyle='#fff';c.fillText(z,0,0);c.restore()}}}
 // Boot der Crew: letzter Ort vom Handy an Bord, kommt von der Hülle (crewboot)
 let boot=null;function crewBoot(){const x=X(boot.e),y=Y(boot.n);c.save();c.translate(x,y);c.fillStyle='#1fa64a';c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();if(Number.isFinite(boot.h)){c.rotate(boot.h);c.moveTo(0,-15);c.quadraticCurveTo(9,-4,7,11);c.lineTo(-7,11);c.quadraticCurveTo(-9,-4,0,-15);c.closePath()}else c.arc(0,0,9,0,7);c.stroke();c.fill();c.restore();
@@ -214,5 +236,5 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.app!=='gr
  if(m.k==='fangzeig'){const f=FL.find(f=>f.id===m.id);if(!f)return;setz=null;punkt={...f};setzText();zuStelle(f.e,f.n);zeig()}
  if(m.k==='setz'){setz={id:m.id,n:String(m.n),alt:m.la!=null};punkt=null;if(setz.alt){const[a,b]=lv95(m.la,m.lo);punkt={e:a,n:b};zuStelle(a,b)}setzText();zeig();neu()}});
 addEventListener('online',()=>{for(const[u,b]of bild)if(b.f)bild.delete(u);netzFehler=false;melde();neu()});document.fonts?.ready.then(neu);
-arten();zeig();window.__karte={fahrten,V,tiefe,linien,marken,mal,grenzen,lv95,get spur(){return spur}};
+arten();zeig();window.__karte={fahrten,V,tiefe,linien,marken,feinBlock,feinS,mal,grenzen,lv95,get spur(){return spur}};
 </script></body></html>
