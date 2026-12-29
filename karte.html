@@ -10,7 +10,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 button{font:inherit;font-weight:600;color:inherit;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:3px;background:rgba(20,24,25,.94);padding:0 13px;cursor:pointer}
 button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031a09}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 #oben{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#oben>*{pointer-events:auto}
-#art{display:flex}#art button{border-radius:0}#art button+button{border-left:0}
+:is(#art,#eig):not([hidden]){display:flex}:is(#art,#eig) button{border-radius:0}:is(#art,#eig) button+button{border-left:0}
 #tempo{display:flex;align-items:baseline;gap:7px;background:rgba(20,24,25,.94);border:1px solid var(--line);border-radius:3px;padding:3px 12px;min-height:44px;font-variant-numeric:tabular-nums}#tempo b{font-size:32px;line-height:38px}#tempo span{font-weight:600}#sweg{align-self:center;min-height:36px;padding:0 10px;font-size:14px}#tage{font:inherit;font-weight:600;color:inherit;min-height:44px;max-width:100%;border:1px solid var(--line);border-radius:3px;background:rgba(20,24,25,.94);padding:0 10px}#heute{color:var(--hot);margin-left:7px;white-space:nowrap}
 #rechts{position:absolute;right:10px;bottom:178px;display:grid;gap:8px}#rechts button{width:48px;height:48px;padding:0;font-size:24px;display:grid;place-items:center}#rechts svg{width:26px;height:26px}
 #unten{position:absolute;left:10px;right:10px;bottom:8px;display:grid;gap:8px;justify-items:start;pointer-events:none}#unten>*{pointer-events:auto}
@@ -23,7 +23,7 @@ button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031
 :root[data-theme=light]{color-scheme:light;--bg:#f3f6f4;--pan:#fff;--line:#c3cfca;--ink:#0d1a16;--dim:#4b5b56;--go:#45e274;--hot:#b83a00}:root[data-theme=light] :is(button:not([aria-pressed=true]),#tage,#setz,#info,#skala,#meld,#fuss,#tempo){background:rgba(255,255,255,.94)}:root[data-theme=light] #info button{background:none}
 </style></head><body>
 <canvas id="k" tabindex="0" aria-label="Karte von Zürichsee und Obersee mit Wassertiefen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen zeigt die Tiefe. Mit der Tastatur: Pfeiltasten, Plus und Minus."></canvas>
-<div id="oben"><div id="art" role="group" aria-label="Kartenart"><button data-a="tief">Tiefen</button><button data-a="land">Landeskarte</button><button data-a="luft">Luftbild</button></div><button id="lin">Tiefenlinien</button><select id="tage" aria-label="Strecke von welchem Tag" hidden></select><div id="tempo" hidden><b id="kmh"></b><span>km/h</span><span id="heute"></span><button id="sweg" hidden>Löschen</button></div></div>
+<div id="oben"><div id="art" role="group" aria-label="Kartenart"><button data-a="tief">Tiefen</button><button data-a="land">Landeskarte</button><button data-a="luft">Luftbild</button></div><button id="lin">Tiefenlinien</button><div id="eig" role="group" aria-label="Eigene Messungen" hidden><button data-e="ohne">Ohne eigene</button><button data-e="mit">Mit eigenen</button><button data-e="diff">Unterschied</button></div><select id="tage" aria-label="Strecke von welchem Tag" hidden></select><div id="tempo" hidden><b id="kmh"></b><span>km/h</span><span id="heute"></span><button id="sweg" hidden>Löschen</button></div></div>
 <div id="rechts"><button id="plus" aria-label="Näher">+</button><button id="minus" aria-label="Weiter weg">−</button><button id="ganz" aria-label="Zwischen Obersee und beiden Seen wechseln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="ich" aria-label="Mein Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
 <div id="unten"><p id="meld" role="status" hidden style="margin:0"></p>
 <div id="setz" hidden><p id="stx" role="status"></p><div><button id="sok" disabled>Hier speichern</button><button id="sab"></button></div></div>
@@ -31,7 +31,7 @@ button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031
 <div id="skala" aria-label="Farben der Wassertiefe in Metern"><i></i><div></div></div>
 <div id="fuss">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>. Tiefen im Obersee grob. Nicht zum Navigieren.</div></div>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="nativ.js"></script><script src="tiefen.js"></script>
+<script src="nativ.js"></script><script src="tiefen.js"></script><script src="messung.js"></script><script src="seetiefen.js"></script>
 <script>
 const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 /* ---------- Tiefen, gleich ausgepackt wie in sim.html ---------- */
@@ -39,22 +39,28 @@ const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),SEEDAMM=2704300;let 
 if(TF)try{const b=fflate.inflateSync(Uint8Array.from(atob(TF.z),c=>c.charCodeAt(0))),w=TF.nx;let p=0;
  for(let k=0;k<gd.length;k++){let v=0,s=0,t;do{t=b[p++];v|=(t&127)<<s;s+=7}while(t&128);if(!v)continue;v--;
   const i=k%w,l=i?gd[k-1]:0,o=k>=w?gd[k-w]:0;gd[k]=(v>>>1^-(v&1))+(!l?o:!o?l:l+o-(i&&k>=w?gd[k-w-1]:0))}tiefOk=true}catch(e){console.error('Tiefenraster',e)}
-function tiefe(e,n){if(!tiefOk)return 0;const x=(e-TF.E0)/TF.c,y=(n-TF.N0)/TF.c,i=Math.floor(x),j=Math.floor(y);
- if(i<0||j<0||i>=TF.nx-1||j>=TF.ny-1)return 0;const f=x-i,g=y-j,k=j*TF.nx+i,a=gd[k],b=gd[k+1],c=gd[k+TF.nx],d=gd[k+TF.nx+1];
+// Eigene Messungen: seetiefen.js gehört zur App und gilt für alle, auch den Gast. Neuere der Crew kommen von der Hülle (null = keine) und gehen vor
+let gd0=null,messM=null,messN=0;const mess=(e,n)=>!!messM&&messM[Math.round((n-TF.N0)/TF.c)*TF.nx+Math.round((e-TF.E0)/TF.c)]===1;
+function messAuf(b){if(!TF)return;if(!gd0)gd0=gd.slice();let o=null;const B=[];if(window.EIGEN)B.push(Uint8Array.from(atob(window.EIGEN),c=>c.charCodeAt(0)));if(b)B.push(b);if(B.length)try{o=MESSUNG.korr(TF,gd0,...B)}catch(e){console.warn('Messung',e.message)}gd.set(o?o.gd:gd0);messM=o?o.m:null;messN++}
+// Ansicht der eigenen Messungen (Wunsch des Besitzers): mit, ohne oder nur der Unterschied. Gilt nur fürs Bild und beginnt immer mit «mit», gerechnet und gemeldet wird immer mit den eigenen
+let eig='mit';const bildG=()=>eig==='ohne'&&messM?gd0:gd;
+function tiefe(e,n,G=gd){if(!tiefOk)return 0;const x=(e-TF.E0)/TF.c,y=(n-TF.N0)/TF.c,i=Math.floor(x),j=Math.floor(y);
+ if(i<0||j<0||i>=TF.nx-1||j>=TF.ny-1)return 0;const f=x-i,g=y-j,k=j*TF.nx+i,a=G[k],b=G[k+1],c=G[k+TF.nx],d=G[k+TF.nx+1];
  return a||b||c||d?mix(mix(a,b,f),mix(c,d,f),g)/5:0}
 /* ---------- Farben ---------- */
 const ST=[[0,214,243,238],[5,165,223,224],[10,111,195,210],[20,60,151,191],[35,35,106,159],[60,24,63,120],[100,16,36,79],[140,10,20,51]],FA=new Uint8Array(3*701);
 for(let k=0;k<=700;k++){const d=k/5;let i=0;while(i<ST.length-2&&d>ST[i+1][0])i++;const a=ST[i],b=ST[i+1],t=clamp((d-a[0])/(b[0]-a[0]),0,1);for(let c=0;c<3;c++)FA[k*3+c]=mix(a[c+1],b[c+1],t)}
-{const m=[0,5,10,20,35,60,100,140];$('skala').firstChild.style.background='linear-gradient(90deg,'+ST.map((s,i)=>`rgb(${s.slice(1)}) ${i/(ST.length-1)*100}%`).join()+')';$('skala').lastChild.innerHTML=m.map((v,i)=>`<span>${v}${i===m.length-1?' m':''}</span>`).join('')}
+{const m=[0,5,10,20,35,60,100,140];window.skala=()=>{const u=eig==='diff',k=$('skala');k.setAttribute('aria-label',u?'Farben für den Unterschied zur gewöhnlichen Karte':'Farben der Wassertiefe in Metern');k.firstChild.style.background='linear-gradient(90deg,'+(u?'rgb(235,85,0),rgb(240,240,240),rgb(110,40,215)':ST.map((s,i)=>`rgb(${s.slice(1)}) ${i/(ST.length-1)*100}%`).join())+')';k.lastChild.innerHTML=u?'<span>3 m flacher</span><span>gleich</span><span>3 m tiefer</span>':m.map((v,i)=>`<span>${v}${i===m.length-1?' m':''}</span>`).join('')};skala()}
 /* ---------- Tiefenlinien alle 5 m, in Blöcken zu 80 x 80 Rasterfeldern ---------- */
 const BL=80,linien=new Map(),marken=new Map();
-if(tiefOk){const w=TF.nx;for(let j=0;j<TF.ny-1;j++)for(let i=0;i<w-1;i++){const k=j*w+i,a=gd[k]/5,b=gd[k+1]/5,c=gd[k+w+1]/5,d=gd[k+w]/5,hi=Math.max(a,b,c,d);if(hi<5)continue;const lo=Math.min(a,b,c,d);
+function linienBau(){linien.clear();marken.clear();if(!tiefOk)return;const w=TF.nx,gd=bildG();for(let j=0;j<TF.ny-1;j++)for(let i=0;i<w-1;i++){const k=j*w+i,a=gd[k]/5,b=gd[k+1]/5,c=gd[k+w+1]/5,d=gd[k+w]/5,hi=Math.max(a,b,c,d);if(hi<5)continue;const lo=Math.min(a,b,c,d);
   for(let z=Math.floor(lo/5)*5||5;z<=hi;z+=5){const t=z-.01,q=[],s=(u,v,x,y,dx,dy)=>{if(u<t!==v<t){const r=(t-u)/(v-u);q.push(x+dx*r,y+dy*r)}};
    s(a,b,i,j,1,0);s(b,c,i+1,j,0,1);s(d,c,i,j+1,1,0);s(a,d,i,j,0,1);if(q.length<4)continue;
    const bk=(i/BL|0)+'_'+(j/BL|0);let m=linien.get(z);if(!m)linien.set(z,m=new Map());let p=m.get(bk);if(!p)m.set(bk,p=new Path2D);
    if(q.length===8&&(a<t)===((a+b+c+d)/4<t)){const[x0,y0,x1,y1,x2,y2,x3,y3]=q;q.splice(0,8,x0,y0,x1,y1,x2,y2,x3,y3)}else if(q.length===8){const[x0,y0,x1,y1,x2,y2,x3,y3]=q;q.splice(0,8,x0,y0,x3,y3,x1,y1,x2,y2)}
    for(let r=0;r<q.length;r+=4){p.moveTo(q[r],q[r+1]);p.lineTo(q[r+2],q[r+3])}
    if((i*7+j*13)%9===0){if(!marken.has(z))marken.set(z,[]);marken.get(z).push([(q[0]+q[2])/2,(q[1]+q[3])/2,q[2]-q[0],q[3]-q[1]])}}}}
+linienBau();
 /* ---------- Kartenbilder von swisstopo, direkt in Schweizer Koordinaten (LV95) ---------- */
 const RES={17:100,18:50,19:20,20:10,21:5,22:2.5,23:2,24:1.5,25:1,26:.5,27:.25},LAY={tief:'pixelkarte-grau',land:'pixelkarte-farbe',luft:'swissimage'},bild=new Map();let netzFehler=false;
 function kachel(lay,z,x,y){const u=`https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.${lay}/default/current/2056/${z}/${x}/${y}.jpeg`;let b=bild.get(u);
@@ -74,10 +80,15 @@ new MutationObserver(neu).observe(document.documentElement,{attributes:true,attr
 function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,2680000,2716500);V.n=clamp(V.n,1225000,1248500);merk();neu()}
 function see(beide){Object.assign(V,beide?{e:2698800,n:1237000,s:Math.min(W/33000,HH/22500)}:{e:2708450,n:1229650,s:Math.min(W/12300,HH/5200)});grenzen()}
 function mal(){plan=0;if(!W)return;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#1b2326';c.fillRect(0,0,W,HH);kacheln(LAY[V.a]);
- if(V.a==='tief'){c.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(243,246,244,.45)':'rgba(7,9,9,.5)';c.fillRect(0,0,W,HH);farbe()}
- if(V.l&&tiefOk)linie();spurMal();faenge();if(boot)crewBoot();if(ort)ich();if(punkt)nadel();massstab()}
-function farbe(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width!==w||off.height!==h){off.width=w;off.height=h}const im=oc.createImageData(w,h),p=im.data;
- for(let y=0,o=0;y<h;y++){const n=N(y*q+1);for(let x=0;x<w;x++,o+=4){const d=tiefe(E(x*q+1),n);if(d<=0)continue;const k=Math.min(700,d*5|0)*3;p[o]=FA[k];p[o+1]=FA[k+1];p[o+2]=FA[k+2];p[o+3]=Math.min(255,d*400)}}
+ if(V.a==='tief'){c.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(243,246,244,.45)':'rgba(7,9,9,.5)';c.fillRect(0,0,W,HH);if(eig!=='diff')farbe()}
+ if(eig==='diff')unterschied();if(V.l&&tiefOk)linie();spurMal();faenge();if(boot)crewBoot();if(ort)ich();if(punkt)nadel();massstab()}
+function farbe(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width!==w||off.height!==h){off.width=w;off.height=h}const im=oc.createImageData(w,h),p=im.data,G=bildG();
+ for(let y=0,o=0;y<h;y++){const n=N(y*q+1);for(let x=0;x<w;x++,o+=4){const d=tiefe(E(x*q+1),n,G);if(d<=0)continue;const k=Math.min(700,d*5|0)*3;p[o]=FA[k];p[o+1]=FA[k+1];p[o+2]=FA[k+2];p[o+3]=Math.min(255,d*400)}}
+ oc.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,0,0,w*q,h*q)}
+// Unterschied zur gewöhnlichen Karte: orange = flacher, violett = tiefer, voll ab 3 m, fast weiss = gemessen und gleich
+function unterschied(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width!==w||off.height!==h){off.width=w;off.height=h}const im=oc.createImageData(w,h),p=im.data;
+ for(let y=0,o=0;y<h;y++){const n=N(y*q+1);for(let x=0;x<w;x++,o+=4){const e=E(x*q+1),a=tiefe(e,n,gd0);if(a<=0)continue;const u=tiefe(e,n)-a,t=Math.min(1,Math.abs(u)/3),m=mess(e,n),z=u<0?[235,85,0]:[110,40,215];
+  if(!m&&t<.1){p[o]=70;p[o+1]=92;p[o+2]=100;p[o+3]=215;continue}for(let c=0;c<3;c++)p[o+c]=mix(240,z[c],t);p[o+3]=m?235:215}}
  oc.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,0,0,w*q,h*q)}
 function linie(){const f=TF.c*V.s,ox=X(TF.E0),oy=Y(TF.N0),stufe=V.s<.022?20:V.s<.09?10:5,hell=V.a!=='land';
  const i0=Math.floor(-ox/f/BL),i1=Math.floor((W-ox)/f/BL),j0=Math.floor((oy-HH)/f/BL),j1=Math.floor(oy/f/BL);
@@ -100,8 +111,8 @@ function massstab(){const m=[50,100,200,500,1000,2000,5000,10000].find(m=>m*V.s>
  c.font='600 13px Barlow,sans-serif';c.textAlign='right';c.textBaseline='alphabetic';const t=m<1000?m+' m':m/1000+' km';c.lineWidth=4;c.strokeStyle='rgba(7,9,9,.8)';c.strokeText(t,W-12,y-7);c.fillStyle='#fff';c.fillText(t,W-12,y-7)}
 /* ---------- Angaben ---------- */
 const weg=m=>m<1000?Math.round(m/10)*10+' m':fm(m/1000)+' km';
-function zeig(){tempo();const p=punkt||(infoZu?null:ort);$('info').hidden=!p;if(!p)return;const d=tiefe(p.e,p.n),ob=p.e>SEEDAMM,t=[];$('tiefe').textContent=d>0?(ob?'≈ '+Math.round(d):fm(d))+' m':'–';
- t.push(d>0?(ob?'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');if(punkt?.t)t.unshift(punkt.t);
+function zeig(){tempo();const p=punkt||(infoZu?null:ort);$('info').hidden=!p;if(!p)return;const d=tiefe(p.e,p.n,bildG()),mg=d>0&&mess(p.e,p.n),im=mg&&eig!=='ohne',ob=p.e>SEEDAMM&&!im,t=[];$('tiefe').textContent=d>0?(ob?'≈ '+Math.round(d):fm(d))+' m':'–';
+ t.push(d>0?im?GAST?'von der Crew gemessen':'von euch gemessen':(ob?'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');if(mg){const u=tiefe(p.e,p.n)-tiefe(p.e,p.n,gd0),w=Math.abs(u)<.25?'':`${fm(Math.abs(u))} m ${u>0?'tiefer':'flacher'}`;t.push(im?w?w+' als auf der gewöhnlichen Karte':'gleich wie auf der gewöhnlichen Karte':w?'eure Messung ist '+w:'eure Messung ist gleich')}if(punkt?.t)t.unshift(punkt.t);
  if(punkt&&ort)t.push(weg(Math.hypot(punkt.e-ort.e,punkt.n-ort.n))+' von dir entfernt');if(!punkt)t.push('dein Standort, auf '+Math.round(ort.g)+' m genau');$('text').textContent=t.join(', ')}
 function melde(t){if(t!==undefined)meldung=t;const s=meldung||(!tiefOk?'Die Seetiefen konnten nicht geladen werden. Öffne die App einmal mit Empfang.':netzFehler?(V.a==='tief'?'Kein Empfang: Das Land fehlt, die Seetiefen sind da.':'Kein Empfang: Landeskarte und Luftbild brauchen Internet. Die Karte «Tiefen» geht auch ohne.'):'');$('meld').textContent=s;$('meld').hidden=!s}
 /* ---------- Standort ---------- */
@@ -132,16 +143,18 @@ $('ich').onclick=()=>{if(folgen){if(!amWasser||!spurAn)return stopp();folgen=gps
 let wl=null,wlWill=false;
 async function wach(){const w=(offen||hellB)&&!document.hidden&&amWasser&&wid!=null;if(w===wlWill&&(!w||wl))return;wlWill=w;if(!w){wl?.release().catch(()=>{});wl=null;return}
  try{const l=await navigator.wakeLock.request('screen');if(!wlWill||wl)return l.release();wl=l;l.onrelease=()=>{if(wl===l)wl=null}}catch(e){}}
-/* ---------- Strecke von heute: [Sekunden, Ost, Nord], nur auf diesem Gerät ---------- */
+/* ---------- Strecke von heute: [Sekunden, Ost, Nord], auf dem Gerät und beim Konto online (Wunsch des Besitzers) ---------- */
 const SKEY='greenape-spur',heute=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};let spur={tag:heute(),p:[]},spurM=0;
-// Frühere Tage: IndexedDB greenape-fahrten, ein Eintrag pro Tag, nur auf diesem Gerät. fahrt = der angezeigte frühere Tag
-const tage=new Map;let fahrt=null,tdb=null;const tagZ=t=>{const[j,m,d]=t.split('-');return new Date(j,m-1,d).getTime()};
+// Frühere Tage: IndexedDB greenape-fahrten, ein Eintrag pro Tag. u = Konto, on = so viele Punkte sind online. fahrt = der angezeigte frühere Tag
+let tageDa=null;const tageBereit=new Promise(r=>tageDa=r);const tage=new Map;let fahrt=null,tdb=null;const tagZ=t=>{const[j,m,d]=t.split('-');return new Date(j,m-1,d).getTime()};
 const tdbAuf=()=>tdb||(tdb=new Promise((ja,nein)=>{const r=indexedDB.open('greenape-fahrten',1);r.onupgradeneeded=()=>r.result.createObjectStore('tage',{keyPath:'tag'});r.onsuccess=()=>ja(r.result);r.onerror=()=>nein(r.error)})),tdbTun=(art,f)=>tdbAuf().then(d=>new Promise((ja,nein)=>{const x=d.transaction('tage',art),r=f(x.objectStore('tage'));x.oncomplete=()=>ja(r.result);x.onerror=x.onabort=()=>nein(x.error)}));
 // Der Zwischenspeicher wird erst geleert, wenn der Tag sicher abgelegt ist
 function ablegen(s){const weg=()=>{try{if(JSON.parse(localStorage.getItem(SKEY))?.tag===s.tag)localStorage.removeItem(SKEY)}catch(e){}};if(s.p.length<2)return weg();tage.set(s.tag,s);tdbTun('readwrite',o=>o.put(s)).then(weg).catch(e=>console.warn('Fahrten',e));setTimeout(tageZeig)}
-if(!GAST)tdbTun('readonly',o=>o.getAll()).then(a=>{for(const s of a)if(!tage.has(s.tag))tage.set(s.tag,s);tageZeig()}).catch(e=>console.warn('Fahrten',e));
+if(!GAST)tdbTun('readonly',o=>o.getAll()).then(a=>{for(const s of a)if(!tage.has(s.tag))tage.set(s.tag,s);tageZeig();tageDa();parent.postMessage({app:'greenape',k:'fahrten'},'*')}).catch(e=>console.warn('Fahrten',e));
 const tagN=t=>{const d=new Date(tagZ(t)),h=Math.round((tagZ(heute())-d)/864e5);return(h===1?'Gestern, ':'')+d.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric',year:'numeric'})};
-function tageZeig(){const e=$('tage');e.hidden=!tage.size;e.innerHTML='<option value="">Heute</option>'+[...tage.keys()].sort((a,b)=>tagZ(b)-tagZ(a)).map(t=>`<option value="${t}">${tagN(t)}, ${weg(lang(tage.get(t).p))}</option>`).join('');e.value=fahrt?.tag||''}
+// Nur die eigenen: Fahrten eines anderen Kontos auf demselben Gerät bleiben unsichtbar
+let KU=null;const mein=s=>!s.u||s.u===KU;
+function tageZeig(){const e=$('tage'),K=[...tage.keys()].filter(t=>mein(tage.get(t)));e.hidden=!K.length;e.innerHTML='<option value="">Heute</option>'+K.sort((a,b)=>tagZ(b)-tagZ(a)).map(t=>`<option value="${t}">${tagN(t)}, ${weg(lang(tage.get(t).p))}</option>`).join('');e.value=fahrt?.tag||''}
 $('tage').onchange=e=>{fahrt=tage.get(e.target.value)||null;punkt=null;if(fahrt){folgen=false;knopf();const E=fahrt.p.map(a=>a[1]),M=fahrt.p.map(a=>a[2]),a=Math.min(...E),b=Math.max(...E),u=Math.min(...M),o=Math.max(...M);V.e=(a+b)/2;V.n=(u+o)/2;V.s=Math.min((W-90)/Math.max(b-a,200),(HH-260)/Math.max(o-u,200),1);grenzen()}zeig();neu()};
 if(!GAST)try{const o=JSON.parse(localStorage.getItem(SKEY));if(o?.tag&&Array.isArray(o.p)){if(o.tag===heute())spur=o;else ablegen(o)}}catch(e){}
 // Lücke: lange kein GPS und dabei weitergekommen, zum Beispiel bei gesperrtem Handy
@@ -153,7 +166,14 @@ function spurPunkt(e,n,g,v,t){neuerTag();if(g>40||v>14||!nahe(e,n,40))return;con
 // Android-App: War die Seite zwischendurch beendet, die gespeicherten Punkte von heute nachtragen. NKEY = bis wann schon gezeichnet
 const NKEY='greenape-nativ';function nativMerk(){if(window.NATIV&&!GAST)try{localStorage.setItem(NKEY,Date.now())}catch(e){}}
 function nativHol(){if(!window.NATIV||GAST||!window.nativNach)return;let t=0;try{t=+localStorage.getItem(NKEY)||0}catch(e){}if(t)for(const p of nativNach(Math.max(t,new Date().setHours(0,0,0,0)))){const[e,n]=lv95(p.la,p.lo);spurPunkt(e,n,p.g,p.v,p.t)}nativMerk();zeig();neu()}
-let swT=0;$('sweg').onclick=()=>{if(!swT){$('sweg').textContent='Strecke wirklich löschen?';swT=setTimeout(()=>{swT=0;$('sweg').textContent='Löschen'},4000);return}clearTimeout(swT);swT=0;$('sweg').textContent='Löschen';if(fahrt){const t=fahrt.tag;tage.delete(t);tdbTun('readwrite',o=>o.delete(t)).catch(e=>console.warn('Fahrten',e));fahrt=null;tageZeig();zeig();return neu()}spur={tag:heute(),p:[]};spurM=0;nativMerk();try{localStorage.removeItem(SKEY)}catch(e){}zeig();neu()};
+// Abgleich mit dem Konto: Die Hülle ruft das auf (faSync), sie allein kennt den Server. Gelöschte Tage merkt sich SWEG, bis sie auch online weg sind
+const SWEG='greenape-spurweg';let wegT={};if(!GAST)try{wegT=JSON.parse(localStorage.getItem(SWEG))||{}}catch(e){}
+const wegSp=()=>{try{localStorage.setItem(SWEG,JSON.stringify(wegT))}catch(e){}},spurSp=()=>{try{localStorage.setItem(SKEY,JSON.stringify(spur))}catch(e){}},wegMerk=(t,s)=>{if(!GAST&&s?.on){wegT[t]=s.u||KU;wegSp()}if(!GAST)parent.postMessage({app:'greenape',k:'fahrten'},'*')};
+const fahrten={bereit:tageBereit,konto(u){KU=u;if(u&&spur.u&&spur.u!==u){const s=spur;spur={tag:heute(),p:[]};spurM=0;ablegen(s)}if(fahrt&&!mein(fahrt))fahrt=null;tageZeig();zeig();neu()},
+ stand(){neuerTag();const L=[...tage.values()].filter(s=>mein(s)&&s.tag!==spur.tag);if(spur.p.length>1&&mein(spur))L.push(spur);for(const s of L)s.u=KU;return{L:L.map(s=>({tag:s.tag,p:s.p.slice(),on:s.on||0})),weg:Object.keys(wegT).filter(t=>wegT[t]===KU)}},
+ async nimm(tag,p,on){if(tag===heute()){if(p&&spur.p.length)p=[...p,...spur.p.filter(q=>q[0]>p.at(-1)[0])];spur=p?{tag,p,u:KU,on}:{tag,p:[]};spurM=lang(spur.p);spurSp()}else{const a=tage.get(tag);if(a&&!mein(a))return;if(p){const s={tag,p,u:KU,on};await tdbTun('readwrite',o=>o.put(s));tage.set(tag,s)}else{await tdbTun('readwrite',o=>o.delete(tag));tage.delete(tag);if(fahrt?.tag===tag)fahrt=null}}tageZeig();zeig();neu()},
+ async ok(tag,n){const s=tag===spur.tag?spur:tage.get(tag);if(!s)return;s.on=n;s.u=KU;s===spur?spurSp():await tdbTun('readwrite',o=>o.put(s))},wegOk(t){delete wegT[t];wegSp()}};
+let swT=0;$('sweg').onclick=()=>{if(!swT){$('sweg').textContent='Strecke wirklich löschen?';swT=setTimeout(()=>{swT=0;$('sweg').textContent='Löschen'},4000);return}clearTimeout(swT);swT=0;$('sweg').textContent='Löschen';if(fahrt){const t=fahrt.tag;wegMerk(t,fahrt);tage.delete(t);tdbTun('readwrite',o=>o.delete(t)).catch(e=>console.warn('Fahrten',e));fahrt=null;tageZeig();zeig();return neu()}wegMerk(spur.tag,spur);spur={tag:heute(),p:[]};spurM=0;nativMerk();try{localStorage.removeItem(SKEY)}catch(e){}zeig();neu()};
 function spurMal(){const p=(fahrt||spur).p;if(!p.length)return;const Q=p.map(a=>[X(a[1]),Y(a[2])]);if(!fahrt&&ort&&amWasser&&spurAn){const l=p.at(-1),j=[ort.t/1000,ort.e,ort.n];if(!luecke(l,j)&&stueck(l,j)<200)Q.push([X(ort.e),Y(ort.n)])}
  c.lineJoin=c.lineCap='round';for(const lu of[true,false])for(const[b,f]of lu?[[3,'#ff6a1f']]:[[7,'rgba(255,255,255,.9)'],[4,'#ff6a1f']]){c.lineWidth=b;c.strokeStyle=f;c.setLineDash(lu?[2,8]:[]);c.beginPath();c.moveTo(...Q[0]);
   for(let i=1;i<Q.length;i++)(p[i]?luecke(p[i-1],p[i]):false)===lu?c.lineTo(...Q[i]):c.moveTo(...Q[i]);
@@ -180,19 +200,19 @@ $('ganz').onclick=()=>{const w=Math.min(W/12300,HH/5200),ob=Math.abs(V.s/w-1)<.0
 $('zu').onclick=()=>{if(punkt)punkt=null;else infoZu=true;setzText();zeig();neu()};
 /* ---------- Fang auf der Karte setzen ---------- */
 function wgs(e,n){const y=(e-26e5)/1e6,x=(n-12e5)/1e6;return[(16.9023892+3.238272*x-.270978*y*y-.002528*x*x-.0447*y*y*x-.014*x**3)/.36,(2.6779094+4.728982*y+.791484*y*x+.1306*y*x*x-.0436*y**3)/.36]}
-function setzText(){$('setz').hidden=!setz;$('skala').hidden=V.a!=='tief'||!!setz;if(!setz)return;const im=punkt&&tiefOk?tiefe(punkt.e,punkt.n)>0:!!punkt;$('sok').disabled=!im;$('sab').textContent=setz.alt?'Ort lassen':'Später eintragen';$('stx').textContent=!punkt?`Wo war der Fang (${setz.n})? Tippe die Stelle auf dem See an.`:im?`${setz.n}: Stimmt die Stelle? Du kannst nochmals tippen.`:'Das ist nicht im See. Tippe aufs Wasser.'}
+function setzText(){$('setz').hidden=!setz;$('skala').hidden=V.a!=='tief'&&eig!=='diff'||!!setz;if(!setz)return;const im=punkt&&tiefOk?tiefe(punkt.e,punkt.n)>0:!!punkt;$('sok').disabled=!im;$('sab').textContent=setz.alt?'Ort lassen':'Später eintragen';$('stx').textContent=!punkt?`Wo war der Fang (${setz.n})? Tippe die Stelle auf dem See an.`:im?`${setz.n}: Stimmt die Stelle? Du kannst nochmals tippen.`:'Das ist nicht im See. Tippe aufs Wasser.'}
 $('sok').onclick=()=>{if(!setz||!punkt)return;const[la,lo]=wgs(punkt.e,punkt.n);parent.postMessage({app:'greenape',k:'fangort',id:setz.id,la,lo,wd:tiefe(punkt.e,punkt.n)},'*');setz=null;setzText()};
 $('sab').onclick=()=>{setz=null;punkt=null;setzText();zeig();neu()};
 function zuStelle(e,n){folgen=false;knopf();V.e=e;V.n=n;V.s=Math.max(V.s,.2);grenzen()}
-function arten(){document.querySelectorAll('#art button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===V.a));$('lin').setAttribute('aria-pressed',V.l);setzText();melde()}
-$('art').onclick=e=>{const b=e.target.closest('[data-a]');if(b){V.a=b.dataset.a;netzFehler=false;arten();merk();neu()}};$('lin').onclick=()=>{V.l=!V.l;arten();merk();neu()};
+function arten(){document.querySelectorAll('#art button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===V.a));$('lin').setAttribute('aria-pressed',V.l);$('eig').hidden=!messM||GAST;document.querySelectorAll('#eig button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===eig));skala();setzText();melde()}
+$('art').onclick=e=>{const b=e.target.closest('[data-a]');if(b){V.a=b.dataset.a;netzFehler=false;arten();merk();neu()}};$('eig').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||b.dataset.e===eig)return;const G=bildG();eig=b.dataset.e;if(bildG()!==G)linienBau();arten();zeig();neu()};$('lin').onclick=()=>{V.l=!V.l;arten();merk();neu()};
 new ResizeObserver(()=>{const w=innerWidth,h=innerHeight;if(!w||!h||!kv.clientWidth){W=0;return}const zuerst=!W&&!gemerkt;W=kv.clientWidth;HH=kv.clientHeight;dpr=Math.min(2.5,devicePixelRatio||1);kv.width=W*dpr;kv.height=HH*dpr;if(zuerst){gemerkt=true;see(false)}hin();cancelAnimationFrame(plan);plan=0;mal()}).observe(kv);
 document.addEventListener('visibilitychange',()=>{neuerTag();regel();such()});
 // Die Hülle meldet, ob die Seite Karte offen ist (offen) und dass die Strecke aufgezeichnet werden soll (spur, nach der Startseite)
-addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.app!=='greenape')return;if(m.k==='offen'){offen=m.an;hellB=!!m.wach;if(!offen&&setz){setz=null;punkt=null;setzText()}if(offen){hin();if(folgen&&ort){V.e=ort.e;V.n=ort.n;grenzen()}zeig()}regel();such()}if(m.k==='crewboot'){boot=m.o&&Number.isFinite(m.o.e)?{...m.o,name:'Boot, '+String(m.o.name).slice(0,30)}:null;neu()}if(m.k==='spur'&&!spurAn){spurAn=true;nativHol();such()}
+addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.app!=='greenape')return;if(m.k==='offen'){offen=m.an;hellB=!!m.wach;if(!offen&&setz){setz=null;punkt=null;setzText()}if(offen){hin();if(folgen&&ort){V.e=ort.e;V.n=ort.n;grenzen()}zeig()}regel();such()}if(m.k==='messung'){messAuf(m.b);if(!messM)eig='mit';linienBau();arten();neu();zeig()}if(m.k==='crewboot'){boot=m.o&&Number.isFinite(m.o.e)?{...m.o,name:'Boot, '+String(m.o.name).slice(0,30)}:null;neu()}if(m.k==='spur'&&!spurAn){spurAn=true;nativHol();such()}
  if(m.k==='faenge'){FL=m.L.map(f=>{const[a,b]=lv95(f.la,f.lo);return{id:f.id,e:a,n:b,b:!!f.b,f:String(f.f),t:String(f.t)}});if(punkt?.id){const f=FL.find(f=>f.id===punkt.id);punkt=f?{...f}:null;zeig()}neu()}
  if(m.k==='fangzeig'){const f=FL.find(f=>f.id===m.id);if(!f)return;setz=null;punkt={...f};setzText();zuStelle(f.e,f.n);zeig()}
  if(m.k==='setz'){setz={id:m.id,n:String(m.n),alt:m.la!=null};punkt=null;if(setz.alt){const[a,b]=lv95(m.la,m.lo);punkt={e:a,n:b};zuStelle(a,b)}setzText();zeig();neu()}});
 addEventListener('online',()=>{for(const[u,b]of bild)if(b.f)bild.delete(u);netzFehler=false;melde();neu()});document.fonts?.ready.then(neu);
-arten();zeig();window.__karte={V,tiefe,linien,marken,mal,grenzen,lv95,get spur(){return spur}};
+arten();zeig();window.__karte={fahrten,V,tiefe,linien,marken,mal,grenzen,lv95,get spur(){return spur}};
 </script></body></html>
