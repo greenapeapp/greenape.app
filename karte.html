@@ -31,7 +31,7 @@ button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031
 <div id="skala" aria-label="Farben der Wassertiefe in Metern"><i></i><div></div></div>
 <div id="fuss">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>. Tiefen im Obersee grob. Nicht zum Navigieren.</div></div>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="tiefen.js"></script>
+<script src="nativ.js"></script><script src="tiefen.js"></script>
 <script>
 const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 /* ---------- Tiefen, gleich ausgepackt wie in sim.html ---------- */
@@ -95,7 +95,7 @@ function ich(){const x=X(ort.e),y=Y(ort.n);c.fillStyle='rgba(255,106,31,.18)';c.
  if(ort.k!=null){c.rotate(ort.k*Math.PI/180);c.moveTo(0,-14);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath()}else c.arc(0,0,8,0,7);c.stroke();c.fill();c.restore()}
 function nadel(){const x=X(punkt.e),y=Y(punkt.n);c.lineWidth=2.5;c.strokeStyle='#fff';c.fillStyle='#4dff7c';c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-4,y-10,x-11,y-13,x-11,y-21);c.arc(x,y-21,11,Math.PI,0);c.bezierCurveTo(x+11,y-13,x+4,y-10,x,y);c.fill();c.stroke();c.fillStyle='#031a09';c.beginPath();c.arc(x,y-21,4,0,7);c.fill()}
 // Fänge aus dem Fangbuch: Punkt mit Anfangsbuchstabe des Fischs, Antippen zeigt die Angaben
-let FL=[],setz=null;function faenge(){c.font='700 13px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';for(const f of FL){const x=X(f.e),y=Y(f.n);if(x<-20||y<-20||x>W+20||y>HH+20)continue;c.beginPath();c.arc(x,y,12,0,7);c.fillStyle='#ffd23c';c.fill();c.lineWidth=2;c.strokeStyle='#231a00';c.stroke();c.fillStyle='#231a00';c.fillText(f.f[0],x,y+.5)}}
+let FL=[],setz=null;function faenge(){c.font='700 13px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';for(const f of FL){const x=X(f.e),y=Y(f.n);if(x<-20||y<-20||x>W+20||y>HH+20)continue;c.beginPath();c.arc(x,y,f.b?6:12,0,7);c.fillStyle=f.b?'#ff8a3c':'#ffd23c';c.fill();c.lineWidth=2;c.strokeStyle='#231a00';c.stroke();if(f.b)continue;c.fillStyle='#231a00';c.fillText(f.f[0],x,y+.5)}}
 function massstab(){const m=[50,100,200,500,1000,2000,5000,10000].find(m=>m*V.s>=45)||10000,l=m*V.s,x=W-12-l,y=HH-42;c.lineWidth=5;c.strokeStyle='rgba(7,9,9,.8)';c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();
  c.font='600 13px Barlow,sans-serif';c.textAlign='right';c.textBaseline='alphabetic';const t=m<1000?m+' m':m/1000+' km';c.lineWidth=4;c.strokeStyle='rgba(7,9,9,.8)';c.strokeText(t,W-12,y-7);c.fillStyle='#fff';c.fillText(t,W-12,y-7)}
 /* ---------- Angaben ---------- */
@@ -110,7 +110,8 @@ let hellB=false,wid=null,erst=false,gpsAn=false,offen=true,spurAn=false,amWasser
 function aufSee(e,n){return e>2680000&&e<2716500&&n>1225000&&n<1248500}
 const nahe=(e,n,m)=>{for(const r of[0,m/2,m])for(let w=0;w<8;w++)if(tiefe(e+r*Math.sin(w*Math.PI/4),n+r*Math.cos(w*Math.PI/4))>0)return true;return false};
 // GPS läuft, solange die App sichtbar ist und entweder das Boot am Wasser ist (Strecke) oder jemand auf der Karte den Standort eingeschaltet hat
-const regel=()=>{!document.hidden&&(spurAn&&amWasser||gpsAn&&offen)?gps():pause();wach()};
+// In der Android-App läuft es auf dem See auch bei gesperrtem Handy weiter (nativ.js)
+const regel=()=>{(!document.hidden||window.NATIV&&spurAn&&amWasser)&&(spurAn&&amWasser||gpsAn&&offen)?gps():pause();wach()};
 function gps(){if(wid!=null)return;if(!navigator.geolocation||!isSecureContext){melde('Dieses Gerät gibt hier keinen Standort heraus.');return stopp()}
  wid=navigator.geolocation.watchPosition(g=>{const o=g.coords,[e,n]=lv95(o.latitude,o.longitude),t=Date.now();if(gpsAn)melde('');
   let v=o.speed;if(!Number.isFinite(v)||v<0){if(!letzt||t-letzt.t>20000)v=null;else if(t-letzt.t<4000)v=ort?.v??null;else{const d=Math.hypot(e-letzt.e,n-letzt.n);v=d<Math.max(3,o.accuracy*.3)?0:d/((t-letzt.t)/1000)}}
@@ -118,7 +119,7 @@ function gps(){if(wid!=null)return;if(!navigator.geolocation||!isSecureContext){
   ort={e,n,t,g:o.accuracy,v,k:v>.3&&Number.isFinite(o.heading)?o.heading:null};
   if(nahe(e,n,150)){amWasser=true;landSeit=0}else if(!landSeit)landSeit=t;else if(t-landSeit>6e5)amWasser=false;
   if(!aufSee(e,n)){const sag=gpsAn;amWasser=false;stopp();if(sag)melde('Du bist nicht am See. Die Karte zeigt nur Zürichsee und Obersee.');return}
-  if(spurAn&&o.accuracy<=40&&nahe(e,n,40))parent.postMessage({app:'greenape',k:'fahrt',e,n,v,t,wd:tiefe(e,n)},'*');if(spurAn)spurPunkt(e,n,o.accuracy,v,t);hin();
+  if(spurAn&&o.accuracy<=40&&nahe(e,n,40))parent.postMessage({app:'greenape',k:'fahrt',e,n,v,t,wd:tiefe(e,n)},'*');if(spurAn){spurPunkt(e,n,o.accuracy,v,t);nativMerk()}hin();
   if(folgen){V.e=e;V.n=n;if(erst)V.s=Math.max(V.s,.25);erst=false;merk()}knopf();zeig();neu();if(!amWasser)regel()},
  er=>{if(er.code===1){if(gpsAn)melde('Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.');spurAn=false;stopp()}else if(!ort&&gpsAn)melde('Kein GPS-Signal. Ich versuche es weiter.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 function pause(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}}
@@ -149,7 +150,10 @@ function lang(p){let m=0;for(let i=1;i<p.length;i++)m+=stueck(p[i-1],p[i]);retur
 function neuerTag(){if(spur.tag===heute())return;const s=spur;spur={tag:heute(),p:[]};spurM=0;if(!GAST)ablegen(s);zeig();neu()}
 function spurPunkt(e,n,g,v,t){neuerTag();if(g>40||v>14||!nahe(e,n,40))return;const a=spur.p.at(-1),b=[Math.round(t/1000),Math.round(e),Math.round(n)];
  if(a){const d=stueck(a,b);if(d<Math.max(8,g*.5))return;if(d/Math.max(1,b[0]-a[0])>20)return;spurM+=d}spur.p.push(b);try{localStorage.setItem(SKEY,JSON.stringify(spur))}catch(e){}}
-let swT=0;$('sweg').onclick=()=>{if(!swT){$('sweg').textContent='Strecke wirklich löschen?';swT=setTimeout(()=>{swT=0;$('sweg').textContent='Löschen'},4000);return}clearTimeout(swT);swT=0;$('sweg').textContent='Löschen';if(fahrt){const t=fahrt.tag;tage.delete(t);tdbTun('readwrite',o=>o.delete(t)).catch(e=>console.warn('Fahrten',e));fahrt=null;tageZeig();zeig();return neu()}spur={tag:heute(),p:[]};spurM=0;try{localStorage.removeItem(SKEY)}catch(e){}zeig();neu()};
+// Android-App: War die Seite zwischendurch beendet, die gespeicherten Punkte von heute nachtragen. NKEY = bis wann schon gezeichnet
+const NKEY='greenape-nativ';function nativMerk(){if(window.NATIV&&!GAST)try{localStorage.setItem(NKEY,Date.now())}catch(e){}}
+function nativHol(){if(!window.NATIV||GAST||!window.nativNach)return;let t=0;try{t=+localStorage.getItem(NKEY)||0}catch(e){}if(t)for(const p of nativNach(Math.max(t,new Date().setHours(0,0,0,0)))){const[e,n]=lv95(p.la,p.lo);spurPunkt(e,n,p.g,p.v,p.t)}nativMerk();zeig();neu()}
+let swT=0;$('sweg').onclick=()=>{if(!swT){$('sweg').textContent='Strecke wirklich löschen?';swT=setTimeout(()=>{swT=0;$('sweg').textContent='Löschen'},4000);return}clearTimeout(swT);swT=0;$('sweg').textContent='Löschen';if(fahrt){const t=fahrt.tag;tage.delete(t);tdbTun('readwrite',o=>o.delete(t)).catch(e=>console.warn('Fahrten',e));fahrt=null;tageZeig();zeig();return neu()}spur={tag:heute(),p:[]};spurM=0;nativMerk();try{localStorage.removeItem(SKEY)}catch(e){}zeig();neu()};
 function spurMal(){const p=(fahrt||spur).p;if(!p.length)return;const Q=p.map(a=>[X(a[1]),Y(a[2])]);if(!fahrt&&ort&&amWasser&&spurAn){const l=p.at(-1),j=[ort.t/1000,ort.e,ort.n];if(!luecke(l,j)&&stueck(l,j)<200)Q.push([X(ort.e),Y(ort.n)])}
  c.lineJoin=c.lineCap='round';for(const lu of[true,false])for(const[b,f]of lu?[[3,'#ff6a1f']]:[[7,'rgba(255,255,255,.9)'],[4,'#ff6a1f']]){c.lineWidth=b;c.strokeStyle=f;c.setLineDash(lu?[2,8]:[]);c.beginPath();c.moveTo(...Q[0]);
   for(let i=1;i<Q.length;i++)(p[i]?luecke(p[i-1],p[i]):false)===lu?c.lineTo(...Q[i]):c.moveTo(...Q[i]);
@@ -185,8 +189,8 @@ $('art').onclick=e=>{const b=e.target.closest('[data-a]');if(b){V.a=b.dataset.a;
 new ResizeObserver(()=>{const w=innerWidth,h=innerHeight;if(!w||!h||!kv.clientWidth){W=0;return}const zuerst=!W&&!gemerkt;W=kv.clientWidth;HH=kv.clientHeight;dpr=Math.min(2.5,devicePixelRatio||1);kv.width=W*dpr;kv.height=HH*dpr;if(zuerst){gemerkt=true;see(false)}hin();cancelAnimationFrame(plan);plan=0;mal()}).observe(kv);
 document.addEventListener('visibilitychange',()=>{neuerTag();regel();such()});
 // Die Hülle meldet, ob die Seite Karte offen ist (offen) und dass die Strecke aufgezeichnet werden soll (spur, nach der Startseite)
-addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.app!=='greenape')return;if(m.k==='offen'){offen=m.an;hellB=!!m.wach;if(!offen&&setz){setz=null;punkt=null;setzText()}if(offen){hin();if(folgen&&ort){V.e=ort.e;V.n=ort.n;grenzen()}zeig()}regel();such()}if(m.k==='crewboot'){boot=m.o&&Number.isFinite(m.o.e)?{...m.o,name:'Boot, '+String(m.o.name).slice(0,30)}:null;neu()}if(m.k==='spur'&&!spurAn){spurAn=true;such()}
- if(m.k==='faenge'){FL=m.L.map(f=>{const[a,b]=lv95(f.la,f.lo);return{id:f.id,e:a,n:b,f:String(f.f),t:String(f.t)}});if(punkt?.id){const f=FL.find(f=>f.id===punkt.id);punkt=f?{...f}:null;zeig()}neu()}
+addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.app!=='greenape')return;if(m.k==='offen'){offen=m.an;hellB=!!m.wach;if(!offen&&setz){setz=null;punkt=null;setzText()}if(offen){hin();if(folgen&&ort){V.e=ort.e;V.n=ort.n;grenzen()}zeig()}regel();such()}if(m.k==='crewboot'){boot=m.o&&Number.isFinite(m.o.e)?{...m.o,name:'Boot, '+String(m.o.name).slice(0,30)}:null;neu()}if(m.k==='spur'&&!spurAn){spurAn=true;nativHol();such()}
+ if(m.k==='faenge'){FL=m.L.map(f=>{const[a,b]=lv95(f.la,f.lo);return{id:f.id,e:a,n:b,b:!!f.b,f:String(f.f),t:String(f.t)}});if(punkt?.id){const f=FL.find(f=>f.id===punkt.id);punkt=f?{...f}:null;zeig()}neu()}
  if(m.k==='fangzeig'){const f=FL.find(f=>f.id===m.id);if(!f)return;setz=null;punkt={...f};setzText();zuStelle(f.e,f.n);zeig()}
  if(m.k==='setz'){setz={id:m.id,n:String(m.n),alt:m.la!=null};punkt=null;if(setz.alt){const[a,b]=lv95(m.la,m.lo);punkt={e:a,n:b};zuStelle(a,b)}setzText();zeig();neu()}});
 addEventListener('online',()=>{for(const[u,b]of bild)if(b.f)bild.delete(u);netzFehler=false;melde();neu()});document.fonts?.ready.then(neu);
