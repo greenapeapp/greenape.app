@@ -1,9 +1,9 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-29-17';
+const VERSION = '2026-12-29-18';
 const CACHE = 'greenape-app-' + VERSION;
 
-const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'tiefen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'gelaende.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'tiefen.js', 'zonen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'gelaende.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js',
