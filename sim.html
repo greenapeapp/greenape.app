@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Schleppsimulator</title>
-<meta name="claude:search" content="greenape.app: interaktiver 3D-Simulator fürs Schleppfischen mit dem Fischerboot Grüäne Aff auf dem Zürich-Obersee. Tempo, Schnurlänge, Blei und Uferabstand verstellen und sofort die berechnete Tiefe von acht Ruten und einer Tiefseerolle sehen, mit Warnung vor Grundkontakt. Mit Seekarte, Seitenansicht und Import von Tiefenkarten. Trolling depth calculator.">
+<meta name="claude:search" content="greenape.app: interaktiver 3D-Simulator fürs Schleppfischen mit dem Fischerboot Grüäne Aff auf dem Zürich-Obersee. Tempo, Schnurlänge, Blei und Uferabstand verstellen und sofort die berechnete Tiefe von sechs Ruten und einer Tiefseerolle sehen, mit Warnung vor Grundkontakt. Mit Seekarte, Seitenansicht und Import von Tiefenkarten. Trolling depth calculator.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d0e);--ink:light-dark(#0d2226,#e9f3f2);--soft:light-dark(#eaf3f1,#161c1e);--line:light-dark(#c9dad7,#2c3639);--dim:light-dark(#4b6468,#9dbabb);--green:light-dark(#0b7a2c,#3fce68);--on:light-dark(#fff,#04210c);--warn:light-dark(#c23a00,#ff9a5c)}
@@ -47,7 +47,7 @@ html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;heig
 <div id="stage"><div id="labels"></div>
 <div id="modus"><div role="group" aria-label="Simulation oder Live-GPS"><button data-l="sim" aria-pressed="true">Simulation</button><button data-l="gps" aria-pressed="false">Live-GPS</button></div></div><p id="mh" role="status" hidden></p>
 <div id="top"><div><h1>greenape.app</h1><span id="st" style="font-size:14px;font-weight:600">Simulation wird geladen …</span></div><div><strong id="wd">–</strong> Wassertiefe<br><span id="sp"></span></div></div>
-<div id="kw" role="alert" hidden><span></span><button id="kwb">Stumm</button></div><div id="views"></div></div>
+<div id="kw" role="alert" hidden><span></span><button id="kwb">Verstanden</button></div><div id="views"></div></div>
 <div id="panel"><button id="grip" aria-expanded="false">Alle Regler, Karte und Ruten</button>
 <style>
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;margin-bottom:4px}.ctl input{grid-column:1/-1}.ctl output{font-weight:700}
@@ -64,7 +64,7 @@ html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;heig
 <section><h2>Köder von der Seite</h2><canvas id="side" role="img" aria-label="Seitenansicht: Ködertiefen hinter dem Boot über dem Seegrund"></canvas><p class="dim" style="margin-top:6px">Rechts das Boot, nach links der Abstand dahinter in Metern.</p></section>
 <style>
 .rod{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
-.rod>button{width:100%;border:0;background:none;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:400;line-height:1.3}
+.bb{width:34px;height:36px;flex:none;vertical-align:middle}.bb path{fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.bb .br{opacity:.45}.bb .ba{stroke:var(--green);stroke-width:4}.bb .bp{fill:var(--green)}.rod>button{width:100%;border:0;background:none;display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:400;line-height:1.3}
 .rod i{font-style:normal;font-weight:700;color:#06262c;border-radius:14px;text-align:center;line-height:28px}.rod .z{font-size:22px;font-weight:700;text-align:right}.rod small{display:block;font-size:14px;color:var(--dim);font-weight:400}.rod .bad{color:var(--warn);font-weight:600}
 .rod.off{opacity:.55}.ed{padding:4px 12px 12px}
 .rod{scroll-margin-top:48px}.zt{border:1px solid var(--green);border-radius:8px;padding:10px 12px 12px;margin-bottom:14px}.zt .ctl{margin-top:4px}.zt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:10px 0}.zt dt{color:var(--dim)}.zt dd{margin:0;font-weight:700;text-align:right}.zt p+dl+p{color:var(--warn);font-weight:600;margin-bottom:10px}.zt button{width:100%}.zt #eZb:not(:disabled){background:var(--green);color:var(--on);border-color:var(--green)}.zt #eZs{margin-top:8px}
@@ -117,30 +117,31 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Montage aus dem Plan ---------- */
 const HE='#9be15d',FO='#ff9db0';
-const PLAN={v:2.25,turn:0,margin:1,vor:60,ton:true,mode:'route',off:'tief',ver:6,src:'map',man:35,x:1,
+const PLAN={v:2.25,turn:0,margin:1,vor:60,ton:true,kol:true,mode:'route',off:'tief',ver:8,src:'map',man:35,x:1,
  rods:[
  {n:'Nays TRN 190',pos:'Vorne links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-2.3,br:1,bl:15,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
  {n:'Strike Pro Hecht-Dekor',pos:'Vorne rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:2.3,br:1,bl:15,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
  {n:'X-Rap Otus 17',pos:'Mitte links',lo:2,hi:4,L:30,lead:8,gap:1.75,d:.25,o:-2.1,br:1,bl:10,h:1.4,t:0,kD:.9,kV:.007,w:0,len:.17},
  {n:'Silber-Wobbler',pos:'Mitte rechts',lo:1,hi:3,L:30,lead:0,gap:1.75,d:.25,o:2.1,br:1,bl:10,h:1.4,t:0,kD:.5,kV:.08,w:0,len:.12},
  {n:'Perlmutt-Spange',pos:'Hinten links',lo:3,hi:5,L:32,lead:20,gap:1.75,d:.25,o:-1.9,br:1,bl:5,h:1.4,t:1,kD:.4,kV:0,w:.12,len:.1},
- {n:'Silber-blau Curltail',pos:'Hinten rechts',lo:4,hi:6,L:35,lead:25,gap:1.75,d:.25,o:1.9,br:1,bl:5,h:1.4,t:0,kD:.5,kV:0,w:.15,len:.15},
- {n:'Grüner Shad 35+ cm',pos:'Heck links',lo:6,hi:10,L:40,lead:55,gap:1.75,d:.25,o:-1.2,h:1.1,t:0,kD:1.8,kV:0,w:.3,len:.35},
- {n:'Rotaugen-Swimbait',pos:'Heck rechts',lo:8,hi:12,L:38,lead:90,gap:1.75,d:.25,o:1.2,h:1.1,t:0,kD:1.3,kV:0,w:.1,len:.2}
+ {n:'Silber-blau Curltail',pos:'Hinten rechts',lo:4,hi:6,L:35,lead:25,gap:1.75,d:.25,o:1.9,br:1,bl:5,h:1.4,t:0,kD:.5,kV:0,w:.15,len:.15}
  ].map(r=>({on:true,c:1,br:0,bl:12,...r})),
- reel:{on:true,L:21,lead:2000,d:.6,step:4,z:3.25,c:1}};
-const SP=['Perlmutt-Löffel','Perlmutt-Löffel','Metall-Löffel silber','Metall-Löffel silber','Metall-Löffel gold/kupfer'];
+ reel:{on:true,L:21,lead:2000,d:.6,step:5,z:3.25,c:1}};
+const SP=['Metall-Löffel gold/kupfer','Metall-Löffel silber','Metall-Löffel silber','Perlmutt-Löffel','Perlmutt-Löffel']; // T1 bis T5
+// Tiefseerolle: T1 unten direkt beim Blei (0 m), die anderen bei 5, 10, 15 und 20 m Draht (Wunsch des Besitzers). ab = Draht vom Blei bis zum Köder
+const tAb=k=>k*cfg.reel.step;
 const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
 let cfg=copy(PLAN);
-function take(o){try{if(o&&o.rods&&o.rods.length===8&&o.reel){cfg={...copy(PLAN),...o,ver:6,mode:'route',off:PLAN.off,x:PLAN.x}; // Start immer auf dem Rundkurs im tiefen Obersee und in Echtzeit (1×), GPS kommt am See dazu
+function take(o){try{if(o&&o.rods&&o.rods.length>=6&&o.reel){o={...o,rods:o.rods.slice(0,6)}; // Früher waren es 8 Ruten, die zwei am Heck fallen weg (Wunsch des Besitzers: höchstens 6)
+ cfg={...copy(PLAN),...o,ver:8,mode:'route',off:PLAN.off,x:PLAN.x}; // Start immer auf dem Rundkurs im tiefen Obersee und in Echtzeit (1×), GPS kommt am See dazu
  // Ab ver 3 laufen die seitlichen Ruten mit Brettchen, o ist die Rutenspitze
  if(!(o.ver>=3))cfg.rods=cfg.rods.map((r,i)=>{const{o,br,bl,pos}=PLAN.rods[i];return{...r,o,br,bl,pos}});
  // ver 4: neue Standardlängen, selber eingestellte bleiben
  else if(o.ver<4)cfg.rods=cfg.rods.map((r,i)=>r.bl===[22,22,15,15,9,9][i]?{...r,bl:PLAN.rods[i].bl}:r);
- // ver 5: Heckruten und Tiefseerolle höher, alles bis rund 20 m. Selber eingestellte bleiben
- if(!(o.ver>=5)){cfg.rods=cfg.rods.map((r,i)=>i>5&&r.L===50&&r.lead===PLAN.rods[i].lead?{...r,L:PLAN.rods[i].L}:r);if(cfg.reel.L===29)cfg.reel={...cfg.reel,L:PLAN.reel.L}}
- // ver 6: Mit 5 m Abstand hatten bei 21 m Draht nur vier Köder Platz
- if(!(o.ver>=6)&&cfg.reel.step===5&&cfg.reel.L===21)cfg.reel={...cfg.reel,step:PLAN.reel.step}}}catch(e){}}
+ // ver 5: Tiefseerolle höher, alles bis rund 20 m. Selber eingestellte bleiben
+ if(!(o.ver>=5)&&cfg.reel.L===29)cfg.reel={...cfg.reel,L:PLAN.reel.L};
+ // ver 8: T1 hängt unten beim Blei, alle 5 m ein Köder, 21 m Draht. Selber eingestellte bleiben
+ if(!(o.ver>=8)&&(cfg.reel.L===21||cfg.reel.L===22)&&(cfg.reel.step===4||cfg.reel.step===5))cfg.reel={...cfg.reel,L:PLAN.reel.L,step:PLAN.reel.step}}}catch(e){}}
 let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
 if(!GAST)try{take(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let sT;const save=()=>{if(GAST)return;clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}},300)};
@@ -203,7 +204,7 @@ const ball={id:'Blei',col:'#d7dde0',ball:true};lures.push(ball);let reelR=null,r
 // der Köder bremst: je mehr Widerstand hinten, desto weniger weit kommt es raus. Annahme: Brettchen mit 200 cm² Fläche
 const BH=.02,BZ=9,BW=3.5,brWinkel=(q,v)=>Math.atan2(BZ*v*v,BW*v*v+q.tension*Math.cos(q.angle*Math.PI/180));
 const rodSolve=(r,v,o={})=>solve({v,L:r.L,h:r.br?BH:r.h,d:r.d,lead:r.lead,gap:r.gap,kD:r.kD,kV:r.kV,w:r.w,c:r.c,...o});
-function reelSolve(v){const q=cfg.reel,v2=v*v,ex=[];for(let k=5;k>=1;k--){const s=q.L-k*q.step;const T=q.T?.[k-1];if(s>=0&&(!q.T||T))ex.push({s,H:(T?.kD??.8)*v2,V:T?.w??.1})}
+function reelSolve(v){const q=cfg.reel,v2=v*v,ex=[];for(let k=0;k<5;k++){const s=tAb(k),T=q.T?.[k];if(s<=q.L&&(!q.T||T))ex.push({s,H:(T?.kD??.8)*v2,V:T?.w??.1})}
  return solve({v,L:q.L+1,h:1,d:q.d,lead:q.lead,gap:0,kD:0,kV:0,w:.01,wl:q.d*q.d*.053,c:q.c,extra:ex})}
 // Punkt auf dem Draht, s Meter unter der Rolle, und der Köder am Zügel daran
 const drahtP=(q,s)=>q.pts[clamp((cfg.reel.L-s)/(q.pts.length>1?q.pts[1][2]:1),0,q.pts.length-1)|0],zuegel=(v,T)=>solve({v,L:cfg.reel.z,h:.001,d:.33,lead:0,gap:0,kD:T?.kD??.8,kV:T?.kV??0,w:T?.w??.1});
@@ -213,7 +214,7 @@ function compute(dt){
   const vt=Math.max(.14,vNow/3.6*(1-K*(l.o??r.o)));l.ve+=(vt-l.ve)*Math.min(1,dt/5);const q=rodSolve(r,l.ve);l.r=q;l.x0=tipX(l.i);l.o=r.o;l.b=l.x0;if(r.br){const w=brWinkel(q,l.ve),n=Math.sqrt(Math.max(0,r.bl*r.bl-r.h*r.h));l.b+=n*Math.cos(w);l.o+=(Math.sign(r.o)||1)*n*Math.sin(w)}l.bb=l.b;l.b+=q.back;l.z=q.depth});
  reelV+=(Math.max(.14,vNow/3.6)-reelV)*Math.min(1,dt/5);const q=reelSolve(reelV),R=cfg.reel;reelR=q;
  
- lures.forEach(l=>{if(l.k!=null){const T=R.T?.[l.k];l.on=R.on&&(l.k+1)*R.step<=R.L&&(!R.T||!!T);l.n=T?.n||(R.T?'leer':SP[l.k]);const p=drahtP(q,(l.k+1)*R.step),a=zuegel(reelV,T);
+ lures.forEach(l=>{if(l.k!=null){const T=R.T?.[l.k];l.on=R.on&&tAb(l.k)<=R.L&&(!R.T||!!T);l.n=T?.n||(R.T?'leer':SP[l.k]);const p=drahtP(q,R.L-tAb(l.k)),a=zuegel(reelV,T);
    l.a=[QX+q.back-p[0],q.depth-p[1]];l.b=l.a[0]+a.back;l.z=l.a[1]+a.depth;l.o=QO+(l.k%2?.3:-.3)}});
  ball.on=R.on;ball.n='Tiefseerolle Blei';ball.b=QX+q.back;ball.z=q.depth;ball.o=QO;
  lures.forEach(l=>{if(!l.on)return;l.bot=depthAt(world(l.b,l.o));l.clr=l.bot-l.z;l.hit=l.clr<=0;l.near=l.clr<cfg.margin;l.zs=Math.min(l.z,Math.max(0,l.bot-.05))})}
@@ -490,7 +491,7 @@ function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
  lures.forEach(l=>{if(!l.on||!l.p){l.el.hidden=true;return}v3.set(...l.p).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02;l.el.hidden=!ok;if(ok)ps.push({l,x:(v3.x+1)/2*W+9,y:(1-v3.y)/2*Hh-10})});
  ps.sort((a,b)=>a.y-b.y);const done=[];ps.forEach(p=>{const w=(p.l.ball?92:p.l.k!=null?84:78)+(p.l.hit&&W>600?44:0);p.x=Math.min(p.x,W-w-4);p.y=Math.max(54,p.y);let t=0;while(t++<30){const c=done.find(q=>Math.abs(q.y-p.y)<21&&p.x<q.x+q.w+3&&q.x<p.x+w+3);if(!c)break;p.y=c.y+21}p.w=w;done.push(p);
   p.l.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';p.l.el.lastChild.textContent=(p.l.hit&&W>600?'Grund ':'')+fm(p.l.zs)+' m';p.l.el.classList.toggle('hit',p.l.hit);p.l.el.classList.toggle('sel',sel===p.l)})}
-const VW={all:['Übersicht',[14,15,52],[-23,-4,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22,75,.1],[-22,0,0]],lure:['Köder folgen']};let view='all';
+const VW={all:['Übersicht',[14,15,52],[-23,-4,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22.1,75,0],[-22,0,0]],lure:['Köder folgen']};let view='all';
 $('views').innerHTML=(parent!==window?'<button data-c>Cockpit</button>':'')+Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 function setView(k){view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
  if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);if(k!=='boot'&&k!=='vor')cam.position.sub(t).multiplyScalar(f).add(t)}
@@ -533,8 +534,9 @@ $('map').onclick=ev=>{if(!mv||cfg.mode==='gps')return;const r=ev.target.getBound
 const slider=(id,name,min,max,step,val,f)=>`<label class="ctl" for="${id}"><span>${name}</span><output id="${id}o">${f(val)}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
 const bind=(id,f,set)=>{$(id).oninput=e=>{const v=+e.target.value;$(id+'o').textContent=f(v);set(v);save();dirty=true}};let dirty=true;
 const km=v=>fm(v,2)+' km/h',tu=v=>v===0?'geradeaus':(v<0?'links ':'rechts ')+Math.round(25/Math.abs(v))+' m Radius',mt=v=>fm(v)+' m',gm=v=>(v%1?fm(v,2):v)+' m';
-function globals(){$('glob').innerHTML=slider('gv','Tempo über Wasser',.5,6,.05,cfg.v,km)+slider('gm','Warnung ab Abstand zum Grund',0,5,.5,cfg.margin,mt)+slider('gk','Kollisionswarnung, Vorwarnzeit',15,180,15,cfg.vor,v=>v+' s')+`<div class="row" style="margin-bottom:12px"><button id="gw" aria-pressed="${cfg.ton}">${cfg.ton?'Warnton ist an':'Warnton ist aus'}</button><button id="gp">Ton testen</button></div>`+`<div id="gtw">`+slider('gt','Kurve',-1,1,.05,cfg.turn,tu)+'</div>';
- bind('gv',km,v=>cfg.v=v);bind('gm',mt,v=>cfg.margin=v);bind('gt',tu,v=>cfg.turn=v);bind('gk',v=>v+' s',v=>cfg.vor=v);$('gw').onclick=()=>{cfg.ton=!cfg.ton;$('gw').textContent=cfg.ton?'Warnton ist an':'Warnton ist aus';$('gw').setAttribute('aria-pressed',cfg.ton);save()};$('gp').onclick=()=>piep(2);
+const kolAn=an=>{cfg.kol=an;kwStumm=false;save();globals();warner()};
+function globals(){$('glob').innerHTML=slider('gv','Tempo über Wasser',.5,6,.05,cfg.v,km)+slider('gm','Warnung ab Abstand zum Grund',0,5,.5,cfg.margin,mt)+slider('gk','Kollisionswarnung, Vorwarnzeit',15,180,15,cfg.vor,v=>v+' s')+`<div class="row" style="margin-bottom:12px"><button id="gkaus" aria-pressed="${cfg.kol!==false}">${cfg.kol!==false?'Kollisionswarner ist an':'Kollisionswarner ist aus'}</button><button id="gw" aria-pressed="${cfg.ton}">${cfg.ton?'Warnton ist an':'Warnton ist aus'}</button><button id="gp">Ton testen</button></div>`+`<div id="gtw">`+slider('gt','Kurve',-1,1,.05,cfg.turn,tu)+'</div>';
+ bind('gv',km,v=>cfg.v=v);bind('gm',mt,v=>cfg.margin=v);bind('gt',tu,v=>cfg.turn=v);bind('gk',v=>v+' s',v=>cfg.vor=v);$('gkaus').onclick=()=>kolAn(cfg.kol===false);$('gw').onclick=()=>{cfg.ton=!cfg.ton;$('gw').textContent=cfg.ton?'Warnton ist an':'Warnton ist aus';$('gw').setAttribute('aria-pressed',cfg.ton);save()};$('gp').onclick=()=>piep(2);
  $('manw').innerHTML=slider('md','Tiefe unter dem Boot',1,140,.5,cfg.man,mt);bind('md',mt,v=>cfg.man=v)}
 // Umschalter ganz oben: Simulation oder Live-GPS
 let mhT;const melde=(t,ms)=>{clearTimeout(mhT);$('mh').textContent=t;$('mh').hidden=!t;if(t&&ms)mhT=setTimeout(()=>$('mh').hidden=true,ms)};
@@ -552,8 +554,10 @@ const xb=()=>document.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('ar
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Weiter'};
 let rs;$('reset').onclick=e=>{if(!rs){e.target.textContent='Wirklich zurücksetzen?';rs=setTimeout(()=>{rs=0;e.target.textContent='Alles auf Plan zurücksetzen'},4000);return}clearTimeout(rs);rs=0;e.target.textContent='Alles auf Plan zurücksetzen';stopGps();cfg=copy(PLAN);$('off').value=cfg.off;setRoute();onRoute(START);globals();modes();xb();list();drawRods();save()};
 /* ---------- Köderliste ---------- */
-function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r${i}"><button aria-expanded="false" data-r="${i}"><i style="background:${r.t?FO:HE}">${i+1}</i><span><span class="nm">${esc(r.n)}</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`).join('')
- +`<div class="rod" id="r8"><button aria-expanded="false" data-r="8"><i style="background:${FO}">T</i><span><span class="nm">Tiefseerolle</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`;
+// Boot von oben, Bug oben, die Rute i farbig (ab 8 die Tiefseerolle, ganz hinten links). In index.html und sim.html gleich halten
+const bootBild=i=>`<svg class="bb" viewBox="0 0 44 46" aria-hidden="true"><path class="bh" d="M22 2C28 8 30 15 30 23V42H14V23C14 15 16 8 22 2Z"/>${[0,1,2,3,4,5].map(k=>{const y=14+(k>>1)*10,r=k%2,a=k===i;return`<path class="${a?'ba':'br'}" d="M${r?30:14} ${y}L${r?41:3} ${y-4}"/>${a?`<circle class="bp" cx="${r?40:4}" cy="${y-4}" r="4"/>`:''}`}).join('')}${i>=8?'<path class="ba" d="M14 40H4"/><circle class="bp" cx="5" cy="40" r="5"/>':''}</svg>`;
+function list(){$('rods').innerHTML=cfg.rods.map((r,i)=>`<div class="rod" id="r${i}"><button aria-expanded="false" data-r="${i}"><i style="background:${r.t?FO:HE}">${i+1}</i>${bootBild(i)}<span><span class="nm">${esc(r.n)}</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`).join('')
+ +`<div class="rod" id="r8"><button aria-expanded="false" data-r="8"><i style="background:${FO}">T</i>${bootBild(8)}<span><span class="nm">Tiefseerolle</span><small></small></span><span class="z"></span></button><div class="ed" hidden></div></div>`;
  document.querySelectorAll('.rod>button').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,l=i<8?lures[i]:ball;if(sel&&(i<8?sel===l:sel.k!=null||sel===ball)){sel=null;open()}else pick(l,true)});open();vals()}
 function pick(l,quiet){sel=l;open();if(view==='lure')setView('lure');if(!quiet){const i=l.i!=null?l.i:8;const t=$('r'+i);if(innerWidth>=900)t.scrollIntoView({block:'nearest'})}}
 const eds=(id,n,unit)=>`<label class="f" for="${id}">${n}<input type="number" inputmode="decimal" id="${id}" step="0.1" min="0" placeholder="${unit}"></label>`;
@@ -563,7 +567,7 @@ function vorschlag(r,t,nur){const f=(lead,L)=>rodSolve(r,zv()/3.6,{lead,L}).dept
  if(nur)M=120;else{if(f(300,M)<t)M=120;lead=such(0,60,k=>f(k*5,M)>=t)*5}
  let L=such(2,M/2,k=>f(lead,k*2)>=t)*2;if(L>4&&Math.abs(f(lead,L-2)-t)<Math.abs(f(lead,L)-t))L-=2;return{lead,L,z:f(lead,L)}}
 let zf=null,zn=-1; // zn: Rute, bei der das Blei bleiben soll
-function open(){zf=null;for(let i=0;i<9;i++){const on=sel&&(i<8?sel.i===i:sel.i==null),d=$('r'+i),e=d.querySelector('.ed');d.firstChild.setAttribute('aria-expanded',!!on);e.hidden=!on;if(!on){e.innerHTML='';continue}
+function open(){zf=null;for(const i of[...cfg.rods.keys(),8]){const on=sel&&(i<8?sel.i===i:sel.i==null),d=$('r'+i),e=d.querySelector('.ed');d.firstChild.setAttribute('aria-expanded',!!on);e.hidden=!on;if(!on){e.innerHTML='';continue}
  const re=()=>{open();vals()};
  if(i<8){const r=cfg.rods[i],p=(k)=>v=>{r[k]=v};
   const z0=r.zt||clamp(Math.round(rodSolve(r,zv()/3.6).depth*2)/2,.5,30);
@@ -589,11 +593,11 @@ function open(){zf=null;for(let i=0;i<9;i++){const on=sel&&(i<8?sel.i===i:sel.i=
   bind('kL',v=>v+' m',v=>r.L=v);bind('kB',v=>v+' g',v=>r.lead=v);bind('kD',v=>fm(v,2)+' mm',v=>r.d=v);bind('kS',mt,v=>r.step=v);bind('kZ',v=>fm(v,2)+' m',v=>r.z=v);
   $('kOn').onclick=()=>{r.on=!r.on;drawRods();save();re()};$('kR').onclick=()=>{cfg.reel={...copy(PLAN.reel),T:cfg.reel.T};drawRods();save();re()}}}}
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function vals(){zf?.();$('ein').hidden=!cfg.reel.on&&!cfg.rods.some(r=>r.on);for(let i=0;i<8;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.clr==null)continue;
+function vals(){zf?.();$('ein').hidden=!cfg.reel.on&&!cfg.rods.some(r=>r.on);for(let i=0;i<cfg.rods.length;i++){const l=lures[i],r=cfg.rods[i],d=$('r'+i),s=d.querySelector('small'),z=d.querySelector('.z');d.classList.toggle('off',!r.on);if(!r.on){put(s,'eingeholt');put(z,'–');continue}if(l.clr==null)continue;
   put(z,fm(l.z)+' m');z.classList.toggle('bad',l.hit);s.classList.toggle('bad',l.near);
   put(s,(l.hit?`Grundkontakt, hier nur ${fm(l.bot)} m tief`:`${fm(l.clr)} m über Grund`)+(r.br?` · ${Math.round(Math.abs(l.o))} m seitlich`:'')+(r.lo==null?'':` · Plan ${r.lo}–${r.hi} m`))}
  const d=$('r8'),R=cfg.reel;d.classList.toggle('off',!R.on);const s=d.querySelector('small'),z=d.querySelector('.z');if(!R.on){put(s,'eingeholt');put(z,'–')}else if(ball.clr!=null){put(z,fm(ball.z)+' m');z.classList.toggle('bad',ball.hit);s.classList.toggle('bad',ball.near);put(s,ball.hit?`Blei am Grund, hier nur ${fm(ball.bot)} m tief`:`Blei ${fm(ball.clr)} m über Grund`)}
- const t=$('kt');if(t)t.innerHTML=lures.filter(l=>l.k!=null).map(l=>`<tr><td>${l.id} ${esc(l.n)}</td><td style="text-align:right;font-weight:700;white-space:nowrap" class="${l.on&&l.hit?'bad':''}">${l.on?fm(l.z)+' m'+(l.hit?' Grund':''):'–'}</td></tr>`).join('');
+ const t=$('kt');if(t)t.innerHTML=lures.filter(l=>l.k!=null).reverse().map(l=>`<tr><td>${l.id} ${esc(l.n)}</td><td style="text-align:right;font-weight:700;white-space:nowrap" class="${l.on&&l.hit?'bad':''}">${l.on?fm(l.z)+' m'+(l.hit?' Grund':''):'–'}</td></tr>`).join('');
  const act=lures.filter(l=>l.on),h=act.filter(l=>l.hit),n=act.filter(l=>l.near&&!l.hit),a=$('alert'),nm=x=>x.map(l=>l.id).join(', ');
  const cl=[];for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.i==null&&q.i==null)continue;if(Math.hypot(p.b-q.b,p.o-q.o,p.z-q.z)<1.2)cl.push(p.id+' und '+q.id)}
  a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':lures.some(l=>l.on)?(kwStufe?'Kollisionswarnung beachten.':'Alle Köder laufen frei.'):'Alles eingeholt, nichts ist draussen.');
@@ -648,18 +652,18 @@ function kollision(){const v=Math.max(0,vNow/3.6),out=[];if(v<.1||cfg.mode==='gp
  return out.sort((a,b)=>a.t-b.t)}
 // Ton: in der App spielt ihn die Hülle, damit er auch auf den anderen Seiten kommt. Allein geöffnet macht ihn der Simulator selber
 let kac=null;function piep(n){if(parent!==window)return parent.postMessage({app:'greenape',k:'piep',n},'*');try{kac??=new AudioContext;kac.resume();const t=kac.currentTime+.02;for(let i=0;i<(n>1?4:2);i++){const o=kac.createOscillator(),g=kac.createGain();o.type='square';o.frequency.value=n>1?(i%2?1250:940):760;g.gain.value=.18;o.connect(g);g.connect(kac.destination);o.start(t+i*.2);o.stop(t+i*.2+.14)}}catch(e){}}
-let kwAlt='',kwStufe=0,kwStumm=false,kwTon=0,kwSeit=0,kwDa=0; // Stumm gilt, bis die Gefahr 5 s lang vorbei war (Wunsch des Besitzers), auch wenn sie dringender wird oder ein Köder dazukommt
-function warner(){const an=cfg.mode==='gps'?!!fix&&!gpsWeg:playing,K=an?kollision():[],e=$('kw'),jetzt=performance.now(),w=K[0],st=!w?0:w.hit||w.t<=20?2:1,ids=K.map(k=>k.id).sort().join();
- e.hidden=!w;let text='',titel='';
+let kwAlt='',kwStufe=0,kwStumm=false,kwTon=0,kwSeit=0,kwDa=0; // «Verstanden» schliesst den Balken und schaltet den Ton aus. Das gilt, bis die Gefahr 5 s lang vorbei war (Wunsch des Besitzers), auch wenn sie dringender wird oder ein Köder dazukommt
+function warner(){const an=cfg.kol!==false&&(cfg.mode==='gps'?!!fix&&!gpsWeg:playing),K=an?kollision():[],e=$('kw'),jetzt=performance.now(),w=K[0],st=!w?0:w.hit||w.t<=20?2:1,ids=K.map(k=>k.id).sort().join();
+ e.hidden=!w||kwStumm;let text='',titel='';
  if(w){titel=w.hit?`${w.id} ist am Grund`:w.m<1?`${w.id} ist zu nah am Grund`:`${w.id} in ${Math.max(1,Math.round(w.t))} s zu nah am Grund`;
   text=(w.m>=1&&!w.hit?`Noch ${Math.round(w.m)} m. `:'')+`Mindestens ${fm(Math.ceil(w.hoch*2)/2)} m höher nehmen.`+(K.length>1?` Auch: ${K.slice(1,6).map(k=>k.id).join(', ')}${K.length>6?' …':''}`:'');
   e.classList.toggle('rot',st===2);if(e.dataset.x!==titel+text){e.dataset.x=titel+text;e.firstChild.innerHTML='<b></b>';e.firstChild.firstChild.textContent=titel;e.firstChild.append(text)}
   const neu=ids.split(',').some(i=>!kwAlt.split(',').includes(i))||st>kwStufe;if(neu)kwSeit=jetzt;kwDa=jetzt;
   // Neu: sofort. Dringend: alle 2 s, nach 40 s nur noch alle 15 s
   if(cfg.ton&&!kwStumm&&(neu||st===2&&jetzt-kwTon>(jetzt-kwSeit>40000?15000:2000))){kwTon=jetzt;piep(st)}
-  $('kwb').hidden=!cfg.ton||kwStumm}else{if(jetzt-kwDa>5000)kwStumm=false}
- kwAlt=w?ids:'';kwStufe=st;if(parent!==window)parent.postMessage({app:'greenape',k:'warnung',st,titel,text,stumm:kwStumm||!cfg.ton},'*')}
-const kwRuhe=()=>{kwStumm=true;$('kwb').hidden=true};$('kwb').onclick=kwRuhe;
+}else{if(jetzt-kwDa>5000)kwStumm=false}
+ kwAlt=w?ids:'';kwStufe=st;if(parent!==window)parent.postMessage({app:'greenape',k:'warnung',st:kwStumm?0:st,titel,text},'*')}
+const kwRuhe=()=>{kwStumm=true;kwDa=performance.now();$('kw').hidden=true};$('kwb').onclick=kwRuhe;
 
 /* ---------- Los ---------- */
 setRoute();const ORT=[2711010,1230825]; // Startort im Obersee, vom Besitzer gewählt: 300 m vom Ufer, rund 36 m tief
@@ -667,7 +671,7 @@ const START=route.reduce((b,p,i)=>{const d=Math.hypot(p[0]-ORT[0],p[1]-ORT[1]);r
 let tl=performance.now(),tv=0,tm=0;
 function fahrGps(dt){if(!fix)return;if(fix.fern&&fix.h!=null&&fix.v>.3&&Date.now()-fix.r<15000){fix.e+=Math.sin(fix.h)*fix.v*dt;fix.n+=Math.cos(fix.h)*fix.v*dt}vNow=fix.v*3.6;const d=Math.hypot(fix.e-pos.e,fix.n-pos.n);if(d>1.5)advance(Math.min(d*.4,6)*dt);compute(dt)}
 // Ist eine andere Seite der App offen, zeichnet der Simulator nicht. Mit GPS rechnet er trotzdem weiter, damit die Warnung kommt
-setInterval(()=>{const now=performance.now();if(now-tl>1500&&cfg.mode==='gps'){fahrGps(Math.min(2,(now-tl)/1000));tl=now-1000}else if(now-tl>1500)return;warner()},500);
+setInterval(()=>{const now=performance.now();if(now-tl>1500&&cfg.mode==='gps'){fahrGps(Math.min(2,(now-tl)/1000));tl=now-1000}else if(now-tl>1500){if(dirty){vNow=cfg.v;compute(1e6);dirty=false}return}warner()},500);
 // Schwaches Gerät: zeichnet es über 3 s unter 22 Bildern pro Sekunde, zeichnet es in zwei Stufen gröber
 let lahm=0,lahmN=0;const schon=dt=>{if(!gl||document.hidden||lahm>1)return;if(dt<=0||dt>=.1&&!lahmN)return;lahmN=dt>.045?lahmN+dt:Math.max(0,lahmN-dt*2);if(lahmN>3){lahm++;lahmN=0;gl.setPixelRatio(lahm===1?Math.min(1.25,devicePixelRatio):.8);gl.setSize(stage.clientWidth,stage.clientHeight,false);if(lahm>1&&dorf)for(const m of[...dorf.nah,...dorf.fern])m.visible=false}};
 function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL.value>0&&LU.uL.value<1)LU.uL.value=Math.min(1,LU.uL.value+dt*1.2);
@@ -680,16 +684,16 @@ function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL
 }
 // Handy: Wischen in den Reglern klappt sie von selbst auf, nicht nur der Knopf
 let gz=0;const griff=(u,halt)=>{$('panel').classList.toggle('up',u);if(!halt)$('panel').scrollTop=0;if(!u)gz=Date.now();$('grip').setAttribute('aria-expanded',u);$('grip').textContent=u?'Regler schliessen':'Alle Regler, Karte und Ruten'};$('panel').addEventListener('scroll',()=>{const p=$('panel');if(p.scrollTop>6&&!p.classList.contains('up')&&Date.now()-gz>600)griff(true,true)},{passive:true});$('grip').onclick=()=>griff(!$('panel').classList.contains('up'));
-const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',fern:cfg.mode==='gps'&&fix?.fern?fix.name:'',ton:!!cfg.ton,m:cfg.mode,la:cfg.mode==='gps'&&fix?fix.la:null,lo:cfg.mode==='gps'&&fix?fix.lo:null,v:vNow,wd:depthAt(pos0()),reel:{on:cfg.reel.on,L:cfg.reel.L,z:ball.z,T:lures.filter(l=>l.k!=null).map(l=>({on:!!l.on,z:l.z}))},rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,br:r.br,bl:r.bl,h:r.br?BH:r.h,on:r.on,z:lures[i].z,hit:lures[i].hit}))},'*')};
+const tell=()=>{if(parent!==window)parent.postMessage({app:'greenape',k:'state',fern:cfg.mode==='gps'&&fix?.fern?fix.name:'',ton:!!cfg.ton,kol:cfg.kol!==false,m:cfg.mode,la:cfg.mode==='gps'&&fix?fix.la:null,lo:cfg.mode==='gps'&&fix?fix.lo:null,v:vNow,wd:depthAt(pos0()),reel:{on:cfg.reel.on,L:cfg.reel.L,z:ball.z,T:lures.filter(l=>l.k!=null).map(l=>({on:!!l.on,z:l.z}))},rods:cfg.rods.map((r,i)=>({n:r.n,L:r.L,lead:r.lead,gap:r.gap,d:r.d,br:r.br,bl:r.bl,h:r.br?BH:r.h,on:r.on,z:lures[i].z,hit:lures[i].hit}))},'*')};
 // Köder an eine Rute. Gleicher Köder: Rute bleibt drin oder draussen, Abgleich bleibt. raus = sicher ausbringen
 function montier(i,q,raus){const l=lures[i],r=cfg.rods[i],o={n:String(q.n).slice(0,40),t:q.t?1:0,on:true,c:1,lo:null,hi:null};for(const k of['kD','kV','w','len'])if(isFinite(q[k]))o[k]=+q[k];
  if(r.n===o.n){delete o.c;if(!raus)delete o.on}else o.zt=null;Object.assign(r,o);l.col=o.t?FO:HE;l.ln.material.color.set(l.col);l.tw.material.color.set(l.col);l.fl.color.set(l.col);l.el.firstChild.style.background=l.col;l.g.traverse(x=>x.material&&(x.material.color.set(l.col),x.material.emissive.set(l.col)));drawRods();list();save();dirty=true}
-function einAus(i,an){(i===8?cfg.reel:cfg.rods[i]).on=an;drawRods();list();save();dirty=true;tell()}
+function einAus(i,an){if(i!==8&&!cfg.rods[i])return;(i===8?cfg.reel:cfg.rods[i]).on=an;drawRods();list();save();dirty=true;tell()}
 function alleEin(){cfg.rods.forEach(r=>r.on=false);cfg.reel.on=false;sel=null;drawRods();list();save();dirty=true;tell()}
 // Empfehlung für die Seite Tipp: Blei und Schnur für einen Köder, der noch nicht draussen ist. 2 m Abstand zum Grund unter dem Boot
 function rat(m){const bot=depthAt(pos0()),v=zv();
- if(m.i===8){const R=cfg.reel,L0=R.L;let L=Math.max(PLAN.reel.L,Math.ceil(5*R.step+1)),z=0,q;for(;L>=5;L--){R.L=L;q=reelSolve(v/3.6);z=q.depth;if(!(bot>0)||z<=bot-2)break}L=R.L=Math.max(L,5);
-  const T=SP.map((_,k)=>{const s=(k+1)*R.step;return s<=L?{z:z-drahtP(q,s)[1]+zuegel(v/3.6).depth,ab:L-s}:null});R.L=L0;return{L,lead:R.lead,z,v,bot,step:R.step,T}}
+ if(m.i===8){const R=cfg.reel,L0=R.L;let L=Math.max(PLAN.reel.L,Math.ceil(tAb(4)+1)),z=0,q;for(;L>=5;L--){R.L=L;q=reelSolve(v/3.6);z=q.depth;if(!(bot>0)||z<=bot-2)break}L=R.L=Math.max(L,5);
+  const T=SP.map((_,k)=>{const ab=tAb(k);return ab<L?{z:z-drahtP(q,L-ab)[1]+zuegel(v/3.6).depth,ab}:null});R.L=L0;return{L,lead:R.lead,z,v,bot,step:R.step,T}}
  const a=cfg.rods[m.i],q=m.rod,r={...a,kD:+q.kD,kV:+q.kV,w:+q.w,c:a.n===String(q.n).slice(0,40)?a.c:1},zt=bot>0?Math.min(m.zt,Math.max(.5,bot-2)):m.zt;return{...vorschlag(r,zt),zt,gap:r.gap,br:r.br,bl:r.bl,v,bot}}
 let et;$('ein').onclick=e=>{const b=e.target;if(!et){b.textContent='Wirklich alles einholen?';et=setTimeout(()=>{et=0;b.textContent='Alles einholen'},4000);return}clearTimeout(et);et=0;b.textContent='Alles einholen';alleEin()};
 if(parent!==window){$('ausb').hidden=false;$('ausb').onclick=()=>parent.postMessage({app:'greenape',k:'ausbringen'},'*')}
@@ -710,8 +714,8 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='raus'){if(m.i===8){if(m.L>0)cfg.reel.L=+m.L;einAus(8,true)}else if(cfg.rods[m.i]&&m.rod){const r=cfg.rods[m.i];montier(m.i,m.rod,true);if(m.L>0)r.L=+m.L;if(m.lead>=0)r.lead=+m.lead;r.zt=+m.zt||null;einAus(m.i,true)}}
  if(m.k==='frage')parent.postMessage({app:'greenape',k:'antwort',id:m.id,...rat(m)},'*');
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
- if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
- if(m.k==='pick'&&lures[m.i]){pick(lures[m.i],true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
+ if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='kol')kolAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
+ const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
 const loop=n=>{tick(n);requestAnimationFrame(loop)};
 if(!window.__still)requestAnimationFrame(loop);
 window.__sim={lv95,tick,setView,cfg,lures,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
