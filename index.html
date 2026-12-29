@@ -168,13 +168,57 @@ const START={crew:['Tim','Luki','Mäthe'],filter:-1,sel:'a1',mus:true,fx:true,vo
  {id:'a7',n:'Grüner Shad 35+',o:0,t:'shad',cm:35,g:0,c1:'#3f9b2f',c2:'#e9f0b8',m:0,f:'Hecht',kD:1.8,kV:0,w:.3},
  {id:'a8',n:'Rotaugen-Swimbait',o:1,t:'swimbait',cm:20,g:0,c1:'#5b6b72',c2:'#f0f2ee',m:0,f:'Hecht',kD:1.3,kV:0,w:.1},
  {id:'a9',n:'Metall-Löffel Gold',o:2,t:'loeffel',cm:9,g:0,c1:'#f0b83c',c2:'#c46a2c',m:0,f:'Forelle',kD:.4,kV:0,w:.12}]};
+const GKOED=`
+bt|hart:bubble-forelle|Fanatics Bubble Rainbow Trout|wobbler|5.5|7.7|B|6b6a35|a07c8c|Popper|1|0|0
+bt|hart:spoton-firetiger|Spot-On Popper Firetiger|wobbler|6.5|7|B|8d9a3a|c4682a|Popper|1|0|0
+bt|hart:bubble-barsch|Fanatics Bubble Perch|wobbler|5.5|7.7|B|23261c|7d7f5a|Popper|1|0|0
+bt|hart:bonnie-ayu|Bonnie 95 Silent Clear Ayu Head|wobbler|9.5|12.8|H|4a3d1c|d8d2c4|Stickbait|1|0|0
+bt|frosch:flammen|Steez Chiquita Frog 50 Mercury|shad|3.8|6.2|H|d22a2a|f0b62c|Frosch|1|0|0
+bt|hart:xrap-pop|X-Rap Pop Pearl Grey Shiner|wobbler|7|0|H|2c241a|c9ccd6|Popper|1|0|0
+bt|hart:skitter-toman|Skitter Pop Elite Gilded Toman|wobbler|7.5|10|H|15161a|ee5a24|Popper|1|0|0
+bt|hart:twin-turbo|Spot-On Twin Turbo Silver Arrow|wobbler|9|19|H|12242c|7f9a98|Propellerköder|1|0|0
+bt|frosch:gelb-weiss|Frosch gelb-weiss|shad|5.7|0|H|e6cf2e|f0ead2|Frosch|1|0|0
+bt|frosch:popper-gelb|Popper-Frosch gelb|shad|6|0|H|f2d21c|ece9b8|Frosch|1|0|0
+bt|frosch:gruen|Frosch grün|shad|6|0|H|24402c|b5ad1c|Frosch|1|0|0
+bp|sond:spinnertail|Spinnertail silber-gelb|shad|5.5|0|B|b9b6a4|d99a2a|Spinnertail|1|0|0
+bp|hart:wobbler-orange|Kleiner Wobbler weiss-orange|wobbler|4.8|0|B|e9dcc0|ee7a24||0|1|0
+bp|hart:kurz-firetiger|Kleiner Wobbler grün-schwarz|wobbler|4.2|0|B|3fae22|a8cc28||0|0|0
+bp|hart:pocket-dunkel|JS Pocket 45S dunkel|wobbler|4.5|6|B|1c170d|a58f4a||0|1|0
+bp|hart:pocket-violett|JS Pocket 45S violett|wobbler|4.5|6|B|b9aecb|d9d4e2||0|1|0
+bp|hart:silber-schwarz|Wobbler silber-schwarz, roter Kopf|wobbler|8|0|H|141416|b9bcbc||0|1|0
+bp|hart:twitch-barsch|Gravity Twitch 8.3 MR Barsch|wobbler|8.3|0|B|3f9a34|b3a552||0|1|0
+bp|hart:drive-blau|Fanatics Ludic Drive Black Silver|wobbler|6.5|6.1|B|1f2c48|9aa3a8||0|1|0
+bp|hart:minnow-blau|Wobbler blau-silber|wobbler|8.5|0|H|1c9ccc|a3acae||0|1|0
+bh|haar:chatter-gold-fisch|Chatterbait gold mit Gummifisch|shad|10|0|H|6e5a24|d9bd86|Chatterbait|1|0|0
+bh|haar:jig-zarigani|Prorex TG Bladed Jig XL Zarigani|shad|7|10.5|H|2f2b22|b0622c|Chatterbait|1|0|0
+bh|haar:spinner-gruen|Spinnerbait grün-gelb|shad|10|0|H|2fae6c|e3dc9a|Spinnerbait|1|0|0
+bh|haar:jig-schwarz|Fransenjig schwarz-blau-gelb|shad|7|0|H|14161c|6e6424|Fransenjig|1|0|0
+bh|haar:wiggle-schwarz|Bead Head Wiggle Tail schwarz|curl|8|0|H|111114|4a2450|Streamer|1|0|0
+bh|haar:jig-rot|Fransenjig rot-oliv|shad|6|0|B|e2402c|8f8428|Fransenjig|1|0|0
+bh|haar:jig-blau|Fransenjig blau-gelb|shad|6|0|B|2f96bc|e0d02c|Fransenjig|1|0|0
+bh|haar:jig-westin|Westin Fransenjig grün-braun|shad|5.5|0|B|93b476|a8623a|Fransenjig|1|0|0
+bh|haar:zonker|Herring Zonker|shad|3.5|0|B|7fa6b4|ded6d2|Streamer|1|0|0
+bh|haar:chatter-krebs|Chatterbait gold-weiss mit Krebs|shad|8|0|B|b88436|e6dcc4|Chatterbait|1|0|0
+bh|haar:wrrr-hell|Nays WRRR L H-05|shad|15|21|H|8b8c92|dcd8d8|Chatterbait|1|0|0
+bh|haar:chatter-fell|Chatterbait grau mit Fell|shad|14|0|H|77787a|c4c4c2|Chatterbait|1|0|0
+bh|haar:wrrr-dunkel|Nays WRRR L H-01|shad|13|21|H|3c3830|a5a08a|Chatterbait|1|0|0
+bh|haar:deceiver|Bauer Pike Deceiver Eelpout|shad|13|0|H|4a2c18|b08a4e|Streamer|1|0|0
+bh|haar:chatter-gestreift|Chatterbait gold-schwarz|shad|10|0|H|26262a|c9a662|Chatterbait|1|0|0
+bh|sond:gummikrebs|Gummikrebs dunkel|shad|5|0|B|3c3a34|6a665c|Gummikrebs|1|0|0
+||Jiggar Ru.|shad|25|115|H|26170c|cdcb6e||0|0|0
+||SG Egli|shad|18|115|H|25190e|ad760d||0|0|0
+||Stucki Realrider|curl|18|65|H|483a33|bf947d||0|0|0
+||Westin Swim|shad|10|55|H|31231b|2f1c0f|Jerkbait|0|0|1`;
 // Gast: eigener Betrieb mit Beispieldaten, ohne Firebase. Liest keine Daten der Crew und speichert nichts (GKEY gilt bis zum Schliessen der App)
 const GKEY='greenape-gast';let GAST=false;try{GAST=sessionStorage.getItem(GKEY)==='1'}catch(e){}
 const KEY='greenape-entwurf2',copy=o=>JSON.parse(JSON.stringify(o));let D=copy(START),geladen=false;const ok=o=>o&&Array.isArray(o.lures)&&Array.isArray(o.slots)&&o.crew;
 if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY)),v=JSON.parse(localStorage.getItem('greenape-entwurf1'));if(ok(o)){D={...D,...o};geladen=true}else if(v?.crew)D.crew=v.crew}catch(e){}const FGAST=[{kopf:5,haar:3,bart:1,mund:1,top:2,hand:4,haut:'#f0bd95',auge:'#6f93a8',haarc:'#96522a',hutc:'#3a3d45',jacke:'#17191d',weste:'#15181b',hose:'#2b586e'},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,hand:5,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#3a3d45',jacke:'#20242e',weste:'#15181b',hose:'#15181b'},{kopf:4,bart:3,brille:2,ohr:1,top:1,hand:3,haut:'#f0bd95',haarc:'#33241b',hutc:'#6b6845',jacke:'#1c2438',weste:'#15181b',hose:'#776d5b'}];if(GAST){const f=(id,w,l,a,cm,g,tf,tage,la,lo)=>({id,w,l,ln:START.lures.find(x=>x.id===l).n,f:a,cm,g,tf,tr:'klar',z:Date.now()-tage*864e5,x:'Beispiel für Gäste',la,lo});
- // Die nachgebauten 3D-Köder als feste Beispiele (Wunsch des Besitzers vom 29.12.2026), nicht die echte Liste der Crew
- {const n=(id,x)=>Object.assign(D.lures.find(l=>l.id===id),x);n('a1',{n:'Nays TRN 190 S-20',d3:'trn190:S-20'});n('a3',{c1:'#13212e',c2:'#166da1',d3:'fisch:otus'});n('a5',{c1:'#dba0a0',c2:'#f2e9c0',d3:'spange:rosa'});n('a9',{d3:'spange:gold'});
-  const k=KOEDER3D.finde('https://fischen.ch/x/A887654008'),w={m:0,kV:0};D.lures.splice(1,0,{id:'x1',o:0,n:k.n,t:k.t,cm:k.cm,g:k.g,c1:k.c1,c2:k.c2,m:1,f:k.f,kD:k.kD,kV:k.kV,w:0,i:k.i,d3:k.d3},{id:'x2',o:1,n:'Regenbogenforelle',t:'shad',cm:40,g:120,c1:'#8a8a1e',c2:'#f08a1c',f:'Hecht',kD:2,...w,w:.396,d3:'fisch:forelle'},{id:'x3',o:1,n:'Savage Gear Flake',t:'shad',cm:25,g:120,c1:'#435f80',c2:'#c9ced6',f:'Hecht',kD:1.25,...w,w:.396,d3:'fisch:flake'},{id:'x4',o:2,n:'Perlmutt-Spange klein',t:'loeffel',cm:8,g:5,c1:'#755140',c2:'#383725',f:'Forelle',kD:.32,...w,w:.043,d3:'spange:braun'})}
+ // Alle Köder der Crew als feste Liste (Wunsch des Besitzers vom 29.12.2026), Stand von diesem Tag, ohne Fotos. Der Gast liest nie die echte Liste
+ {const n=(id,x)=>Object.assign(D.lures.find(l=>l.id===id),x);n('a1',{n:'Nays TRN 190 S-20',d3:'trn190:S-20'});n('a3',{c1:'#13212e',c2:'#166da1',d3:'fisch:otus'});n('a9',{d3:'spange:gold'});
+  const k=KOEDER3D.finde('https://fischen.ch/x/A887654008'),w={m:0,kV:0};D.lures.splice(1,0,{id:'x1',o:0,n:k.n,t:k.t,cm:k.cm,g:k.g,c1:k.c1,c2:k.c2,m:1,f:k.f,kD:k.kD,kV:k.kV,w:0,i:k.i,d3:k.d3},{id:'x2',o:1,n:'Regenbogenforelle',t:'shad',cm:40,g:120,c1:'#8a8a1e',c2:'#f08a1c',f:'Hecht',kD:2,...w,w:.396,d3:'fisch:forelle'},{id:'x3',o:1,n:'Savage Gear Flake',t:'shad',cm:25,g:120,c1:'#435f80',c2:'#c9ced6',f:'Hecht',kD:1.25,...w,w:.396,d3:'fisch:flake'},{id:'x4',o:2,n:'Perlmutt-Spange klein',t:'loeffel',cm:8,g:5,c1:'#755140',c2:'#383725',f:'Forelle',kD:.32,...w,w:.043,d3:'spange:braun'},{id:'x5',o:2,n:'Perlmutspange 44',t:'loeffel',cm:10,g:10,c1:'#dba0a0',c2:'#f2e9c0',f:'Forelle',kD:.4,...w,w:.086,d3:'spange:rosa'});D.slots[4]='x5';
+  D.boxes=[['b0','Box 1',0,'#4dff7c'],['b1','Schleppköder',1,'#4dff7c'],['b2','Box 1',2,'#4dff7c'],['bt','Topwater',0,'#3da5ff'],['bp','Perch',0,'#f0c93c'],['bh','mit Haaren',0,'#c06bff']].map(([id,n,o,c])=>({id,n,o,c}));
+  // Box|Modell|Name|Typ|cm|g|Zielfisch|Rücken|Bauch|Kategorie|nur Werfen|taucht|Metall
+  GKOED.trim().split('\n').forEach((z,i)=>{const [b,d3,n,t,cm,g,f,c1,c2,kat,wz,kV,m]=z.split('|');D.lures.push({id:'y'+i,b:b||'b1',o:b?0:1,n,t,cm:+cm,g:+g,f:f==='B'?'Barsch':'Hecht',c1:'#'+c1,c2:'#'+c2,m:+m,kD:cm*.05,kV:kV==='1'?.08:0,w:t==='wobbler'?0:g>0?g*.0033:cm*.0066,...(d3&&{d3}),...(kat&&{kat}),...(wz==='1'&&{wz:1})})})}
  D.fig=copy(FGAST);
  D.fang=[f('g1','p0','a1','Hecht',82,3900,6,2,47.21903,8.90427),f('g2','p1','a3','Hecht',67,2100,4.5,5,47.21903,8.899),f('g3','p2','a5','Forelle',41,720,9,9,47.21903,8.908)]}
 if(!GAST&&ok(window.claude?.hot?.data))D={...D,...window.claude.hot.data};window.claude?.hot?.snapshot?.(()=>D);
@@ -214,7 +258,7 @@ function simBereit(){if(simB)return;simB=true;if(startAuf)kinoSag()}addEventList
 let ortWill=false;const ortFrag=()=>{if(ortWill&&simDa&&!lokal){ortWill=false;send({k:'ort'})}};
 // Die ersten drei der Crew stehen im Simulator auf dem Boot
 // Neues Gerät vor der Anmeldung: Es kennt das Aussehen der Crew noch nicht und zeigt nur zum Ansehen die Figuren des Gast-Zugangs
-const figSicht=()=>!geladen&&!nutzer&&!GAST&&D.crew.length===3?FGAST:D.fig;let crAlt='';function crewSim(){const f=figSicht().filter((_,i)=>i<D.crew.length&&!istBoot(i)&&anBord(i)).slice(0,3),j=JSON.stringify(f);if(j!==crAlt){crAlt=j;send({k:'crew',f})}}
+const figSicht=()=>!geladen&&!nutzer&&!GAST&&D.crew.length===3?FGAST:D.fig;let crAlt='';function crewSim(){const f=figSicht().filter((_,i)=>i<D.crew.length&&!istBoot(i)&&boSchau(i)).slice(0,3),j=JSON.stringify(f);if(j!==crAlt){crAlt=j;send({k:'crew',f})}}
 const send=m=>$('sim').contentWindow.postMessage({app:'greenape',...m},'*');
 const rod=l=>({n:l.n,kD:l.kD,kV:l.kV,w:l.w,len:l.cm/100,t:l.f==='Forelle'}),push=(l,i,raus)=>send({k:'mount',i,rod:rod(l),raus});
 // Tiefseerolle: D.tief sind die Köder T1 (unten beim Blei) bis T5 (oben). Jeder Köder hängt nur an einem Ort
@@ -559,9 +603,14 @@ const boLeute=()=>{const I=D.crew.map((_,i)=>i).filter(i=>!istBoot(i)),b=boJetzt
 const nurIch=()=>AR==='w'&&D.pid.includes(ich),darf=l=>nurIch()?D.pid[l.o]===ich||istBoot(l.o):anBordL(l);
 // Köder, der an einem Platz zählt: was draussen ist, immer, sonst nur, was an Bord ist
 const dran=(i,id)=>{const l=L(id);return l&&(afAus(i)||anBordL(l))?l:null};
-// Wer ausdrücklich gewählt ist. Leer heisst: heute hat noch niemand geantwortet, dann fragt das Cockpit
-const boAlle=()=>D.crew.map((_,i)=>i).filter(i=>!istBoot(i)),boGew=()=>GAST&&!boJetzt()?boAlle():boJetzt()?boAlle().filter(i=>!boJetzt().f.includes(D.pid[i])):[],boFehlt=()=>boAlle().length>1&&!boGew().length;
-function boCk(p){const G=boGew().map(i=>D.pid[i]),n=G.includes(p)?G.filter(y=>y!==p):[...G,p],f=boAlle().map(i=>D.pid[i]).filter(y=>!n.includes(y));fx('nav');boSetz(f,(boJetzt()?.x||[]).filter(y=>{const b=D.boxes.find(b=>b.id===y);return b&&f.includes(D.pid[b.o])}))}
+// Bei jedem Start der App ist im Cockpit niemand angewählt (Wunsch des Besitzers). boW: angetippt, aber noch nicht bestätigt, boOk: Tag, an dem auf diesem Gerät seit dem Start bestätigt wurde
+let boOk='',boW=[];
+const boAlle=()=>D.crew.map((_,i)=>i).filter(i=>!istBoot(i)),boFest=()=>boOk===heute(),boGew=()=>boAlle().filter(i=>boFest()?!boJetzt()?.f.includes(D.pid[i]):boW.includes(D.pid[i])),boFehlt=()=>boAlle().length>1&&!boGew().length;
+const boSchau=i=>startAuf==='los'&&!boFest()&&boGew().length?boGew().includes(i):anBord(i); // wer im 3D-Bild steht
+function boSag(n){const f=boAlle().map(i=>D.pid[i]).filter(y=>!n.includes(y));boSetz(f,(boJetzt()?.x||[]).filter(y=>{const b=D.boxes.find(b=>b.id===y);return b&&f.includes(D.pid[b.o])}))}
+function boCk(p){const G=boGew().map(i=>D.pid[i]),n=G.includes(p)?G.filter(y=>y!==p):[...G,p];fx('nav');if(boFest())return boSag(n);boW=n;scZeig();crewSim()}
+// «Los geht’s»: erst jetzt erfährt es die Crew
+function boLos(){if(boFest()||boAlle().length<2)return;const n=boW;boOk=heute();boW=[];boSag(n)}
 function boSetz(f,x){BO={d:heute(),f,x,z:Date.now(),w:ich||''};boSpar();boSend();boNeu()}
 function boSpar(){if(!GAST)try{localStorage.setItem(BOK,JSON.stringify(BO))}catch(e){}}
 function boSend(){if(GAST||!nutzer||!fb||!boJetzt())return;fb.f.setDoc(fb.f.doc(fb.db,'tank','bord'),BO).catch(e=>console.warn('An Bord',e.code))}
@@ -1140,9 +1189,13 @@ let meDa=null,meFern=null,meNetz=false,meAb=null,meLauf=false,meNoch=false,meT=0
 async function meDo(m,g){const d=await new Promise((a,b)=>{const r=indexedDB.open('greenape-messung',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});try{return await new Promise((a,b)=>{const t=d.transaction('m',m),q=g(t.objectStore('m'));t.oncomplete=()=>a(q?.result);t.onerror=t.onabort=()=>b(t.error)})}finally{d.close()}}
 const meSp=()=>meDo('readwrite',s=>{meDa?s.put(meDa,'da'):s.delete('da')});
 function meSag(){const b=nutzer&&meDa&&!meDa.weg?meDa.b:null;if(simDa)send({k:'messung',b});if(kaDa)$('karte').contentWindow?.postMessage({app:'greenape',k:'messung',b},'*')}
-function meZeig(){$('mea').hidden=GAST||!nutzer;if(GAST||!nutzer)return;const d=meDa&&!meDa.weg?meDa:null,tag=t=>new Date(t*864e5).toLocaleDateString('de-CH',{timeZone:'UTC',month:'long',year:'numeric'});$('met').textContent=d?`${fm(d.n/1e4)} km² gemessen, ${tag(d.von)} bis ${tag(d.bis)}.`:'Noch keine eigenen Messungen.';$('mew').hidden=!d;$('meo').disabled=$('med').disabled=meLies;if(!meLies)$('mee').textContent=meErr||(d?d.neu?'Wird geteilt, sobald Empfang da ist.':'Mit der Crew geteilt.':'')}
+// Der Gast sieht den Teil auch, aber nur mit der mitgelieferten Karte aus seetiefen.js. Einlesen, Teilen und Löschen sperrt halt() (Wunsch des Besitzers)
+let meGn=-1;function meGast(){$('mea').hidden=false;$('mew').hidden=false;if(meGn<0){if(window.EIGEN===undefined){$('met').textContent='Wird geladen …';const s=document.createElement('script');s.src='seetiefen.js';s.onload=()=>{window.EIGEN??='';meGast()};s.onerror=()=>{s.remove();$('met').textContent='Die Messungen liessen sich nicht laden.'};document.head.append(s);return}
+ try{meGn=MESSUNG.auf(Uint8Array.from(atob(window.EIGEN),c=>c.charCodeAt(0))).size}catch(e){meGn=0}}
+ $('met').textContent=meGn?`${fm(meGn/1e4)} km² gemessen.`:'Noch keine eigenen Messungen.';$('mee').textContent='Diese Tiefen sind in der App eingebaut. Einlesen, teilen und löschen kann nur die Crew.'}
+function meZeig(){if(GAST)return;$('mea').hidden=!nutzer;if(!nutzer)return;const d=meDa&&!meDa.weg?meDa:null,tag=t=>new Date(t*864e5).toLocaleDateString('de-CH',{timeZone:'UTC',month:'long',year:'numeric'});$('met').textContent=d?`${fm(d.n/1e4)} km² gemessen, ${tag(d.von)} bis ${tag(d.bis)}.`:'Noch keine eigenen Messungen.';$('mew').hidden=!d;$('meo').disabled=$('med').disabled=meLies;if(!meLies)$('mee').textContent=meErr||(d?d.neu?'Wird geteilt, sobald Empfang da ist.':'Mit der Crew geteilt.':'')}
 async function meStart(){try{const d=await meDo('readonly',s=>s.get('da'));if(nutzer&&d&&!meDa)meDa=d}catch(e){}meSag();meZeig();meSync()}
-async function meEin(L){if(meLies)return;const F=[...new Map([...L].filter(f=>/\.acu$/i.test(f.name)&&f.size>64).map(f=>[f.name.toLowerCase()+f.size,f])).values()];if(!F.length)return toast('Dort sind keine passenden Dateien. Gesucht sind Dateien mit der Endung .acu.');meLies=true;meErr='';meZeig();let p=0,x=0,i=0;
+async function meEin(L){if(meLies||GAST)return;const F=[...new Map([...L].filter(f=>/\.acu$/i.test(f.name)&&f.size>64).map(f=>[f.name.toLowerCase()+f.size,f])).values()];if(!F.length)return toast('Dort sind keine passenden Dateien. Gesucht sind Dateien mit der Endung .acu.');meLies=true;meErr='';meZeig();let p=0,x=0,i=0;
  try{const M=meDa&&!meDa.weg?MESSUNG.auf(meDa.b):new Map;for(const f of F){$('mee').textContent=`Datei ${++i} von ${F.length} …`;let n=-1;try{n=MESSUNG.les(await f.arrayBuffer(),M)}catch(e){}n<0?x++:p+=n;if(i%4===0)await new Promise(r=>setTimeout(r))}
   if(!p)meErr='In diesen Dateien fand die App keine Tiefen vom Zürichsee oder Obersee.';else{let von=1e9,bis=0;for(const[,t]of M.values()){von=Math.min(von,t);bis=Math.max(bis,t)}meDa={v:Date.now().toString(36)+Math.random().toString(36).slice(2,6),b:MESSUNG.pack(M),n:M.size,von,bis,p:ich||'',neu:true};await meSp();fx('ok');toast(`${p.toLocaleString('de-CH')} Messpunkte eingelesen${x?`, ${x===1?'eine Datei war':x+' Dateien waren'} nicht lesbar`:''}.`)}}catch(e){console.warn('Messung',e.message);meErr='Das Einlesen hat nicht geklappt. Versuche es nochmals.'}
  meLies=false;meSag();meZeig();meSync()}
@@ -1192,7 +1245,7 @@ async function ulShow(d){const vw=$('vw'),pg=$('vp');let zoom=1,doc=null,io=null
  catch(e){fehler(e?.name==='PasswordException'?'Dieses PDF ist mit einem Passwort geschützt. Mit «Teilen» öffnest du es in einer anderen App.':'Dieses PDF lässt sich nicht lesen. Mit «Teilen» öffnest du es in einer anderen App.')}}
 
 /* ---------- Einstellungen ---------- */
-$('btab').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;fx('nav');for(const x of $('btab').children){x.setAttribute('aria-pressed',x===b);$(x.dataset.b).hidden=x!==b}$('boot').scrollTop=0;if(b.dataset.b==='b2'){gzZeig();$('gls').hidden=!glN&&!glText;$('gls').textContent=`3D-Bild auf diesem Gerät: ${glN} Mal neu gestartet${glText?', letzter Fehler: '+glText:''}.`}};$('snd2').onclick=()=>$('snd').click();
+$('btab').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;fx('nav');for(const x of $('btab').children){x.setAttribute('aria-pressed',x===b);$(x.dataset.b).hidden=x!==b}$('boot').scrollTop=0;if(b.dataset.b==='b2'){if(GAST)meGast();gzZeig();$('gls').hidden=!glN&&!glText;$('gls').textContent=`3D-Bild auf diesem Gerät: ${glN} Mal neu gestartet${glText?', letzter Fehler: '+glText:''}.`}};$('snd2').onclick=()=>$('snd').click();
 // Simulator und Karte sind eigene Seiten, die Hülle gibt ihnen die Ansicht weiter
 function ansicht(){const h=hellAn(),t=h?'light':'dark',a=ANSICHT();document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=h?'#f3f6f4':'#070909';for(const i of['sim','karte'])try{$(i).contentDocument.documentElement.dataset.theme=t}catch(e){}for(const b of $('ans').children)b.setAttribute('aria-pressed',b.dataset.v===a);raum(h);if(gl&&!($('koeder').hidden&&$('crew').hidden))gl.render(sc,cam)}
 $('ans').onclick=e=>{const v=e.target.dataset.v;if(!v)return;try{localStorage.setItem('greenape-ansicht',v)}catch(x){toast('Das Gerät speichert die Ansicht nicht.')}fx('ok');ansicht()};
@@ -1260,7 +1313,7 @@ function koHoeren(s){const m=new Map;s.forEach(d=>m.set(d.id,d.data().p));if(s.m
 const onSeit=z=>{const m=Math.max(1,Math.round((Date.now()-z)/6e4));return m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:new Date(z).toLocaleDateString('de-CH',{day:'numeric',month:'short'})};
 // Crew auf Startseite und Cockpit. Wer online ist, weiss die App erst nach der Anmeldung (vorher nur Kopf und Name), als Gast nie
 function scZeig(){const e=$('sc');if(!e)return;const mit=!!nutzer&&!GAST;e.toggleAttribute('data-ohne',!mit);const wahl=startAuf==='los'&&boAlle().length>1,G=boGew(),t=wahl?'button':'div';
- if($('los'))$('los').disabled=boFehlt();if($('scf')){const w=boJetzt()?.w,n=w&&w!==ich&&D.crew[D.pid.indexOf(w)];$('scf').hidden=!wahl;$('scf').innerHTML=boFehlt()?'Wer ist heute an Bord?<small>Antippen, dann geht es los.</small>':'Heute an Bord'+(n?`<small>gewählt von ${esc(n)}</small>`:'')}
+ if($('los'))$('los').disabled=boFehlt();if($('scf')){const b=boJetzt(),n=b&&D.crew[D.pid.indexOf(b.w)];$('scf').hidden=!wahl;$('scf').innerHTML=boFehlt()?`Wer ist heute an Bord?<small>${n?`${esc(n)} hat heute gewählt: ${esc(boLeute().map(i=>D.crew[i]).join(', '))}`:'Antippen, dann geht es los.'}</small>`:'Heute an Bord'}
  const h=D.crew.map((n,i)=>{if(istBoot(i))return'';const p=D.pid[i],r=onFern.get(p),an=mit&&onDa(p);return`<${t} ${wahl?`type="button" data-p="${p}" aria-pressed="${G.includes(i)}"`:''} ${an?'data-an':''}><span><img src="${kopfbild(figSicht()[i])}" alt=""></span><div><b>${esc(n)}</b>${mit?`<small>${an?'online':r?onSeit(r.z):'offline'}</small>`:''}</div></${t}>`}).join('');if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 function onZeig(){scZeig();[...$('cwho').children].forEach(b=>{const p=D.pid[b.dataset.w];b.toggleAttribute('data-an',!!p&&!!nutzer&&onDa(p))});const e=$('onl');e.hidden=!nutzer;if(!nutzer)return;const h='<h2>Wer ist online</h2>'+D.crew.map((n,i)=>{if(istBoot(i))return'';const p=D.pid[i],r=onFern.get(p),an=onDa(p);return`<p ${an?'data-an':''}><i></i><span>${esc(n)}${p===ich?' (du)':''}</span><span class="dim">${an?'App offen':r?'zuletzt '+onSeit(r.z):'noch nie gesehen'}</span></p>`}).join('')+(koFern&&!ich?'<p class="dim" style="display:block">Dein Konto ist noch keiner Person zugeordnet. Darum sehen dich die anderen hier nicht.</p>':'');if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 setInterval(()=>{onMeld();onZeig()},60000);document.addEventListener('visibilitychange',()=>{onMeld(document.hidden);onZeig()});addEventListener('pagehide',()=>onMeld(true));addEventListener('online',()=>onMeld());addEventListener('offline',onZeig);
@@ -1331,7 +1384,7 @@ function startZu(){startAuf=tbWart=false;pit=false;kinoSag();$('start').hidden=t
 function startSeite(){let k=!!nutzer||GAST;try{k=k||!!localStorage.getItem(KKEY)}catch(e){}if(startAuf===(k?'los':'form'))return;startAuf=k?'los':'form';document.querySelector('main').inert=$('nav').inert=true;$('start').hidden=false;
  if(k)delete $('start').dataset.zu;else $('start').dataset.zu='';$('start').classList.add('pit');$('start').innerHTML=`<div class="kopf"><img src="icons/icon-192.png" alt=""><div><h1>Grüäne Aff</h1><p class="dim">${k?'Willkommen zurück an Bord.':'Willkommen an Bord.'}</p></div></div>`+`<div><p id="scf" role="status" hidden></p><div id="sc" role="group" aria-label="Crew"></div></div>`+(k?`<div id="ck"></div><div class="los"><button class="cta" id="los">Los geht’s</button><button id="smu" hidden>Musik an</button></div>`:`<div id="ck"></div><div class="los"><button id="smu" hidden>Musik an</button><button id="anm">Anmelden oder als Gast ansehen</button></div><div class="box" id="afb" hidden><p class="dim" style="margin-bottom:12px">Melde dich einmal an, danach merkt sich das Gerät dein Konto.</p>${afForm()}<button id="afz" style="margin-top:12px">Zurück</button></div>`);kinoSag();scZeig();ckZeig();wetter();
 $('smu').onclick=()=>musik(true);if(lied.start)musik(true);
- if(k){$('sc').onclick=e=>{const b=e.target.closest('[data-p]');if(b)boCk(b.dataset.p)};$('los').onclick=()=>{if(boFehlt())return scZeig();startZu();go('tipp');fx('ok')};$('los').focus({preventScroll:true})}else{afAn(insCockpit);// Vor der Anmeldung zuerst nur das Cockpit, das Anmeldefenster öffnet erst der Knopf (Wunsch des Besitzers)
+ if(k){$('sc').onclick=e=>{const b=e.target.closest('[data-p]');if(b)boCk(b.dataset.p)};$('los').onclick=()=>{if(boFehlt())return scZeig();boLos();startZu();crewSim();go('tipp');fx('ok')};$('los').focus({preventScroll:true})}else{afAn(insCockpit);// Vor der Anmeldung zuerst nur das Cockpit, das Anmeldefenster öffnet erst der Knopf (Wunsch des Besitzers)
   const um=an=>{$('afb').hidden=!an;for(const i of['sc','ck'])$(i).hidden=an;document.querySelector('#start .los').hidden=an;fx('nav');if(an)$('ae').focus()};$('anm').onclick=()=>um(true);$('afz').onclick=()=>um(false)}}
 function gastModus(an){try{an?sessionStorage.setItem(GKEY,'1'):sessionStorage.removeItem(GKEY);if(an&&!lokal&&!localStorage.getItem(IKEY))sessionStorage.setItem(GZK,'1')}catch(e){return toast('Dieser Browser lässt den Gast-Zugang nicht zu.')}history.replaceState(null,'',location.pathname+location.search);location.reload()}
 // Gäste zählen: ein Eintrag pro Gerät und Tag mit Zufallsnummer und Zeit, sonst nichts. Ohne Firebase, ein einziger Aufruf. Geräte der Crew zählen nicht
@@ -1346,7 +1399,7 @@ async function gzZeig(neu){const an=!!nutzer&&!!koFern&&ich==='p0';$('gza').hidd
 $('gzn').onclick=()=>gzZeig(true);
 // Was für Gäste gesperrt ist: zuerst hier abgefangen, bevor die Seite selber reagiert. Von allen Formularen geht nur das für Fänge
 if(GAST){document.body.classList.add('gast');$('gbar').hidden=false;$('gend').onclick=()=>gastModus(false);
- const Z=[['#kdel,#cdel,#fd,#bd,#flo,#ud,[data-del],[data-ka=weg],[data-ed],#notes [data-d]','Als Gast kannst du nichts löschen.'],['#ced,#cedit button,#cwho [data-w=neu]','Charaktere ändern und anlegen kann nur die Crew.'],['#cboxes [data-b=neu],#dlg [data-u]','Boxen ändern und anlegen kann nur die Crew.'],['#ph','Fotos zu Ködern speichert nur die Crew. Unter «+ Neu» siehst du, wie das geht.'],['#docs button,#addd','Die Unterlagen sind nur für die Crew.'],['#addn','Notizen schreibt nur die Crew.'],['#bav,#baa','Die Batterie zeigt die App nur der Crew.']];
+ const Z=[['#kdel,#cdel,#fd,#bd,#flo,#ud,[data-del],[data-ka=weg],[data-ed],#notes [data-d]','Als Gast kannst du nichts löschen.'],['#ced,#cedit button,#cwho [data-w=neu]','Charaktere ändern und anlegen kann nur die Crew.'],['#cboxes [data-b=neu],#dlg [data-u]','Boxen ändern und anlegen kann nur die Crew.'],['#ph','Fotos zu Ködern speichert nur die Crew. Unter «+ Neu» siehst du, wie das geht.'],['#docs button,#addd','Die Unterlagen sind nur für die Crew.'],['#addn','Notizen schreibt nur die Crew.'],['#meo,#med','Aufnahmen einlesen und teilen kann nur die Crew.'],['#mew','Als Gast kannst du nichts löschen.'],['#bav,#baa','Die Batterie zeigt die App nur der Crew.']];
  const halt=(e,t)=>{e.preventDefault();e.stopImmediatePropagation();if(dlg.open)dlg.close();toast(t)};
  addEventListener('click',e=>{const z=e.target.closest&&Z.find(z=>e.target.closest(z[0]));if(z)halt(e,z[1])},true);
  addEventListener('submit',e=>{if(e.target.id==='fo')halt(e,'So sieht das Erfassen aus. Als Gast wird der Köder nicht gespeichert.');else if(e.target.id!=='ff')halt(e,'Das kann nur die Crew.')},true)}
