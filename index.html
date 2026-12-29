@@ -205,20 +205,38 @@ bh|haar:wrrr-dunkel|Nays WRRR L H-01|shad|13|21|H|3c3830|a5a08a|Chatterbait|1|0|
 bh|haar:deceiver|Bauer Pike Deceiver Eelpout|shad|13|0|H|4a2c18|b08a4e|Streamer|1|0|0
 bh|haar:chatter-gestreift|Chatterbait gold-schwarz|shad|10|0|H|26262a|c9a662|Chatterbait|1|0|0
 bh|sond:gummikrebs|Gummikrebs dunkel|shad|5|0|B|3c3a34|6a665c|Gummikrebs|1|0|0
-||Jiggar Ru.|shad|25|115|H|26170c|cdcb6e||0|0|0
-||SG Egli|shad|18|115|H|25190e|ad760d||0|0|0
-||Stucki Realrider|curl|18|65|H|483a33|bf947d||0|0|0
-||Westin Swim|shad|10|55|H|31231b|2f1c0f|Jerkbait|0|0|1`;
+bw|sond:shadrap-blau|Jointed Shad Rap Blue Shad|wobbler|9|25|H|0a6fd6|dfe6e4||0|.1|0
+bw|sond:shadrap-chrom|Jointed Shad Rap Chrome|wobbler|9|25|H|101216|dfe6e4||0|.1|0
+bw|hart:swim-barsch|Westin Swim Barsch|wobbler|10|0|H|0d0d0e|c8a688|Jerkbait|0|0|0
+bw|hart:swim-schwarz|Westin Swim schwarz-gold|wobbler|8|0|H|0d0d0f|a89858|Jerkbait|0|0|0
+bw|hart:klar-blau|Wobbler klar-blau-gold|wobbler|9|0|H|2b6ea6|d6dcda||0|.1|0
+bw|hart:jerkbite-roach|Westin Jerkbite SR Rotauge|wobbler|13.5|22|H|1a1f21|9fb4b0||0|.05|0
+bw|hart:jerkbite-barsch|Westin Jerkbite SR Barsch|wobbler|13.5|22|H|2a2214|8a9448||0|.05|0
+bw|hart:dex-schwarz|Berkley DEX schwarz|wobbler|11|0|H|0c0c0f|9a9ea4||0|.05|0
+bl|hart:stunna-barsch|Berkley Stunna 112+2 Barsch|wobbler|11.2|14|H|5a4a22|ece0c8||0|.1|0
+bl|hart:lightning-shad|Lightning Pointer 110 SP American Shad|wobbler|11|14|H|3a72a6|dcdfe0||0|.05|0
+bl|hart:lightning-shad|Lightning Pointer 110 SP American Shad 2|wobbler|11|14|H|3a72a6|dcdfe0||0|.05|0
+bl|hart:pointer-nacht|Lucky Pointer dunkelblau-silber|wobbler|11|0|H|123044|b4b8b6||0|.05|0
+bl|hart:jerkbite-gold|Westin Jerkbite SR Gold Chrome|wobbler|11|13.5|H|2a2412|d0a828||0|.05|0
+bl|hart:jerkbite-gold-tief|Westin Jerkbite MR Gold Chrome|wobbler|11|15|H|14120e|c09a1c||0|.08|0
+bl|hart:stunna-gold|Wobbler gold-orange, lange Schaufel|wobbler|11|0|H|7c5c12|ff7a14||0|.1|0
+|gummi:jiggar|Jiggar Ru.|shad|25|115|H|26170c|cdcb6e||0|0|0
+|gummi:egli|SG Egli|shad|18|115|H|25190e|ad760d||0|0|0
+|gummi:realrider|Stucki Realrider|curl|18|65|H|483a33|bf947d||0|0|0
+|hart:jerk-gold|Westin Swim|shad|10|55|H|31231b|2f1c0f|Jerkbait|0|0|1
+|gummi:goldencurl|Westin Goldencurl|curl|22|18|H|492710|f2c36b||0|0|0
+|gummi:bull-rot|Westin Bullteez|shad|18|60|H|624924|2f180f||0|0|0
+|gummi:bull-braun|Westin Bullteez brown|shad|18|75|H|4b2517|331a10||0|0|0`;
 // Gast: eigener Betrieb mit Beispieldaten, ohne Firebase. Liest keine Daten der Crew und speichert nichts (GKEY gilt bis zum Schliessen der App)
 const GKEY='greenape-gast';let GAST=false;try{GAST=sessionStorage.getItem(GKEY)==='1'}catch(e){}
 const KEY='greenape-entwurf2',copy=o=>JSON.parse(JSON.stringify(o));let D=copy(START),geladen=false;const ok=o=>o&&Array.isArray(o.lures)&&Array.isArray(o.slots)&&o.crew;
 if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY)),v=JSON.parse(localStorage.getItem('greenape-entwurf1'));if(ok(o)){D={...D,...o};geladen=true}else if(v?.crew)D.crew=v.crew}catch(e){}const FGAST=[{kopf:5,haar:3,bart:1,mund:1,top:2,hand:4,haut:'#f0bd95',auge:'#6f93a8',haarc:'#96522a',hutc:'#3a3d45',jacke:'#17191d',weste:'#15181b',hose:'#2b586e'},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,hand:5,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#3a3d45',jacke:'#20242e',weste:'#15181b',hose:'#15181b'},{kopf:4,bart:3,brille:2,ohr:1,top:1,hand:3,haut:'#f0bd95',haarc:'#33241b',hutc:'#6b6845',jacke:'#1c2438',weste:'#15181b',hose:'#776d5b'}];if(GAST){const f=(id,w,l,a,cm,g,tf,tage,la,lo)=>({id,w,l,ln:START.lures.find(x=>x.id===l).n,f:a,cm,g,tf,tr:'klar',z:Date.now()-tage*864e5,x:'Beispiel für Gäste',la,lo});
  // Alle Köder der Crew als feste Liste (Wunsch des Besitzers vom 29.12.2026), Stand von diesem Tag, ohne Fotos. Der Gast liest nie die echte Liste
- {const n=(id,x)=>Object.assign(D.lures.find(l=>l.id===id),x);n('a1',{n:'Nays TRN 190 S-20',d3:'trn190:S-20'});n('a3',{c1:'#13212e',c2:'#166da1',d3:'fisch:otus'});n('a9',{d3:'spange:gold'});
+ {const n=(id,x)=>Object.assign(D.lures.find(l=>l.id===id),x);n('a1',{n:'Nays TRN 190 S-20',d3:'trn190:S-20'});n('a3',{c1:'#13212e',c2:'#166da1',d3:'fisch:otus'});n('a9',{d3:'spange:gold'});n('a4',{cm:14,g:40,c1:'#829eae',c2:'#2d1d14',d3:'hart:silber-klar'});n('a8',{t:'shad',cm:25,g:110,c1:'#1e1b1a',c2:'#e7dad5',w:.363,d3:'gummi:rotauge'});
   const k=KOEDER3D.finde('https://fischen.ch/x/A887654008'),w={m:0,kV:0};D.lures.splice(1,0,{id:'x1',o:0,n:k.n,t:k.t,cm:k.cm,g:k.g,c1:k.c1,c2:k.c2,m:1,f:k.f,kD:k.kD,kV:k.kV,w:0,i:k.i,d3:k.d3},{id:'x2',o:1,n:'Regenbogenforelle',t:'shad',cm:40,g:120,c1:'#8a8a1e',c2:'#f08a1c',f:'Hecht',kD:2,...w,w:.396,d3:'fisch:forelle'},{id:'x3',o:1,n:'Savage Gear Flake',t:'shad',cm:25,g:120,c1:'#435f80',c2:'#c9ced6',f:'Hecht',kD:1.25,...w,w:.396,d3:'fisch:flake'},{id:'x4',o:2,n:'Perlmutt-Spange klein',t:'loeffel',cm:8,g:5,c1:'#755140',c2:'#383725',f:'Forelle',kD:.32,...w,w:.043,d3:'spange:braun'},{id:'x5',o:2,n:'Perlmutspange 44',t:'loeffel',cm:10,g:10,c1:'#dba0a0',c2:'#f2e9c0',f:'Forelle',kD:.4,...w,w:.086,d3:'spange:rosa'});D.slots[4]='x5';
-  D.boxes=[['b0','Box 1',0,'#4dff7c'],['b1','Schleppköder',1,'#4dff7c'],['b2','Box 1',2,'#4dff7c'],['bt','Topwater',0,'#3da5ff'],['bp','Perch',0,'#f0c93c'],['bh','mit Haaren',0,'#c06bff']].map(([id,n,o,c])=>({id,n,o,c}));
+  D.boxes=[['b0','Box 1',0,'#4dff7c'],['b1','Schleppköder',1,'#4dff7c'],['b2','Box 1',2,'#4dff7c'],['bt','Topwater',0,'#3da5ff'],['bp','Perch',0,'#f0c93c'],['bh','mit Haaren',0,'#c06bff'],['bw','Wobbler 10-15 cm',0,'#ff7a3c'],['bl','Lucky Pointer',0,'#4dff7c']].map(([id,n,o,c])=>({id,n,o,c}));
   // Box|Modell|Name|Typ|cm|g|Zielfisch|Rücken|Bauch|Kategorie|nur Werfen|taucht|Metall
-  GKOED.trim().split('\n').forEach((z,i)=>{const [b,d3,n,t,cm,g,f,c1,c2,kat,wz,kV,m]=z.split('|');D.lures.push({id:'y'+i,b:b||'b1',o:b?0:1,n,t,cm:+cm,g:+g,f:f==='B'?'Barsch':'Hecht',c1:'#'+c1,c2:'#'+c2,m:+m,kD:cm*.05,kV:kV==='1'?.08:0,w:t==='wobbler'?0:g>0?g*.0033:cm*.0066,...(d3&&{d3}),...(kat&&{kat}),...(wz==='1'&&{wz:1})})})}
+  GKOED.trim().split('\n').forEach((z,i)=>{const [b,d3,n,t,cm,g,f,c1,c2,kat,wz,kV,m]=z.split('|');D.lures.push({id:'y'+i,b:b||'b1',o:b?0:1,n,t,cm:+cm,g:+g,f:f==='B'?'Barsch':'Hecht',c1:'#'+c1,c2:'#'+c2,m:+m,kD:cm*.05,kV:kV==='1'?.08:+kV,w:t==='wobbler'?0:g>0?g*.0033:cm*.0066,...(d3&&{d3}),...(kat&&{kat}),...(wz==='1'&&{wz:1})})})}
  D.fig=copy(FGAST);
  D.fang=[f('g1','p0','a1','Hecht',82,3900,6,2,47.21903,8.90427),f('g2','p1','a3','Hecht',67,2100,4.5,5,47.21903,8.899),f('g3','p2','a5','Forelle',41,720,9,9,47.21903,8.908)]}
 if(!GAST&&ok(window.claude?.hot?.data))D={...D,...window.claude.hot.data};window.claude?.hot?.snapshot?.(()=>D);

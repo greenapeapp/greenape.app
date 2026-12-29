@@ -4,7 +4,9 @@ window.KOEDER3D=(()=>{
 const KAT=[{u:/fischen\.ch\/.*A881006001/i,d3:'trn190:S-20',n:'Nays TRN 190 S-20',t:'glide',cm:19,g:56,f:'Hecht',c1:'#1f7a55',c2:'#efe6bd',m:1,kD:.9,kV:.083,w:0,i:'Barschmuster S-20. Zweiteilig, leicht auftreibend, Schaufel und Schwanz wechselbar. Die Lauftiefe gilt mit eingesetzter Schaufel.'},
  {u:/fischen\.ch\/.*A887654008|naysbaits\.com\/.*trn-130.*58037680243023/i,d3:'trn130:S-39',n:'Nays TRN 130 S-39',t:'glide',cm:13,g:19,f:'Barsch',c1:'#3d4a2b',c2:'#d9944f',m:1,kD:.65,kV:.08,w:0,i:'Barschdekor S-39. Lippe und Schwanz wechselbar. Mit dem Einsteckgewicht 0,9 g langsam sinkend. Angaben vom Hersteller.'},
  {id:'nmy67xeqy',d3:'spange:rosa',t:'loeffel'},{id:'nmy6c6ewo',d3:'spange:braun',t:'loeffel'},
- {id:'nmy71k7ci',d3:'fisch:forelle',t:'shad'},{id:'nmy710fbd',d3:'fisch:flake',t:'shad'},{id:'a3',d3:'fisch:otus',t:'otus',foto:1},{id:'a9',d3:'spange:gold',t:'loeffel',foto:1}];
+ {id:'nmy71k7ci',d3:'fisch:forelle',t:'shad'},{id:'nmy710fbd',d3:'fisch:flake',t:'shad'},{id:'a3',d3:'fisch:otus',t:'otus',foto:1},{id:'a9',d3:'spange:gold',t:'loeffel',foto:1},
+ // Lukis Boxen
+ {id:'a4',d3:'hart:silber-klar',t:'wobbler',foto:1},{id:'a8',d3:'gummi:rotauge',t:'shad',foto:1},{id:'nmy8yxiqi',d3:'gummi:jiggar',t:'shad'},{id:'nmy8yyyvt',d3:'gummi:egli',t:'shad'},{id:'nmy8z2eds',d3:'gummi:realrider',t:'curl'},{id:'nmy8z41dl',d3:'hart:jerk-gold',t:'shad'},{id:'nmy8z85dn',d3:'gummi:goldencurl',t:'curl'},{id:'nmy8z9efv',d3:'gummi:bull-rot',t:'shad'},{id:'nmy8zadn7',d3:'gummi:bull-braun',t:'shad'}];
 // Farben von oben (0) nach unten (1), dazu Streifen und Flosse
 const FARBE={'trn190:S-20':{v:[[0,'#06231d'],[.1,'#0f4a39'],[.2,'#1f7f58'],[.36,'#3aa670'],[.43,'#9dbb45'],[.49,'#f0c52c'],[.57,'#f4dc62'],[.64,'#f3efcf'],[.83,'#e6e2c2']],keel:'#f2602a',akz:'#f2602a',kamm:0x0a3529,innen:0x0b2a22,bar:'rgba(28,38,40,.86)',fin:'#f58a5e',ray:'rgba(214,84,38,.75)'},
  'trn130:S-39':{natur:1,v:[[0,'#15181a'],[.1,'#2a2f30'],[.22,'#454d47'],[.33,'#62733f'],[.44,'#8fae34'],[.56,'#b3cb3d'],[.67,'#b9c65c'],[.76,'#c9c99a']],keel:'#f4f1e8',akz:'#ee7a34',kamm:0x1a1e20,innen:0x15191a,fin:'#f6a27c',ray:'rgba(222,112,62,.7)'},
