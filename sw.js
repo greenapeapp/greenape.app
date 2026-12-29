@@ -1,9 +1,9 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-29-14';
+const VERSION = '2026-12-29-16';
 const CACHE = 'greenape-app-' + VERSION;
 
-const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'tiefen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'gelaende.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'tiefen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'gelaende.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js',
@@ -55,7 +55,19 @@ self.addEventListener('message', e => { if (e.data === 'neue-version') self.skip
 // Tippen auf eine Meldung des Handys öffnet die App
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l[0] ? l[0].focus() : self.clients.openWindow('./')));
+  const t = e.notification.data?.termin;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
+    if (!l[0]) return self.clients.openWindow(t ? './?termin=' + encodeURIComponent(t) : './');
+    if (t) l[0].postMessage({ termin: t });
+    return l[0].focus();
+  }));
+});
+
+// Meldung von der Zwischenstelle, kommt auch bei geschlossener App. Das iPhone verlangt, dass jede angezeigt wird
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(m.titel || 'greenape', { body: m.text || 'Es gibt etwas Neues bei den Reservationen.', tag: 'res-' + (m.termin || ''), renotify: true, icon: 'icons/icon-192.png', lang: 'de-CH', data: { termin: m.termin } }));
 });
 
 self.addEventListener('fetch', e => {

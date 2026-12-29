@@ -143,13 +143,14 @@ const HART={
  'jerk-gold':{o:[[0,-2],[5,-7],[11,-10.8],[23,-15.4],[35,-16.6],[50,-15],[68,-10.7],[87,-5.8],[100,-3]],u:[[0,2],[5,4.4],[14,9.4],[26,14.2],[40,15.4],[55,11],[68,6.4],[83,3.8],[100,3]],d:[[0,2],[6,6],[18,9.4],[36,10],[60,7.2],[82,4.4],[100,2.6]],l:2.5,saat:73,rau:.12,nf:'#15100c',hf:'#1a120c',augen:[[14.7,.46,3.9,'#e0281e','#140a08',.5]],haken:[[41,1.15],[97,1.1,1]],mal(P){P.grad([[0,'#0b0807'],[.5,'#120d0b'],[.7,'#17100c'],[.745,'#6e3c10'],[.79,'#d98a1e'],[1,'#ee9a24']]);const gold=(q,t0,t1,w,ne=0)=>{for(let i=0;i<420;i++){const s=P.zf(),r=(P.zf()+P.zf()-1)*w;P.oval(q+r+ne*s,mix(t0,t1,s),.22+.3*P.zf(),.3+.3*P.zf(),['#f2d24a','#c99a24','#fff0a0','#8a6a18'][i%4])}};gold(33,.1,.62,1.6);gold(46,.1,.6,1.7);gold(63,.16,.52,1.4,-3);gold(57,.12,.52,1.4,3);gold(75,.18,.5,1.3);gold(89,.26,.56,1);P.kieme(25,.2,.84,'rgba(120,112,104,.7)',.6,5)}}};
 function hart(T,h,d3){const k=d3.split(':')[1],F=HART[k],s=F.l/100,x0=F.lipp?1.24:1.36,g=new T.Group(),K=koerper(T,h,d3,F,s,x0);g.userData.seg=[];g.add(K.g);const{X,Y}=K;
  // Zugöse vorne, beim lippenlosen Wobbler auf dem Rücken
- if(F.ruecken)g.add(reif(T,X(24),Y(F.O(24))+.03,.045));else g.add(reif(T,X(F.maul?1:-1)+.045,Y((F.O(0)+F.U(0))/2-(F.maul?1:0)),.042));
+ if(F.ruecken){const q=F.ruecken>1?F.ruecken:24;g.add(reif(T,X(q),Y(F.O(q))+.03,.045))}else g.add(reif(T,X(F.maul?1:-1)+.045,Y((F.O(0)+F.U(0))/2-(F.maul?1:0)),.042));
  if(F.lipp){const[a,b,l,br,win,form,rauch]=F.lipp;g.add(schaufel(T,X(a)-.03,Y(b)+.02,l,br*(form?1.15:1),win,form,rauch?new T.MeshPhysicalMaterial({color:0x3c3a38,transparent:true,opacity:.55,roughness:.06,clearcoat:1,side:2}):null))}
- for(const[x,gr,hinten]of F.haken||[]){if(!hinten){g.add(drilling(T,h,X(x),Y(F.U(x)),gr));continue}const S=new T.Group();S.position.set(X(100),Y(0),0);g.add(S);g.userData.seg.push(S);S.add(reif(T,-.03,0,.036));S.add(drilling(T,h,-.06,.01,gr,undefined,-1.05))}
+ for(const[x,gr,hinten,df]of F.haken||[]){if(!hinten){g.add(drilling(T,h,X(x),Y(F.U(x)),gr,df));continue}const S=new T.Group();S.position.set(X(100),Y(0),0);g.add(S);g.userData.seg.push(S);S.add(reif(T,-.03,0,.036));S.add(drilling(T,h,-.06,.01,gr,df,-1.05))}
  // Popper: Drilling hinten mit Federn
  if(F.feder){const S=new T.Group();S.position.set(X(100),Y(0),0);g.add(S);g.userData.seg.push(S);S.add(reif(T,-.03,0,.036));S.add(drilling(T,h,-.06,.01,.8,undefined,-1.25));S.add(straenge(T,{von:[-.14,.0],n:120,l:.72,r0:.012,auf:.13,schwer:.05,f:F.feder,d:.0065,spitz:.85,kraus:.02,saat:8,glanz:.7}));const w=rohr(T,[[-.1,0],[-.15,0],[-.2,0]],.026,h.MT(0xb02a24,{roughness:.5}),8);S.add(w)}
  // Zwei Propeller auf einer Welle hinter dem Körper
  if(F.turbo){const tq=()=>new T.MeshPhysicalMaterial({color:0x1fa08e,transparent:true,opacity:.72,roughness:.08,clearcoat:1,side:2});g.add(rohr(T,[[X(98),Y(0),0],[X(110),Y(0),0],[X(132),Y(0),0]],.014,stahl(T),8));for(const[q,dr]of[[106,.5],[120,1.5]]){const S=new T.Group();S.position.set(X(q),Y(0),0);const n=new T.Mesh(new T.CylinderGeometry(.075,.085,.12,20),new T.MeshPhysicalMaterial({color:0x2a4a50,transparent:true,opacity:.8,roughness:.1,clearcoat:1}));n.rotation.z=Math.PI/2;S.add(n);for(const v of[1,-1]){const G=new T.Group(),b=platte(T,[[-.05,.04],[-.1,.17],[-.06,.3],[.05,.3],[.09,.17],[.05,.04]],.016,tq());b.rotation.y=.7*v;G.add(b);if(v<0)G.rotation.x=Math.PI;S.add(G)}S.rotation.x=dr;g.add(S)}const S=new T.Group();S.position.set(X(132),Y(0),0);S.add(drilling(T,h,-.01,.0,.85,undefined,-1.1));g.add(S);g.userData.seg.push(S)}
+ F.extra?.(T,h,g,K);
  return g}
 /* ---------- Frösche: weicher Hohlkörper, Doppelhaken am Bauch, Fransen als Beine ---------- */
 const FROB={o:[[0,-3],[4,-7],[14,-12],[30,-16.5],[50,-18],[70,-16.5],[88,-11.5],[100,-7]],u:[[0,4],[4,7.4],[14,11.5],[32,15.5],[55,16.5],[75,14],[90,10],[100,7]],d:[[0,4],[4,8],[14,14.5],[24,19],[38,21],[60,20.5],[78,17],[92,13],[100,10]]};
@@ -385,4 +386,6 @@ const SOND={
 // Alle Köder gleich breit und in der Mitte zeigen, damit kleine Jigs nicht verloren wirken
 const mittig=f=>(T,h,d3)=>{const i=f(T,h,d3),b=new T.Box3().setFromObject(i),k=clamp(Math.min(3.3/(b.max.x-b.min.x),1.75/(b.max.y-b.min.y)),.75,1.5),g=new T.Group();i.scale.setScalar(k);i.position.x=-(b.max.x+b.min.x)/2*k;i.position.y=clamp(-(b.max.y+b.min.y)/2*k,-.3,.12);g.add(i);g.userData.seg=i.userData.seg;return g};
 const FA={},ein=(b,O)=>Object.keys(O).forEach(k=>FA[b+':'+k]=1);ein('hart',HART);ein('frosch',FROSCH);ein('haar',HAAR);ein('sond',SOND);ein('gummi',GUMMI);
-dazu({gummi:mittig(gummi),hart:mittig(hart),frosch:mittig(frosch),haar:mittig(haar),sond:mittig((T,h,d3)=>SOND[d3.split(':')[1]](T,h,d3))},FA)})();
+dazu({gummi:mittig(gummi),hart:mittig(hart),frosch:mittig(frosch),haar:mittig(haar),sond:mittig((T,h,d3)=>SOND[d3.split(':')[1]](T,h,d3))},FA);
+// Bausteine für koeder3d3.js
+KOEDER3D.teil={HART,GUMMI,SOND,koerper,drilling,straenge,schlauch,senk,lauf,platte,rohr,reif,stahl,folie,HOLO,POP,SWI,mix}})();

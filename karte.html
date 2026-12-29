@@ -183,11 +183,13 @@ if(!GAST)try{const o=JSON.parse(localStorage.getItem(SKEY));if(o?.tag&&Array.isA
 const luecke=(a,b)=>b[0]-a[0]>90&&Math.hypot(b[1]-a[1],b[2]-a[2])>80,stueck=(a,b)=>Math.hypot(b[1]-a[1],b[2]-a[2]);
 function lang(p){let m=0;for(let i=1;i<p.length;i++)m+=stueck(p[i-1],p[i]);return m}spurM=lang(spur.p);
 function neuerTag(){if(spur.tag===heute())return;const s=spur;spur={tag:heute(),p:[]};spurM=0;if(!GAST)ablegen(s);zeig();neu()}
-function spurPunkt(e,n,g,v,t){neuerTag();if(g>40||v>14||!nahe(e,n,40))return;const a=spur.p.at(-1),b=[Math.round(t/1000),Math.round(e),Math.round(n)];
- if(a){const d=stueck(a,b);if(d<Math.max(8,g*.5))return;if(d/Math.max(1,b[0]-a[0])>20)return;spurM+=d}spur.p.push(b);try{localStorage.setItem(SKEY,JSON.stringify(spur))}catch(e){}}
-// Android-App: War die Seite zwischendurch beendet, die gespeicherten Punkte von heute nachtragen. NKEY = bis wann schon gezeichnet
+// Hängt einen Punkt an, wenn er brauchbar ist und weit genug weg. Gibt die Strecke dazu zurück oder -1
+function haengAn(P,e,n,g,v,t){if(g>40||v>14||!nahe(e,n,40))return-1;const a=P.at(-1),b=[Math.round(t/1000),Math.round(e),Math.round(n)];let d=0;if(a){d=stueck(a,b);if(b[0]<=a[0]||d<Math.max(8,g*.5)||d/(b[0]-a[0])>20)return-1}P.push(b);return d}
+function spurPunkt(e,n,g,v,t){neuerTag();const d=haengAn(spur.p,e,n,g,v,t);if(d<0)return;spurM+=d;try{localStorage.setItem(SKEY,JSON.stringify(spur))}catch(e){}}
+// Android-App: War die Seite zwischendurch beendet oder hat die App von selbst aufgezeichnet, die gespeicherten Punkte nachtragen, auch von früheren Tagen. Die Hülle rechnet daraus das Benzin (nachfahrt). NKEY = bis wann schon gezeichnet
 const NKEY='greenape-nativ';function nativMerk(){if(window.NATIV&&!GAST)try{localStorage.setItem(NKEY,Date.now())}catch(e){}}
-function nativHol(){if(!window.NATIV||GAST||!window.nativNach)return;let t=0;try{t=+localStorage.getItem(NKEY)||0}catch(e){}if(t)for(const p of nativNach(Math.max(t,new Date().setHours(0,0,0,0)))){const[e,n]=lv95(p.la,p.lo);spurPunkt(e,n,p.g,p.v,p.t)}nativMerk();zeig();neu()}
+function nativHol(){if(!window.NATIV||GAST||!window.nativNach)return;let t=0;try{t=+localStorage.getItem(NKEY)||0}catch(e){}const F=new Map,B=[],h0=new Date().setHours(0,0,0,0);if(t)for(const p of nativNach(t)){const[e,n]=lv95(p.la,p.lo);if(p.t>=h0)spurPunkt(e,n,p.g,p.v,p.t);else{const d=new Date(p.t),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(!F.has(k))F.set(k,[]);F.get(k).push([e,n,p.g,p.v,p.t])}if(p.g<=40&&nahe(e,n,40)&&!(p.t-B.at(-1)?.t<1e4))B.push({e,n,v:p.v,t:p.t})}
+ nativMerk();if(B.length)parent.postMessage({app:'greenape',k:'nachfahrt',p:B},'*');if(F.size)tageBereit.then(()=>{for(const[tag,L]of F){const a=tage.get(tag);if(a&&!mein(a))continue;const s={...a,tag,p:[...(a?.p||[])],...(KU&&{u:KU})};for(const x of L)haengAn(s.p,...x);if(s.p.length>(a?.p.length||1)){tage.set(tag,s);tdbTun('readwrite',o=>o.put(s)).catch(e=>console.warn('Fahrten',e))}}tageZeig();parent.postMessage({app:'greenape',k:'fahrten'},'*')});zeig();neu()}
 // Abgleich mit dem Konto: Die Hülle ruft das auf (faSync), sie allein kennt den Server. Gelöschte Tage merkt sich SWEG, bis sie auch online weg sind
 const SWEG='greenape-spurweg';let wegT={};if(!GAST)try{wegT=JSON.parse(localStorage.getItem(SWEG))||{}}catch(e){}
 const wegSp=()=>{try{localStorage.setItem(SWEG,JSON.stringify(wegT))}catch(e){}},spurSp=()=>{try{localStorage.setItem(SKEY,JSON.stringify(spur))}catch(e){}},wegMerk=(t,s)=>{if(!GAST&&s?.on){wegT[t]=s.u||KU;wegSp()}if(!GAST)parent.postMessage({app:'greenape',k:'fahrten'},'*')};
