@@ -50,7 +50,7 @@ body:has(#kwarn:not([hidden])) #meld{top:calc(104px + env(safe-area-inset-top))!
 #inf{padding:8px 16px 0;font-size:14px;color:var(--dim)}
 #act{display:flex;gap:8px;padding:10px 16px}#act button{min-height:50px}#act button:not(#kdel){padding:0 12px}#act .cta{flex:1 0 auto}@media(max-width:480px){#act{gap:6px;padding-inline:12px}#act button:not(#kdel){padding:0 9px;font-size:15px}#act .cta:not(#kdel){font-size:21px}}#kdel{padding:0 13px}#kkop{display:flex;align-items:center;gap:7px}@media(max-width:480px){#kkop span{display:none}}@media(max-width:380px){#act#act{gap:5px;padding-inline:8px}#act#act button{padding:0 7px;font-size:14px;white-space:nowrap}#act#act .cta{font-size:19px}}button.rot{border-color:var(--hot);color:var(--hot)}
 #strip{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px}#strip button{flex:none;width:88px;height:58px;padding:0;display:grid;grid-template-rows:38px 16px;justify-items:center;font-size:13px;line-height:15px;overflow:hidden}#strip img{width:82px;height:38px;object-fit:contain}#strip span{max-width:100%;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#strip [aria-pressed=true]{border:2px solid var(--gt);background:var(--sel)}
-@media(min-width:900px){#stats,#act,#inf{width:100%;max-width:820px;margin-inline:auto}#title{text-align:center}#crewf,#strip{justify-content:center}}@media(max-height:680px){#inf{display:none}}
+.gsp{position:relative}.gsp>*{opacity:.38;filter:grayscale(1)}.gsp::after{content:'';position:absolute;left:50%;top:22px;width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/18px no-repeat}.fach .gsp::after{top:38px}@media(min-width:900px){#stats,#act,#inf{width:100%;max-width:820px;margin-inline:auto}#title{text-align:center}#crewf,#strip{justify-content:center}}@media(max-height:680px){#inf{display:none}}
 </style>
 <section id="koeder" aria-label="Köder auswählen" hidden>
 <div id="kt"><div id="crewf"></div><button id="snd">Sound</button></div>
@@ -237,45 +237,47 @@ be|gummi:aal|Savage Gear Real Eel Black|curl|20|40|H|16181c|cdd4d8|Aal|0|0|0
 be|gummi:egli-twister|Egli Twister|curl|19|30|H|666a24|b4883a||0|0|0
 be|sond:beamgross|Beam Tackle gross|shad|29|50|H|14120f|d8842a|Streamer|1|0|0
 be|sond:eyebuzzer|Eye Buzzer «Flüger»|loeffel|17|21|H|d9a935|e8601c|Buzzer|1|0|1
-|gummi:jiggar|Jiggar Ru.|shad|25|115|H|26170c|cdcb6e||0|0|0
-|gummi:egli|SG Egli|shad|18|115|H|25190e|ad760d||0|0|0
-|gummi:realrider|Stucki Realrider|curl|18|65|H|483a33|bf947d||0|0|0
-|hart:jerk-gold|Westin Swim|shad|10|55|H|31231b|2f1c0f|Jerkbait|0|0|1
-|gummi:goldencurl|Westin Goldencurl|curl|22|18|H|492710|f2c36b||0|0|0
-|gummi:bull-rot|Westin Bullteez|shad|18|60|H|624924|2f180f||0|0|0
-|gummi:bull-braun|Westin Bullteez brown|shad|18|75|H|4b2517|331a10||0|0|0
-|hart:tail-gold|Westin Swim Tail gold-weiss|wobbler|10|34|H|b07a3a|e6dccb|Jerkbait|0|0|0
-|hart:guppie-gruen|Strike Pro Guppie Jr grün-rosa|wobbler|11|70|H|1f8f5e|e39a78|Jerkbait|0|0|0
-|hart:tail-grau|Westin Swim Tail grau-gold|wobbler|10|34|H|4a4c52|b8a878|Jerkbait|0|0|0
-|hart:jerk-rotauge|Jerkbait Rotauge|wobbler|12|50|H|1c2326|a9c0c6|Jerkbait|0|0|0
-|hart:jerk-gruen|Jerkbait leuchtgrün|wobbler|10|40|H|17a03c|b6e02a|Jerkbait|0|0|0
-|hart:jerk-tiger|Jerkbait orange Tiger|wobbler|11|45|H|e8481c|f0a51c|Jerkbait|0|0|0
-|hart:swim-egli-hell|Westin Swim Egli hell|wobbler|10|34|H|7d7a1e|ecc9b4|Jerkbait|0|0|0
-|hart:jerk-schwarzkopf|Jerkbait gelb-orange, schwarzer Kopf|wobbler|10|40|H|e8701c|d8cc1e|Jerkbait|0|0|0
-|hart:jerk-blau|Jerkbait blau-silber|wobbler|11|45|H|15181c|3f9db4|Jerkbait|0|0|0
-|hart:swim-goldstreif|Westin Swim gold-schwarz|wobbler|10|34|H|17150f|c09a3a|Jerkbait|0|0|0
-|hart:propeller-silber|Propellerköder silber, gelber Kopf|wobbler|10|30|H|3a4244|c9cbc6|Propellerköder|1|0|0
-|hart:popper-schwarz|Popper schwarz-silber|wobbler|9|30|H|101010|dcd6c4|Popper|1|0|0
-|hart:swim-tuerkis|Westin Swim blau-türkis|wobbler|12|53|H|1c3f5c|7fb0ae|Jerkbait|0|0|0
-|hart:walker-tuerkis|Berkley Dex Mullet Walker türkis|wobbler|12|29|H|1c86b8|4fd09a|Stickbait|1|0|0
-|hart:jerk-dunkelrot|Jerkbait dunkelrot-schwarz|wobbler|12|45|H|120d0c|5a2420|Jerkbait|0|0|0
-|gummi:teez-egli|Westin ShadTeez Egli|shad|18|65|H|7c7a1c|e04a28||0|0|0
-|gummi:flossen-braun|Gummifisch goldbraun mit Flossen|shad|24|120|H|5c4420|c08a34||0|0|0
-|gummi:segment-blau|Gummifisch schwarz-blau|shad|20|75|H|0f1114|1f6f92||0|0|0
-|sond:fell-egli|Fellköder braun-orange, Eglikopf|shad|25|60|H|3b3322|d9823a|Streamer|1|0|0
-|gummi:klar-blau|Nays VNM 43 C-12|shad|10.9|23.2|H|5279b8|c9c6a6||0|0|0
-|gummi:glitzer-orange|Gummifisch gelb-orange Glitzer|shad|18|55|H|c3b23a|e2582e||0|0|0
-|gummi:schwarz-weiss|Gummifisch schwarz-weiss|shad|18|55|H|23292a|e4e4e0||0|0|0`;
+b1|gummi:jiggar|Jiggar Ru.|shad|25|115|H|26170c|cdcb6e||0|0|0
+b1|gummi:egli|SG Egli|shad|18|115|H|25190e|ad760d||0|0|0
+b1|gummi:realrider|Stucki Realrider|curl|18|65|H|483a33|bf947d||0|0|0
+lh|hart:jerk-gold|Westin Swim|shad|10|55|H|31231b|2f1c0f|Jerkbait|0|0|1
+lg|gummi:goldencurl|Westin Goldencurl|curl|22|18|H|492710|f2c36b||0|0|0
+lg|gummi:bull-rot|Westin Bullteez|shad|18|60|H|624924|2f180f||0|0|0
+lg|gummi:bull-braun|Westin Bullteez brown|shad|18|75|H|4b2517|331a10||0|0|0
+l3|hart:tail-gold|Westin Swim Tail gold-weiss|wobbler|10|34|H|b07a3a|e6dccb|Jerkbait|0|0|0
+l3|hart:guppie-gruen|Strike Pro Guppie Jr grün-rosa|wobbler|11|70|H|1f8f5e|e39a78|Jerkbait|0|0|0
+l3|hart:tail-grau|Westin Swim Tail grau-gold|wobbler|10|34|H|4a4c52|b8a878|Jerkbait|0|0|0
+l3|hart:jerk-rotauge|Jerkbait Rotauge|wobbler|12|50|H|1c2326|a9c0c6|Jerkbait|0|0|0
+l3|hart:jerk-gruen|Jerkbait leuchtgrün|wobbler|10|40|H|17a03c|b6e02a|Jerkbait|0|0|0
+l3|hart:jerk-tiger|Jerkbait orange Tiger|wobbler|11|45|H|e8481c|f0a51c|Jerkbait|0|0|0
+l3|hart:swim-egli-hell|Westin Swim Egli hell|wobbler|10|34|H|7d7a1e|ecc9b4|Jerkbait|0|0|0
+l3|hart:jerk-schwarzkopf|Jerkbait gelb-orange, schwarzer Kopf|wobbler|10|40|H|e8701c|d8cc1e|Jerkbait|0|0|0
+l3|hart:jerk-blau|Jerkbait blau-silber|wobbler|11|45|H|15181c|3f9db4|Jerkbait|0|0|0
+l3|hart:swim-goldstreif|Westin Swim gold-schwarz|wobbler|10|34|H|17150f|c09a3a|Jerkbait|0|0|0
+l3|hart:propeller-silber|Propellerköder silber, gelber Kopf|wobbler|10|30|H|3a4244|c9cbc6|Propellerköder|1|0|0
+l3|hart:popper-schwarz|Popper schwarz-silber|wobbler|9|30|H|101010|dcd6c4|Popper|1|0|0
+l3|hart:swim-tuerkis|Westin Swim blau-türkis|wobbler|12|53|H|1c3f5c|7fb0ae|Jerkbait|0|0|0
+l3|hart:walker-tuerkis|Berkley Dex Mullet Walker türkis|wobbler|12|29|H|1c86b8|4fd09a|Stickbait|1|0|0
+l3|hart:jerk-dunkelrot|Jerkbait dunkelrot-schwarz|wobbler|12|45|H|120d0c|5a2420|Jerkbait|0|0|0
+lr|gummi:teez-egli|Westin ShadTeez Egli|shad|18|65|H|7c7a1c|e04a28||0|0|0
+lr|gummi:flossen-braun|Gummifisch goldbraun mit Flossen|shad|24|120|H|5c4420|c08a34||0|0|0
+lr|gummi:segment-blau|Gummifisch schwarz-blau|shad|20|75|H|0f1114|1f6f92||0|0|0
+lr|sond:fell-egli|Fellköder braun-orange, Eglikopf|shad|25|60|H|3b3322|d9823a|Streamer|1|0|0
+le|gummi:klar-blau|Nays VNM 43 C-12|shad|10.9|23.2|H|5279b8|c9c6a6||0|0|0
+le|gummi:glitzer-orange|Gummifisch gelb-orange Glitzer|shad|18|55|H|c3b23a|e2582e||0|0|0
+le|gummi:schwarz-weiss|Gummifisch schwarz-weiss|shad|18|55|H|23292a|e4e4e0||0|0|0`;
 // Gast: eigener Betrieb mit Beispieldaten, ohne Firebase. Liest keine Daten der Crew und speichert nichts (GKEY gilt bis zum Schliessen der App)
 const GKEY='greenape-gast';let GAST=false;try{GAST=sessionStorage.getItem(GKEY)==='1'}catch(e){}
 const KEY='greenape-entwurf2',copy=o=>JSON.parse(JSON.stringify(o));let D=copy(START),geladen=false;const ok=o=>o&&Array.isArray(o.lures)&&Array.isArray(o.slots)&&o.crew;
 if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY)),v=JSON.parse(localStorage.getItem('greenape-entwurf1'));if(ok(o)){D={...D,...o};geladen=true}else if(v?.crew)D.crew=v.crew}catch(e){}const FGAST=[{kopf:5,haar:3,bart:1,mund:1,top:2,hand:4,haut:'#f0bd95',auge:'#6f93a8',haarc:'#96522a',hutc:'#3a3d45',jacke:'#17191d',weste:'#15181b',hose:'#2b586e'},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,hand:5,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#3a3d45',jacke:'#20242e',weste:'#15181b',hose:'#15181b'},{kopf:4,bart:3,brille:2,ohr:1,top:1,hand:3,haut:'#f0bd95',haarc:'#33241b',hutc:'#6b6845',jacke:'#1c2438',weste:'#15181b',hose:'#776d5b'}];if(GAST){const f=(id,w,l,a,cm,g,tf,tage,la,lo)=>({id,w,l,ln:START.lures.find(x=>x.id===l).n,f:a,cm,g,tf,tr:'klar',z:Date.now()-tage*864e5,x:'Beispiel für Gäste',la,lo});
  // Alle Köder der Crew als feste Liste (Wunsch des Besitzers vom 29.12.2026), Stand von diesem Tag, ohne Fotos. Der Gast liest nie die echte Liste
  {const n=(id,x)=>Object.assign(D.lures.find(l=>l.id===id),x);n('a1',{n:'Nays TRN 190 S-20',d3:'trn190:S-20'});n('a3',{c1:'#13212e',c2:'#166da1',d3:'fisch:otus'});n('a9',{d3:'spange:gold'});n('a4',{cm:14,g:40,c1:'#829eae',c2:'#2d1d14',d3:'hart:silber-klar'});n('a8',{t:'shad',cm:25,g:110,c1:'#1e1b1a',c2:'#e7dad5',w:.363,d3:'gummi:rotauge'});
-  const k=KOEDER3D.finde('https://fischen.ch/x/A887654008'),w={m:0,kV:0};D.lures.splice(1,0,{id:'x1',o:0,n:k.n,t:k.t,cm:k.cm,g:k.g,c1:k.c1,c2:k.c2,m:1,f:k.f,kD:k.kD,kV:k.kV,w:0,i:k.i,d3:k.d3},{id:'x2',o:1,n:'Regenbogenforelle',t:'shad',cm:40,g:120,c1:'#8a8a1e',c2:'#f08a1c',f:'Hecht',kD:2,...w,w:.396,d3:'fisch:forelle'},{id:'x3',o:1,n:'Savage Gear Flake',t:'shad',cm:25,g:120,c1:'#435f80',c2:'#c9ced6',f:'Hecht',kD:1.25,...w,w:.396,d3:'fisch:flake'},{id:'x4',o:2,n:'Perlmutt-Spange klein',t:'loeffel',cm:8,g:5,c1:'#755140',c2:'#383725',f:'Forelle',kD:.32,...w,w:.043,d3:'spange:braun'},{id:'x5',o:2,n:'Perlmutspange 44',t:'loeffel',cm:10,g:10,c1:'#dba0a0',c2:'#f2e9c0',f:'Forelle',kD:.4,...w,w:.086,d3:'spange:rosa'});D.slots[4]='x5';
-  D.boxes=[['b0','Box 1',0,'#4dff7c'],['b1','Schleppköder',1,'#4dff7c'],['b2','Box 1',2,'#4dff7c'],['bt','Topwater',0,'#3da5ff'],['bp','Perch',0,'#f0c93c'],['bh','mit Haaren',0,'#c06bff'],['bw','Wobbler 10-15 cm',0,'#ff7a3c'],['bl','Lucky Pointer',0,'#4dff7c'],['be','Hecht 1',0,'#3da5ff']].map(([id,n,o,c])=>({id,n,o,c}));
+  const k=KOEDER3D.finde('https://fischen.ch/x/A887654008'),w={m:0,kV:0};D.lures.splice(1,0,{id:'x1',o:0,n:k.n,t:k.t,cm:k.cm,g:k.g,c1:k.c1,c2:k.c2,m:1,f:k.f,kD:k.kD,kV:k.kV,w:0,i:k.i,d3:k.d3},{id:'x2',o:1,n:'Regenbogenforelle',t:'shad',cm:40,g:120,c1:'#8a8a1e',c2:'#f08a1c',f:'Hecht',kD:2,...w,w:.396,d3:'fisch:forelle'},{id:'x3',o:1,n:'Savage Gear Flake',t:'shad',cm:25,g:120,c1:'#435f80',c2:'#c9ced6',f:'Hecht',kD:1.25,...w,w:.396,d3:'fisch:flake'},{id:'x4',o:2,n:'Perlmutt-Spange klein',t:'loeffel',cm:8,g:5,c1:'#755140',c2:'#383725',f:'Forelle',kD:.32,...w,w:.043,d3:'spange:braun'},{id:'x5',o:2,n:'Perlmutspange 44',t:'loeffel',cm:10,g:10,c1:'#dba0a0',c2:'#f2e9c0',f:'Forelle',kD:.4,...w,w:.086,d3:'spange:rosa'});D.slots[4]='x5';D.crew=['Tim','Luki','Mäthe','Boot'];n('a4',{b:'lw'});n('x4',{b:'pp'});n('x5',{b:'pp'});
+  D.boxes=[['b0','einzeln',0,'#4dff7c'],['be','Hecht 1',0,'#c9d3d2'],['bt','Topwater',0,'#3da5ff'],['bp','Perch',0,'#f0c93c'],['bh','Chatterbait',0,'#c06bff'],['bw','Wobbler 10-15 cm',0,'#ff7a3c'],['bl','Lucky Pointer Box',0,'#3da5ff'],['b1','Schleppköder',1,'#4dff7c'],['lh','Hardbaits',1,'#ff7a3c'],['lg','Gummifisch Divers',1,'#3da5ff'],['lw','Wobbler',1,'#c06bff'],['l3','30–60 gr',1,'#ff7a3c'],['lr','Gummifisch gross',1,'#3da5ff'],['le','Einzeln',1,'#f0c93c'],['b2','Box 1',2,'#4dff7c'],['pp','Perlmutspangen',3,'#ff7a3c'],['pg','Hechtköder Gigantisch',3,'#4dff7c'],['ph','Hegene',3,'#f0c93c']].map(([id,n,o,c])=>({id,n,o,c}));
   // Box|Modell|Name|Typ|cm|g|Zielfisch|Rücken|Bauch|Kategorie|nur Werfen|taucht|Metall
-  GKOED.trim().split('\n').forEach((z,i)=>{const [b,d3,n,t,cm,g,f,c1,c2,kat,wz,kV,m]=z.split('|');D.lures.push({id:'y'+i,b:b||'b1',o:b?0:1,n,t,cm:+cm,g:+g,f:f==='B'?'Barsch':'Hecht',c1:'#'+c1,c2:'#'+c2,m:+m,kD:cm*.05,kV:kV==='1'?.08:+kV,w:t==='wobbler'?0:g>0?g*.0033:cm*.0066,...(d3&&{d3}),...(kat&&{kat}),...(wz==='1'&&{wz:1})})})}
+  GKOED.trim().split('\n').forEach((z,i)=>{const [b,d3,n,t,cm,g,f,c1,c2,kat,wz,kV,m]=z.split('|');D.lures.push({id:'y'+i,b,n,t,cm:+cm,g:+g,f:f==='B'?'Barsch':'Hecht',c1:'#'+c1,c2:'#'+c2,m:+m,kD:cm*.05,kV:kV==='1'?.08:+kV,w:t==='wobbler'?0:g>0?g*.0033:cm*.0066,...(d3&&{d3}),...(kat&&{kat}),...(wz==='1'&&{wz:1})})});
+  // Zwei reine Beispielköder gibt es bei der Crew nicht
+  D.lures=D.lures.filter(l=>l.id!=='a2'&&l.id!=='a7');D.slots[1]=D.lures.find(l=>l.d3==='gummi:ubs').id}
  D.fig=copy(FGAST);
  D.fang=[f('g1','p0','a1','Hecht',82,3900,6,2,47.21903,8.90427),f('g2','p1','a3','Hecht',67,2100,4.5,5,47.21903,8.899),f('g3','p2','a5','Forelle',41,720,9,9,47.21903,8.908)]}
 if(!GAST&&ok(window.claude?.hot?.data))D={...D,...window.claude.hot.data};window.claude?.hot?.snapshot?.(()=>D);
@@ -294,8 +296,8 @@ function norm(){// Sechs Ruten. Die zwei früheren Plätze am Heck bleiben im Ab
  if(!Array.isArray(D.fang))D.fang=[];D.tief=[0,1,2,3,4].map(i=>D.tief?.[i]||null);if(!Array.isArray(D.pid))D.pid=D.crew.map((_,i)=>'p'+i);while(D.pid.length<D.crew.length)D.pid.push('p'+Date.now().toString(36));D.notes.forEach((n,i)=>{if(!n.id)n.id='n'+(Date.now()+i).toString(36)});if(D.filter>=D.crew.length)D.filter=-1;
  D.crew.forEach((_,i)=>{if(!D.boxes.some(b=>b.o===i)){let id='b'+D.pid[i].slice(1);while(D.boxes.some(b=>b.id===id))id+='x';D.boxes.push({id,n:'Box 1',o:i,c:'#4dff7c'})}});
  for(const l of D.lures){const b=D.boxes.find(b=>b.id===l.b)||D.boxes.find(b=>b.o===l.o)||D.boxes[0];l.b=b.id;l.o=b.o}if(!D.boxes.some(b=>b.id===D.box))D.box=null;if(!(D.who>=0))D.who=0}norm();
-// Der Gast sieht höchstens 5 Köder pro Box (Wunsch des Besitzers), was an den Ruten ist, zuerst. b.zn = so viele hat die Box wirklich
-const GMAX=5,gAlle=D.lures.length;if(GAST){const an=l=>D.slots.includes(l.id)||D.tief.includes(l.id)||D.fang.some(f=>f.l===l.id),z=new Set;for(const b of D.boxes){const Q=D.lures.filter(l=>l.b===b.id);b.zn=Q.length;[...Q.filter(an),...Q.filter(l=>!an(l))].slice(0,GMAX).forEach(l=>z.add(l))}D.lures=D.lures.filter(l=>z.has(l))}
+// Beim Gast sind pro Box 5 Köder offen (Wunsch des Besitzers), was an den Ruten ist, zuerst. Die anderen stehen in GSP und erscheinen nur als gesperrte Bilder (gMit). b.zn = so viele hat die Box wirklich
+const GMAX=5,gAlle=D.lures.length;let GSP=[];const gMit=Q=>GAST?D.boxes.flatMap(b=>[...Q.filter(l=>l.b===b.id),...GSP.filter(l=>l.b===b.id&&(D.filter<0||l.o===D.filter&&(!D.box||l.b===D.box)))]):Q,gZu=l=>GSP.includes(l);if(GAST){const an=l=>D.slots.includes(l.id)||D.tief.includes(l.id)||D.fang.some(f=>f.l===l.id),z=new Set;for(const b of D.boxes){const Q=D.lures.filter(l=>l.b===b.id);b.zn=Q.length;[...Q.filter(an),...Q.filter(l=>!an(l))].slice(0,GMAX).forEach(l=>z.add(l))}GSP=D.lures.filter(l=>!z.has(l));D.lures=D.boxes.flatMap(b=>D.lures.filter(l=>l.b===b.id&&z.has(l)))}
 function schreib(){if(GAST)return;const neu=[...new Set([...D.lures.map(l=>l.foto),...[...D.notes,...D.fang].map(n=>n.p)])].filter(f=>istFoto(f)&&!fotoDa.has(fkey(f))),halb=(q,k)=>q.map(o=>fehlt.has(o)&&!o[k]?{...o,[k]:fehlt.get(o)}:o);
  if(neu.length&&fotoOk)fotoDo('readwrite',s=>{neu.forEach(f=>s.put(f,fkey(f)))}).then(()=>{neu.forEach(f=>fotoDa.add(fkey(f)));schreib()},()=>{fotoOk=false;schreib()});
  try{localStorage.setItem(KEY,JSON.stringify({...D,lures:halb(D.lures,'foto'),notes:halb(D.notes,'p'),fang:halb(D.fang,'p')},(k,v)=>istFoto(v)&&fotoDa.has(fkey(v))?fkey(v):v))}catch(e){if(!neu.length||!fotoOk)toast('Speicher voll. Lösche ein paar Fotos.')}}
@@ -546,7 +548,7 @@ if(gl)griffe();
 /* ---------- Köder ---------- */
 const shown=()=>D.lures.filter(l=>D.filter<0||(l.o===D.filter&&(!D.box||l.b===D.box))),wo=l=>{const b=D.boxes.find(b=>b.id===l.b);return b.n+' von '+D.crew[l.o]};
 // Gleiche Köder wie vorher: nur die Markierung ändern, nicht alle Bilder neu aufbauen
-let stripN='';function strip(){const Q=shown(),n=Q.map(x=>tkey(x)+x.n).join('|');if(n===stripN&&$('strip').children.length===Q.length){for(const b of $('strip').children)b.setAttribute('aria-pressed',b.dataset.l===D.sel);return}stripN=n;$('strip').innerHTML=Q.map(x=>`<button data-l="${x.id}" aria-pressed="${x.id===D.sel}"><img src="${thumb(x)}" alt=""><span>${esc(x.n)}</span></button>`).join('')}
+let stripN='';function strip(){const Q=gMit(shown()),n=Q.map(x=>tkey(x)+x.n).join('|');if(n===stripN&&$('strip').children.length===Q.length){for(const b of $('strip').children)b.setAttribute('aria-pressed',b.dataset.l===D.sel);return}stripN=n;$('strip').innerHTML=Q.map(x=>gZu(x)?`<button class="gsp" data-gs aria-label="${esc(x.n)}, für Gäste gesperrt"><img src="${thumb(x)}" alt=""><span>${esc(x.n)}</span></button>`:`<button data-l="${x.id}" aria-pressed="${x.id===D.sel}"><img src="${thumb(x)}" alt=""><span>${esc(x.n)}</span></button>`).join('')}
 function stats(){const l=L(D.sel);if(!l)return;const k=D.slots.indexOf(l.id),r=k>=0?S.rods[k]:{L:30,lead:0},z=depth(l,r);
  $('sub').textContent=art(l)+(k>=0?`, montiert an Rute ${k+1}`:`, in ${wo(l)}`);
  $('stats').innerHTML=[['Lauftiefe',fm(z)+' m',z/25,`${r.L} m Schnur, ${r.lead} g Blei`],['Länge',l.cm+' cm',l.cm/40,l.u&&l.i?'':'geschätzt'],['Gewicht',l.g?l.g+' g':'offen',l.g/120,l.g?l.an?'angenommen':'':'noch eintragen']].map(([a,b,p,c])=>`<div><span class="dim">${a}</span><div class="num">${b}</div><i><b style="width:${clamp(p,0,1)*100}%"></b></i><span class="dim">${c}</span></div>`).join('');
@@ -562,8 +564,8 @@ $('bew').onclick=()=>{const l=L(D.sel),F=l?kFang(l):[];if(!F.length)return;fx('n
  dlg.innerHTML=`<h2>${esc(l.n)}</h2><p>${sterne(F.length)} ${esc(bewT(F))}</p><p class="dim" style="font-size:13px">Sterne nach Fischen im Fangbuch: ${STU.map((k,i)=>`${i+1} ab ${k}`).join(', ')}.</p><div id="kfl">${F.map(x=>`<button class="fg" data-f="${esc(x.id)}">${x.p?`<img src="${esc(x.p)}" alt="">`:'<i></i>'}<span><b class="num">${fPkt(x.f)}${esc(fName(x.f))}${x.cm?` ${x.cm} cm`:''}${x.g?`, ${x.ga?'ca. ':''}${gT(x.g)}`:''}</b><span>${esc(fWer(x))}, ${new Date(x.z).toLocaleDateString('de-CH',{timeZone:'Europe/Zurich',day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')}</div>`;
  dlg.onclick=e=>{const b=e.target.closest('[data-f]'),x=b&&D.fang.find(y=>y.id===b.dataset.f);if(x){dlg.close();zumFang(x)}};dlg.showModal()};
 function koeder(d=0,anim=true){const Q=shown();if(Q.length&&!Q.some(l=>l.id===D.sel))D.sel=Q[0].id;const l=Q.length?L(D.sel):null;
- $('crewf').innerHTML=[-1,...reih()].map(i=>`<button data-f="${i}" aria-pressed="${D.filter===i}">${esc(i<0?'Alle':D.crew[i])} <span style="opacity:.6;font-weight:400;margin-left:3px">${i<0?D.lures.length:D.lures.filter(x=>x.o===i).length}</span></button>`).join('');
- $('boxf').hidden=D.filter<0;$('boxf').innerHTML=D.filter<0?'':[{id:'',n:'Alle Boxen'},...D.boxes.filter(b=>b.o===D.filter)].map(b=>`<button data-x="${b.id}" aria-pressed="${(D.box||'')===b.id}"${b.c?` style="border-left:6px solid ${b.c}"`:''}>${esc(b.n)}</button>`).join('');strip();$('gmx').hidden=!GAST;if(GAST)$('gmx').textContent=`Als Gast siehst du höchstens ${GMAX} Köder pro Box. Die Crew hat insgesamt ${gAlle}.`;
+ $('crewf').innerHTML=[-1,...reih()].map(i=>`<button data-f="${i}" aria-pressed="${D.filter===i}">${esc(i<0?'Alle':D.crew[i])} <span style="opacity:.6;font-weight:400;margin-left:3px">${[...D.lures,...GSP].filter(x=>i<0||x.o===i).length}</span></button>`).join('');
+ $('boxf').hidden=D.filter<0;$('boxf').innerHTML=D.filter<0?'':[{id:'',n:'Alle Boxen'},...D.boxes.filter(b=>b.o===D.filter)].map(b=>`<button data-x="${b.id}" aria-pressed="${(D.box||'')===b.id}"${b.c?` style="border-left:6px solid ${b.c}"`:''}>${esc(b.n)}</button>`).join('');strip();$('gmx').hidden=!GAST;if(GAST)$('gmx').textContent=`Als Gast sind ${GMAX} Köder pro Box offen, die anderen sind gesperrt. Die Crew hat insgesamt ${gAlle}.`;
  for(const b of['mount','edit','prev','next','kdel','kkop'])$(b).disabled=!l;hold.visible=mir.visible=!!l;$('ph').hidden=!l;bewZeig(l);
  if(!l){$('nm').textContent='Leere Box';$('sub').textContent='Mit «+ Neu» den ersten Köder erfassen.';$('stats').innerHTML=$('inf').innerHTML='';return}
  $('nm').textContent=l.n.replace(/-/g,'\u2011');$('ph').hidden=nachb(l);$('ph').textContent=l.foto?'Foto ersetzen':'Platzhalter: Foto aufnehmen';stats();if(anim)show(l,d);const b=$('strip').querySelector('[aria-pressed=true]');if(b)$('strip').scrollLeft=b.offsetLeft-$('strip').offsetLeft-$('strip').clientWidth/2+44}
@@ -574,7 +576,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&kwT)kwSpei
 const step=d=>{const Q=shown(),i=Q.findIndex(l=>l.id===D.sel);if(Q.length)kWahl(Q[(i+d+Q.length)%Q.length].id,d)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('koeder').hidden||dlg.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
-$('crewf').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f!=null){fx('nav');D.filter=+f;D.box=null;save();koeder(1)}};$('boxf').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(x!=null){fx('nav');D.box=x||null;save();koeder(1)}};$('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(b&&b.dataset.l!==D.sel)kWahl(b.dataset.l,1)};
+$('crewf').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f!=null){fx('nav');D.filter=+f;D.box=null;save();koeder(1)}};$('boxf').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(x!=null){fx('nav');D.box=x||null;save();koeder(1)}};const gSag=()=>toast('Dieser Köder ist für Gäste gesperrt. Die Crew sieht alle.');$('strip').onclick=e=>{if(e.target.closest('[data-gs]'))return gSag();const b=e.target.closest('[data-l]');if(b&&b.dataset.l!==D.sel)kWahl(b.dataset.l,1)};
 // Foto: verkleinern und einfarbigen Hintergrund vom Rand her entfernen
 async function photo(file,cut=true){const b=await createImageBitmap(file),k=Math.min(1,560/Math.max(b.width,b.height)),w=b.width*k|0,h=b.height*k|0,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,w,h);let box=[0,0,w,h],hoch=false;
  if(cut){const im=x.getImageData(0,0,w,h),p=im.data,n=w*h,seen=new Uint8Array(n),q=[];
@@ -1150,7 +1152,7 @@ function crew(d=0){const i=D.who=clamp(D.who,0,D.crew.length-1),M=D.lures.filter
  $('cn').textContent=D.crew[i];$('cs').textContent=`${zahl(B.length,'Box','Boxen')}, ${zahl(M.length,'Köder','Köder')}, davon ${out} an der Rute`;const bo=istBoot(i);$('cstage').hidden=false;$('ced').hidden=bo;fit();if(bo){cEd=false;$('cs').textContent+='. Für Köder, die niemandem allein gehören.';zeigBoot(d)}else zeigFigur(d);$('cdel').textContent=bo?'Boot löschen':'Person löschen';$('cdel').hidden=!bo&&leute()<2;if(onBereit)onZeig();
  rvZeig();$('cprev').hidden=$('cnext').hidden=D.crew.length<2;$('ced').textContent=cEd?'Fertig':'Charakter ändern';$('cbox').hidden=cEd;$('cedit').hidden=!cEd;
  if(cEd){const f=D.fig[i];$('cedit').innerHTML=`<label class="fld">Name<input id="cname" maxlength="18" value="${esc(D.crew[i])}"></label>`+Object.entries(CHO).map(([k,[n,o]])=>`<div class="stp"><span class="dim">${n}</span><button data-k="${k}" data-d="-1" aria-label="${n} zurück">‹</button><b>${o[f[k]||0]}</b><button data-k="${k}" data-d="1" aria-label="${n} weiter">›</button></div>`).join('')+Object.entries(CHC).map(([k,[n,o]])=>`<div class="sw"><span class="dim">${n}</span><div>${o.map((c,q)=>`<button data-k="${k}" data-c="${c}" aria-label="${n} ${q+1}" aria-pressed="${(f[k]||CHC[k][1][0])===c}" style="background:${c}"></button>`).join('')}</div></div>`).join('')+`<div class="cbt"><button data-z="1">Zufall</button>${D.crew.length>1?'<button data-del="1" class="rot">Person löschen</button>':''}</div>`}
- else $('cboxes').innerHTML=B.map(b=>{const q=inBox(b),r=q.filter(l=>rute(l)>=0).length;return`<button class="kb" data-b="${b.id}" style="--bc:${b.c}"><span class="lid"></span><b>${esc(b.n)}</b><span class="dim">${q.length?`${q.length-r} drin${r?`, ${r} an der Rute`:''}${b.zn>q.length?`, ${b.zn} bei der Crew`:''}`:'Leer'}</span><span class="mini">${q.slice(0,4).map(l=>`<img src="${thumb(l)}" alt="">`).join('')}</span></button>`}).join('')+'<button class="kb add" data-b="neu"><b>+ Neue Box</b></button>'}
+ else $('cboxes').innerHTML=B.map(b=>{const q=inBox(b),r=q.filter(l=>rute(l)>=0).length;return`<button class="kb" data-b="${b.id}" style="--bc:${b.c}"><span class="lid"></span><b>${esc(b.n)}</b><span class="dim">${q.length?`${q.length-r} drin${r?`, ${r} an der Rute`:''}${b.zn>q.length?`, ${b.zn-q.length} gesperrt`:''}`:'Leer'}</span><span class="mini">${q.slice(0,4).map(l=>`<img src="${thumb(l)}" alt="">`).join('')}</span></button>`}).join('')+'<button class="kb add" data-b="neu"><b>+ Neue Box</b></button>'}
 const wer=(i,d)=>{fx('next');D.who=(i+D.crew.length)%D.crew.length;cEd=false;save();crew(d)};
 const nachP=d=>{const R=reih(),n=R.length;wer(R[(R.indexOf(D.who)+d+n)%n],d)};$('cprev').onclick=()=>nachP(-1);$('cnext').onclick=()=>nachP(1);
 $('cwho').onclick=e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w==null)return;if(w==='boot'){D.crew.push('Boot');D.who=D.crew.length-1;D.fig[D.who]=zufall();norm();save();fx('ok');return crew(1)}if(w!=='neu'){if(+w!==D.who)wer(+w,1);return}
@@ -1173,8 +1175,8 @@ $('cedit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=D
  fx('next');save();const y=$('crew').scrollTop,q=t.k?`[data-k="${t.k}"]`+(t.d?`[data-d="${t.d}"]`:`[data-c="${t.c}"]`):'[data-z]';crew(null);$('crew').scrollTop=y;$('cedit').querySelector(q)?.focus({preventScroll:true})};
 $('cboxes').onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;fx('nav');b==='neu'?boxForm():boxAuf(D.boxes.find(x=>x.id===b))};
 const zurBox=b=>{D.filter=b.o;D.box=b.id;save();go('koeder')};
-function boxAuf(b){const q=inBox(b);dlg.innerHTML=`<div class="bh" style="--bc:${b.c}"><h2>${esc(b.n)}</h2><p class="dim">${esc(D.crew[b.o])}, ${b.zn>q.length?`${b.zn} Köder, als Gast siehst du ${q.length} davon`:zahl(q.length,'Köder','Köder')}</p></div><div class="fach">${q.map(l=>{const r=rute(l);return`<button data-l="${l.id}" class="${r<0?'':'weg'}"><img src="${thumb(l)}" alt=""><span>${esc(l.n)}</span><small>${r<0?'In der Box':'An: '+rName(r)}</small></button>`}).join('')}<button data-n="1" class="leer">+ Köder</button></div><div class="cbt"><button data-u="1">Box ändern</button></div>`;dlg.showModal();
- dlg.onclick=e=>{const t=e.target.closest('button')?.dataset;if(!t)return;dlg.close();if(t.u)return boxForm(b);if(t.l){D.sel=t.l;zurBox(b);fx('next')}if(t.n){zurBox(b);form()}}}
+function boxAuf(b){const q=inBox(b);dlg.innerHTML=`<div class="bh" style="--bc:${b.c}"><h2>${esc(b.n)}</h2><p class="dim">${esc(D.crew[b.o])}, ${b.zn>q.length?`${b.zn} Köder, als Gast sind ${q.length} davon offen`:zahl(q.length,'Köder','Köder')}</p></div><div class="fach">${q.map(l=>{const r=rute(l);return`<button data-l="${l.id}" class="${r<0?'':'weg'}"><img src="${thumb(l)}" alt=""><span>${esc(l.n)}</span><small>${r<0?'In der Box':'An: '+rName(r)}</small></button>`}).join('')}${GSP.filter(l=>l.b===b.id).map(l=>`<button class="gsp" data-gs><img src="${thumb(l)}" alt=""><span>${esc(l.n)}</span><small>Gesperrt</small></button>`).join('')}<button data-n="1" class="leer">+ Köder</button></div><div class="cbt"><button data-u="1">Box ändern</button></div>`;dlg.showModal();
+ dlg.onclick=e=>{const t=e.target.closest('button')?.dataset;if(!t)return;if('gs'in t)return gSag();dlg.close();if(t.u)return boxForm(b);if(t.l){D.sel=t.l;zurBox(b);fx('next')}if(t.n){zurBox(b);form()}}}
 const BC=['#4dff7c','#ff7a3c','#3da5ff','#f0c93c','#c06bff','#c9d3d2'];
 function boxForm(b){const n=!b,q=b?inBox(b).length:0;let c=b?.c||BC[boxen(D.who).length%BC.length];dlg.onclick=null;
  dlg.innerHTML=`<h2>${n?'Neue Box':'Box ändern'}</h2><form id="bf"><label class="w">Name<input id="bn" required maxlength="24" value="${esc(b?.n||'Box '+(boxen(D.who).length+1))}"></label><div class="sw w"><span class="dim">Farbe</span><div id="bc">${BC.map((x,i)=>`<button type="button" data-c="${x}" aria-label="Farbe ${i+1}" aria-pressed="${x===c}" style="background:${x}"></button>`).join('')}</div></div>${n?'':`<label class="w">Gehört<select id="bo">${D.crew.map((x,i)=>`<option value="${i}" ${i===b.o?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`}<button class="cta">Speichern</button>${n?'':boxen(b.o).length<2?`<p class="dim w">Das ist die einzige Box von ${esc(D.crew[b.o])}, sie bleibt. Die Köder darin kannst du einzeln löschen.</p>`:(q?`<label class="w">Beim Löschen der Box<select id="bk">${D.boxes.filter(x=>x!==b).sort((x,y)=>(y.o===b.o)-(x.o===b.o)).map(x=>`<option value="${x.id}">Köder in «${esc(x.n)}» von ${esc(D.crew[x.o])} legen</option>`).join('')}<option value="">Köder auch löschen</option></select></label>`:'')+'<button type="button" id="bd" class="w rot">Box löschen</button>'}</form>`;dlg.showModal();if(n)$('bn').select();
