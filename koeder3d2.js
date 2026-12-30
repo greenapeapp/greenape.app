@@ -388,4 +388,4 @@ const mittig=f=>(T,h,d3)=>{const i=f(T,h,d3),b=new T.Box3().setFromObject(i),k=c
 const FA={},ein=(b,O)=>Object.keys(O).forEach(k=>FA[b+':'+k]=1);ein('hart',HART);ein('frosch',FROSCH);ein('haar',HAAR);ein('sond',SOND);ein('gummi',GUMMI);
 dazu({gummi:mittig(gummi),hart:mittig(hart),frosch:mittig(frosch),haar:mittig(haar),sond:mittig((T,h,d3)=>SOND[d3.split(':')[1]](T,h,d3))},FA);
 // Bausteine für koeder3d3.js
-KOEDER3D.teil={HART,GUMMI,SOND,koerper,drilling,straenge,schlauch,senk,lauf,platte,rohr,reif,stahl,folie,HOLO,POP,SWI,mix}})();
+KOEDER3D.teil={HART,GUMMI,SOND,koerper,drilling,straenge,schlauch,senk,lauf,platte,rohr,reif,stahl,folie,HOLO,POP,SWI,mix,flosse,schaufel,einzel,blech,mittig,naht}})();

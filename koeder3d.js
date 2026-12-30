@@ -211,6 +211,6 @@ function fisch(THREE,h,d3){const art=d3.split(':')[1],F=FI[art],s=F.s;F.O??=kurv
  return g}
 const BAU={trn190:trn,trn130:trn,spange,fisch};
 // Welches Modell gehört zum Köder? Fest eingetragen, sonst über Link oder Kennung, nur solange der Typ passt
-const von=l=>{const d=l.d3&&FARBE[l.d3]?l.d3:KAT.find(k=>k.t===l.t&&(k.u?k.u.test(l.u||''):(k.id===l.id||k.id===l.kp)&&(!k.foto||l.foto)))?.d3;return d&&BAU[d.split(':')[0]]?d:null};
+const von=l=>{const m=l.mo&&BAU.datei&&KOEDER3D.kennung(l.mo);if(m)return m;const d=l.d3&&FARBE[l.d3]?l.d3:KAT.find(k=>k.t===l.t&&(k.u?k.u.test(l.u||''):(k.id===l.id||k.id===l.kp)&&(!k.foto||l.foto)))?.d3;return d&&BAU[d.split(':')[0]]?d:null};
 // dazu(): koeder3d2.js meldet dort weitere Bauarten und Farben an
 return{arten:()=>Object.keys(FARBE),clamp,mix,kurve,zuf,dazu:(b,f)=>{Object.assign(BAU,b);Object.assign(FARBE,f)},von,kennt:l=>!!von(l),finde:u=>KAT.find(k=>k.u?.test(u))||null,bau:(THREE,h,l)=>{const d=von(l);return BAU[d.split(':')[0]](THREE,h,d)}}})();

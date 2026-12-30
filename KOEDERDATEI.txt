@@ -1,0 +1,107 @@
+# Köderdatei für greenape.app
+
+Anleitung für eine KI (Claude, ChatGPT, Gemini oder eine andere). Ziel: aus Fotos eines Fischköders ein möglichst echtes 3D-Modell bauen, als Datei, die man in der App einlesen kann. Die Datei enthält nur Angaben, keinen Programmcode. Antworte der Person auf Deutsch, in Schweizer Schreibweise (ss statt ß), kurz und ohne Fachwörter.
+
+## So gehst du vor
+1. Fotos genau anschauen. Es kann ein einzelner Köder sein oder eine ganze Box voll: jeden Köder für sich erfassen, gleiche in anderer Farbe sind eigene Köder. Zuerst der Person eine kurze Liste geben, was du erkennst, dann ohne Rückfrage weitermachen. Was auf Köder oder Verpackung steht, zuerst lesen.
+2. Name, Länge, Gewicht, Lauftiefe, Farbe und Shop-Link im Internet suchen. Was du nicht findest, schätzen und in `geschaetzt` eintragen. Nie Geschätztes als sicher ausgeben, die Person nicht nach diesen Angaben fragen.
+3. Umriss aus dem Foto abmessen: Körper ohne Haken, Tauchschaufel, Schwanzflosse und Fransen auf Länge 100 umrechnen, oben und unten an 8 bis 12 Stellen ablesen.
+4. Haut von unten nach oben aufbauen: Verlauf, Schuppen, Glitzer, Streifen und Flecken, Kopf, Kiemen, aufgemalte Flossen. Farben aus dem Foto ablesen, Licht und Spiegelung nicht mitmalen.
+5. Teile anfügen: Augen, Ösen, Drillinge, Schaufel, Schwanz, Flossen, Fransen.
+6. Prüfen und verbessern, mindestens dreimal:
+   - Mit Zugriff auf Dateien und Browser (zum Beispiel Claude Code): das Projekt `https://github.com/greenapeapp/greenape.app` in einen Unterordner laden, dort einen Webserver starten und `koeder-test.html?datei=mein-koeder.json&foto=foto1.jpg` öffnen (Datei und Fotos in denselben Ordner legen). Die Seite zeigt Fehler oder sechs Ansichten pro Köder, `window.ergebnis` meldet `{fehler, bilder}`. Bilder neben das Foto halten: Umriss, Farben, Muster, Augen, Haken.
+   - Nur im Chat: Kannst du Code ausführen, dann prüfe, ob das JSON gültig ist, und zeichne Umriss und Augen als Bild über das Foto. Sonst jeden Wert nochmals mit Foto und Beschreibung vergleichen. Sag der Person, dass du das fertige 3D-Bild nicht sehen konntest. Sie kann dir ein Bildschirmfoto aus der App schicken, dann besserst du nach und gibst die ganze Datei nochmals.
+7. Abgeben: als Datei `koeder-NAME.json` zum Herunterladen, sonst als einen einzigen Codeblock. Immer vollständig, nie mit `…` oder Kommentaren abkürzen. Bei vielen Ködern mehrere Dateien mit je 2 bis 4 Ködern, jede für sich vollständig, lieber gründlich als alle auf einmal. Dazu eine kurze Liste der Angaben, Geschätztes markiert.
+
+Keine Fotos, Shop-Bilder, Markennamen oder Logos in die Datei. Nichts auf GitHub hochladen. Ein gutes Vorbild sind die zwei Köder in `koeder-beispiel.json` (https://greenapeapp.github.io/greenape.app/koeder-beispiel.json). Ihre Werte nicht übernehmen, sondern den echten Köder abmessen.
+
+## Masse
+- Der Körper ist immer 100 lang: `x` = 0 an der Nase, 100 am Körperende. Was hinten anhängt, hat x über 100, was vorne vorsteht, x unter 0.
+- `y` läuft nach **unten**: Rücken negativ, Bauch positiv, 0 auf der Mittellinie. `z` geht zur Seite. Alle Grössen haben diese Einheit, ausser es steht etwas anderes dabei.
+- Auf der Haut heisst die zweite Angabe `t`: 0 = Rückenkante, 0.5 = Mitte der Seite, 1 = Bauchkante. Beide Seiten werden gleich.
+- Farben: `"#2a4c1e"` oder `"rgba(20,30,10,.8)"`. Drehungen in Bogenmass.
+
+## Aufbau
+```json
+{"format":"greenape-koeder","version":1,"koeder":[{ … }]}
+```
+1 bis 12 Köder. Unbekannte Felder und Werte ausserhalb der Grenzen lehnt die App ab und sagt, wo der Fehler steht. Felder mit * sind Pflicht.
+
+| Feld | Inhalt |
+|---|---|
+| `name`* | höchstens 40 Zeichen |
+| `typ`* | `wobbler` (mit Tauchschaufel), `glide` (Jerkbait, zweiteilig oder ohne Schaufel), `swimbait` (mehrteilig), `otus` (hart mit Twisterschwanz), `shad` (Gummifisch und anderes Weiches), `curl` (Lockenschwanz), `loeffel` (Blech) |
+| `kategorie` | eigener Name, falls der Typ nicht passt, z. B. «Popper», «Frosch», «Chatterbait» |
+| `laenge`*, `gewicht`* | cm (1 bis 60), g (0 bis 500) |
+| `lauftiefe` | m laut Packung, nur bei Tauchschaufel |
+| `zielfisch`* | `Hecht`, `Forelle` oder `Barsch` |
+| `rueckenfarbe`*, `bauchfarbe`* | `"#rrggbb"` |
+| `link` | Shop, mit https:// |
+| `nurWerfen` | `true` für Popper, Frösche, Jigs und Ähnliches, das man nicht schleppt |
+| `geschaetzt` | Liste, z. B. `["laenge","gewicht"]` |
+| `info` | ein bis zwei Sätze, höchstens 300 Zeichen |
+| `modell`* | siehe unten, höchstens 60 KB |
+
+## modell
+**`koerper`***: `oben`*, `unten`*, `dick`* sind Listen `[x, Wert]` mit 3 bis 40 Punkten, x steigt von genau 0 bis genau 100. `oben` = y der Rückenlinie (negativ), `unten` = y der Bauchlinie, `dick` = halbe Dicke. `gross` 0.8 bis 3 (üblich 2.4) bestimmt nur, wie gross Haken und Ösen dazu wirken: kleiner Wert = grosse Haken.
+
+**`haut`***: `muster`* (nächster Abschnitt), `matt` 0.03 bis 1 (hart 0.14, weich 0.34), `metall` 0 bis 1, `schiller` 0 bis 1 (Regenbogenglanz), `klar` 0.2 bis 1 (kleiner = durchsichtiger), `weich` true bei Gummi, `nase` und `hinten` = Farben der Enden, `hintenTief` = Wölbung hinten, `glueh` 0 bis 1 (Aufhellung, üblich 0.14), `relief` 0 bis 0.06, `saat` = Zahl für den Zufall.
+
+**`augen`**: `x`*, `t`*, `r`*, `farbe`*, `rand`, `pupille` (Anteil, üblich 0.56), `vor` (wie weit es vorsteht, −1 bis 1). Höchstens 4, jedes kommt auf beide Seiten.
+
+**`popper`**: offener Mund. `mund`*, `lippe` = Farben, `tief`, `schraeg` (negativ = Oberlippe steht vor).
+
+**`oese`**: `{"x","y"}`. Ohne Angabe sitzt sie an der Nase, `null` = keine.
+
+**`schaufel`**: `x`*, `y`* = Ansatz, `laenge`*, `breite`*, `winkel` (0 = gerade nach vorn, 1 = steil nach unten), `form` `rund` oder `eckig`, `farbe`, `klar`.
+
+**`drillinge`**: `x`*, `y` (ohne Angabe am Bauch), `gross` (üblich 0.9 bis 1.1), `farbe`, `dreh`, `schwanz` true = hängt hinten und schwingt mit (dann x 100, y 0), `federn` = Liste von Farben für ein Federbüschel.
+
+**`haken`**: Einzelhaken. `x`*, `y`* = Öse, `laenge`*, `hoch`* (positiv = Spitze oben), `farbe`. **`rueckenhaken`**: Liste `[x,y]` eines Hakens, der aus dem Rücken kommt, die Spitze am Schluss.
+
+**`kugel`**: Bleikopf. `x`*, `y`*, `r`*, `farbe`*, `oese` true.
+
+**`flossen`**: flache Flossen und Schwänze. `p`* = Umriss `[x,y]` (rundum, 3 bis 40 Punkte, wird geglättet und geschlossen), `farben`* = Verlauf `[[0,"#…"],[1,"#…"]]` von oben nach unten, `strahlen` = Farbe der Linien, `glitzer` = Farben, `anzahl` = Punkte, `dick` (üblich 0.7, Gummi 2), `bieg` −1 bis 1, `klar`, `schwanz` true = schwingt mit, `z` = seitlicher Abstand: dann entsteht ein Paar, `dreh` = Abspreizen.
+
+**`schwaenze`**: runde, weiche Teile wie Twister oder Schaufelschwanz. `p`* = Mittellinie `[x, y, halbe Höhe, halbe Dicke]` (3 bis 24 Punkte), `farben`* = Verlauf der Länge nach, `glitzer`, `anzahl`, `klar`, `saat`, `z`, `fest` true = schwingt nicht.
+
+**`fransen`**: Federn, Haare, Gummifäden. `x`*, `y`* = Ansatz, `z`, `anzahl`* (zusammen höchstens 3000), `laenge`*, `farben`* (eine Farbe oder eine Liste für gebänderte Fäden), `ansatz` = Radius am Anfang, `auf` = wie weit sie abstehen, `schwer` = Durchhang, `dick` (üblich 0.35), `spitz` 0 bis 0.95, `kraus`, `hoch`, `breit`, `glanz` (klein = glänzend), `metall`, `fest`.
+
+**`platten`**: Bleche und Blätter. `p`* = Umriss `[x,y]` rund um den eigenen Nullpunkt, `x`*, `y`*, `z` = Lage, `farbe`*, `dick`, `metall` true, `klar`, `dreh` `[um x, um y, um z]`, `beweglich` true.
+
+**`kugeln`**: runde Kleinteile. `x`*, `y`*, `r`* `[in x, in y, in z]`, `farbe`*, `z` = Abstand für ein Paar, `metall`, `klar`, `dreh`.
+
+**`draehte`**: `p`* = `[x,y,z]` (2 bis 30 Punkte), `r` = Dicke (üblich 0.5), `farbe`, `stoff` `metall` oder `matt`. **`ringe`**: `x`*, `y`*, `r`, `farbe`.
+
+**`biegung`** −20 bis 20: schwingt den Körper seitlich, für Löffel. Dort `dick` um 1 bis 2, `metall` um 0.6.
+
+## muster
+Liste von Befehlen `["name", Angaben …]`, sie werden der Reihe nach übereinander gemalt. Höchstens 700. Freiwilliges steht in Klammern, Übersprungenes mit `null`. `relief` ist ein Grauwert für die Oberfläche: heller als `#808080` steht vor, dunkler liegt tiefer.
+
+| Befehl | Angaben |
+|---|---|
+| `verlauf` | `[[t,Farbe],…]` von Rücken (0) bis Bauch (1). Immer zuerst |
+| `laengs` | `[[x,Farbe],…]` von 0 bis 100, (t0), (t1). Mit rgba für Kopf- oder Schwanzfärbung |
+| `oval` | x, t, Radius x, Radius y, Farbe, (Drehung), (relief) |
+| `linie` | `[[x,t],…]`, Farbe, Breite, (relief) |
+| `flaeche` | `[[x,t],…]`, Farbe, (relief). Umriss, wird geglättet und geschlossen |
+| `schuppen` | x0, x1, t0, t1, Grösse (1.5 bis 4), dunkle Farbe, helle Farbe `"#rrggbb"`, (Deckung 0.1), (zufällig dazu 0.3) |
+| `glitzer` | Anzahl, `[Farben]`, x0, x1, t0, t1, Radius von, bis, (Deckung 0.7). Radius üblich 0.15 bis 0.5 |
+| `punkte` | Anzahl, Farbe, x0, x1, t0, t1, Radius von, bis, (Streckung 1.3) |
+| `streifen` | x, t0, t1, halbe Breite, Farbe, (Neigung). Querstreifen, unten schmaler |
+| `zacken` | wie `streifen`, mit unruhigem Rand |
+| `kiemen` | x, t0, t1, (Farbe), (Breite), (Bogen) |
+| `netz` | x0, x1, t0, t1, Abstand, Farbe. Rautenmuster |
+| `bauch`, `ruecken` | `[[x,t],…]` = Grenze von vorn nach hinten, Farbe, (Übergang 5). Füllt alles darunter oder darüber, mit weichem Rand |
+| `malflosse` | `[[x,t],…]` Umriss, Farbe, Farbe der Strahlen, Ansatz `[x,t]`, Spitzen von `[x,t]`, bis `[x,t]`, (Anzahl 8) |
+| `folie` | Anzahl, x0, x1, t0, t1, (`[Farben]`). Kurze glänzende Striche |
+| `naht` | x. Gelenk bei mehrteiligen Ködern |
+
+Punkte aus `glitzer`, `punkte` und `folie` zusammen höchstens 12000 pro Köder.
+
+## Tipps
+- Zuerst die Form. Stimmt der Umriss nicht, hilft kein Muster.
+- Streifen, Punkte und Schuppen nie ganz gleichmässig, echte Köder sind es auch nicht: Abstand, Breite und Höhe leicht ändern.
+- Kopf (x 0 bis etwa 25) getrennt bemalen, zuletzt Kiemen und Mundlinie.
+- Durchsichtiger Gummi: `klar` um 0.85 und viel feiner `glitzer`.
+- Popper: Körper vorne dick beginnen lassen (`oben` bei x 0 etwa −10) und `popper` setzen. Frosch: gedrungener Körper, zwei `fransen` hinten, `rueckenhaken`. Jig und Streamer: kurzer Körper als Kopf, `haken`, grosse `fransen`.
