@@ -1,9 +1,11 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-31-12';
+const VERSION = '2026-12-31-16';
 const CACHE = 'greenape-app-' + VERSION;
 
-const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'seen/greifensee/tiefen.js', 'seen/greifensee/ufer.js', 'seen/greifensee/gelaende.js', 'seen/greifensee/gelaende-nah.jpg', 'seen/greifensee/zonen.js', 'seen/greifensee/seetiefen.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  // Titelbilder der Anleitungen, damit die Kacheln auch ohne Empfang nicht schwarz sind. Die Videos selber nie hier eintragen
+  ...['film', 'dashboard', 'ki', 'simulator', 'karte', 'koeder', 'fang', 'crew', 'reservation', 'regeln', 'boot'].map(n => 'anleitungen/' + n + '.jpg')];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js',
@@ -72,7 +74,8 @@ self.addEventListener('push', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
+  // Videos (Anleitungen) gehen direkt ans Netz, das iPhone holt sie in Stücken
+  if (e.request.method !== 'GET' || url.pathname.endsWith('.mp4')) return;
   const own = url.origin === location.origin, font = FONT_HOSTS.includes(url.hostname);
   if (!own && !font && !LIBS.includes(url.href)) return;
   e.respondWith((async () => {

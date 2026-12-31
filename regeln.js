@@ -11,6 +11,8 @@ const REGELN = [{
   },
   nie: 'Die Äsche ist das ganze Jahr geschützt, im Kanton Zürich auch Aal und Nase.',
   zeit: { sommer: [4, 23], winter: [5, 22] },
+  // rolle: eigene Zeiten für die Tiefseerolle (rgFen), qs und qf: Quelle der Schonzeiten und der Fischliste
+  rolle: true, qs: 'AB § 4', qf: 'AB § 4, 5 und 14, Merkblatt 2026',
   bach: { s: ['11-16', '01-31'], m: 100, namen: 'Jona, Wagnerbach, Aabach Schmerikon, Linthkanal, Spreitenbach, Sarenbach, Feldbach, Hornbach mit Wehrenbach, Aabach und Meilibach in Horgen, Dorfbäche von Küsnacht, Erlenbach und Meilen' },
   teile: [
     ['Schleppen', 'AB § 12 und 13, Schifffahrtsverordnung Art. 31 und 53', [
@@ -55,4 +57,61 @@ const REGELN = [{
     ['Merkblatt Fanglimiten und Schonzeiten 2026', 'Eine Seite, Kanton Zürich', 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/merkblatt_fanglimiten_schonzeiten_2026.pdf'],
     ['Fischereivorschriften, Auszug für Angler', '29 Seiten, Kanton Zürich', 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf'],
     ['Fischerei im Kanton Zürich', 'Neuigkeiten und Patente', 'https://www.zh.ch/de/umwelt-tiere/tiere/fischerei.html']]
+}, {
+  id: 'greifensee', name: 'Greifensee', stand: '31. Dezember 2026', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für den Greifensee im Kanton Zürich.',
+  arten: {
+    Hecht: { m: 45, s: ['03-01', '04-30'], n: 5 }, Forelle: { m: 40, s: ['10-01', '12-25'], n: 2 }, Barsch: { m: 0, s: null, n: 50 },
+    Felchen: { m: 25, s: ['11-20', '12-31'], n: 10 }, Zander: { m: 40, s: ['04-01', '05-31'], n: 0 }
+  },
+  nie: 'Aal, Nase und weitere vom Aussterben bedrohte Arten sind das ganze Jahr geschützt.',
+  // Keine Tageszeiten und keine eigenen Zeiten für die Tiefseerolle im Reglement gefunden
+  zeit: null, rolle: false, bach: null, qs: 'Fischereireglement § 21', qf: 'Fischereireglement § 14, 20 und 21',
+  // Hinweise unter «Heute»: [Zeitraum oder null, Text, Erklärung, Text ausserhalb des Zeitraums]
+  heute: [[null, 'Motor nur mit Bewilligung des Kantons', 'Gilt auch für das Schleppen. Schutzgebiet Greifensee, Teilgebiet IIa'],
+    [['10-01', '04-30'], 'Winterzonen gesperrt bis 30. April', 'Drei Uferzonen, auf der Karte rot. Gesperrt vom 1. Oktober bis 30. April', 'Winterzonen jetzt offen']],
+  teile: [
+    ['Boot auf den Greifensee bringen', 'Regierungsratsbeschluss 268/2025, Schifffahrtsverordnung § 33 bis 36, Bundesinventar der Vogelreservate Nr. 121', [
+      'Das Boot braucht eine gültige Einwasserungsfreigabe für den Greifensee. Wer von einem anderen See kommt, muss den Wechsel vorher melden und das Boot fachgerecht reinigen lassen, auch Anhänger und Zubehör.',
+      'Motor nur mit Bewilligung des Kantons (Amt für Landschaft und Natur).',
+      'Höchstens 7,5 m lang und 2,5 m breit, Aufbauten höchstens 1,5 m über dem Wasser.',
+      'Einwassern nur bei Hafenanlagen und an bezeichneten Stellen.']],
+    ['Schutzzonen auf dem See', 'Bundesinventar der Wasser- und Zugvogelreservate, Objekt 121', [
+      'Teilgebiet I, auf der Karte rot: das ganze Jahr nicht befahren und nicht baden.',
+      'Teilgebiet IIb, auf der Karte rot mit Hinweis: vom 1. Oktober bis 30. April nicht befahren und nicht baden.',
+      'Überall 25 m Abstand zu Schilf und anderen Uferpflanzen.',
+      'Dazu gilt die Verordnung des Kantons zum Schutz des Greifensees vom 3. März 1994. Ihren Wortlaut konnten wir nicht prüfen.']],
+    ['Schleppen', 'Fischereireglement § 7, 9 und 18, Binnenschifffahrtsverordnung Art. 31', [
+      'Höchstens 6 Köder pro Person mit Patent.',
+      'Höchstens 5 Köder an einer Schnur.',
+      'Mehr als ein Köder an der gleichen Schnur: nur Einfachhaken, keine Drillinge.',
+      'Downrigger, Tiefseerolle und Seehunde sind erlaubt.',
+      'Als Schleppen gilt jedes Fischen vom Boot, das mit Rudern oder laufendem Motor fährt.',
+      'Am Tag beim Schleppen einen weissen Ball zeigen.',
+      'Nur von einem immatrikulierten Boot aus.']],
+    ['Vom stehenden Boot', 'Fischereireglement § 17', [
+      'Höchstens 3 Ruten oder Handschnüre pro Person mit Patent.']],
+    ['Haken und Köder', 'Fischereireglement § 9, 12 und 19', [
+      'Ohne Widerhaken. Einfachhaken mit Widerhaken nur mit Sachkundenachweis.',
+      'Höchstens 3 Haken pro Köder, auch Zwillinge oder Drillinge.',
+      'Nur tote Köderfische, und nur solche aus dem Greifensee.']],
+    ['Gefangene Fische', 'Fischereireglement § 11, Tierschutzverordnung, Vollzugshilfe des Bundes', [
+      'Zu klein oder in der Schonzeit: sofort und sorgfältig mit nassen Händen zurücksetzen.',
+      'Alle anderen sofort töten. Lebend aufbewahren ist verboten.',
+      'Ab 22 cm nach dem Betäuben gleich ausbluten lassen oder ausnehmen.',
+      'Angeln mit der Absicht, die Fische wieder freizulassen, ist verboten.']],
+    ['Immer dabei', 'Fischereigesetz § 5 und 24, Fischereireglement § 1, 3, 9, 10 und 13', [
+      'Patent, Sachkundenachweis und persönlicher Ausweis.',
+      'Das Seenpatent gilt auch am Greifensee. Für das Boot braucht es den «Zusatz Boot», für einen Gast den «Zusatz Gast».',
+      'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.',
+      'Die Angelgeräte dauernd beaufsichtigen.',
+      '50 m Abstand zu Netzen der Berufsfischer, sie haben Vorrang.',
+      'Kescher und Watstiefel vor einem Wechsel des Gewässers ganz trocknen lassen.']]
+  ],
+  quellen: [
+    ['Fischereireglement, Änderung vom 18. Dezember 2025', 'Das gilt rechtlich, Fassung seit 1. Januar 2026', 'https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/48A4C553CF678D4AC1258D9500465B88/$File/923.12.pdf'],
+    ['Fischereivorschriften, Auszug für Angler', '29 Seiten, Kanton Zürich', 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf'],
+    ['Vogelreservat Greifensee', 'Schutzzonen und Bestimmungen, Bund', 'https://api3.geo.admin.ch/featureattachments/ch.bafu.bundesinventare-vogelreservate/objectsheets/2023revision/nr121.pdf'],
+    ['Schifffahrtsverordnung Kanton Zürich', 'Gelesen in der Fassung von 2015', 'https://www.lexfind.ch/tolv/120152/de'],
+    ['Schiffe melden und reinigen', 'Kanton Zürich, seit 1. April 2025', 'https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2025/03/schiffsmelde-und-reinigungspflicht-gilt-ab-april.html']]
 }];

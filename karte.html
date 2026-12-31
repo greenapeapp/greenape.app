@@ -22,19 +22,19 @@ button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031
 #meld{background:rgba(20,24,25,.96);border-left:5px solid var(--hot);padding:8px 12px;font-size:14px;max-width:460px}
 :root[data-theme=light]{color-scheme:light;--bg:#f3f6f4;--pan:#fff;--line:#c3cfca;--ink:#0d1a16;--dim:#4b5b56;--go:#45e274;--hot:#b83a00}:root[data-theme=light] :is(button:not([aria-pressed=true]),#tage,#setz,#info,#skala,#meld,#fuss,#tempo){background:rgba(255,255,255,.94)}:root[data-theme=light] #info button{background:none}
 </style></head><body>
-<canvas id="k" tabindex="0" aria-label="Karte von Zürichsee und Obersee mit Wassertiefen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen zeigt die Tiefe. Mit der Tastatur: Pfeiltasten, Plus und Minus."></canvas>
+<canvas id="k" tabindex="0" aria-label="Seekarte mit Wassertiefen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen zeigt die Tiefe. Mit der Tastatur: Pfeiltasten, Plus und Minus."></canvas>
 <div id="oben"><div id="art" role="group" aria-label="Kartenart"><button data-a="tief">Tiefen</button><button data-a="land">Landeskarte</button><button data-a="luft">Luftbild</button></div><button id="lin">Tiefenlinien</button><button id="zon">Sperrzonen</button><div id="eig" role="group" aria-label="Eigene Messungen" hidden><button data-e="ohne">Ohne eigene</button><button data-e="mit">Mit eigenen</button><button data-e="diff">Unterschied</button></div><select id="tage" aria-label="Strecke von welchem Tag" hidden></select><div id="tempo" hidden><b id="kmh"></b><span>km/h</span><span id="heute"></span><button id="sweg" hidden>Löschen</button></div></div>
 <div id="unten"><p id="meld" role="status" hidden style="margin:0"></p>
 <div id="setz" hidden><p id="stx" role="status"></p><div><button id="sok" disabled>Hier speichern</button><button id="sab"></button></div></div>
 <div id="info" hidden><span id="tiefe"></span><span id="text" aria-live="polite"></span><button id="zu" aria-label="Schliessen">×</button><button id="mk" hidden></button><button id="fauf" hidden></button></div>
 <div id="fz"><div id="skala" aria-label="Farben der Wassertiefe in Metern"><i></i><div></div></div><button id="ich" aria-label="Mein Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
-<div id="fuss">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Tiefen im Obersee grob, Sperrzonen nicht amtlich. Nicht zum Navigieren.</div></div>
+<div id="fuss">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <span id="fsee"></span> Nicht zum Navigieren.</div></div>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="nativ.js"></script><script src="tiefen.js"></script><script src="zonen.js"></script><script src="messung.js"></script><script src="seetiefen.js"></script>
+<script src="nativ.js"></script><script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','zonen.js','seetiefen.js')</script>
 <script>
 const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 /* ---------- Tiefen, gleich ausgepackt wie in sim.html ---------- */
-const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),SEEDAMM=2704300;let tiefOk=false;
+const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),SEEDAMM=SEE.grobAb||-1,BOX=SEE.box;let tiefOk=false;$('fsee').textContent=SEE.fuss;
 if(TF)try{const b=fflate.inflateSync(Uint8Array.from(atob(TF.z),c=>c.charCodeAt(0))),w=TF.nx;let p=0;
  for(let k=0;k<gd.length;k++){let v=0,s=0,t;do{t=b[p++];v|=(t&127)<<s;s+=7}while(t&128);if(!v)continue;v--;
   const i=k%w,l=i?gd[k-1]:0,o=k>=w?gd[k-w]:0;gd[k]=(v>>>1^-(v&1))+(!l?o:!o?l:l+o-(i&&k>=w?gd[k-w-1]:0))}tiefOk=true}catch(e){console.error('Tiefenraster',e)}
@@ -88,14 +88,14 @@ function kacheln(lay){const px=1/V.s;let z=17;for(const k in RES)if(RES[k]>=px*.
  for(const zz of[z-2,z]){if(!RES[zz])continue;const g=RES[zz]*256,x0=Math.floor((E(0)-2420000)/g),x1=Math.floor((E(W)-2420000)/g),y0=Math.floor((1350000-N(0))/g),y1=Math.floor((1350000-N(HH))/g);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const b=kachel(lay,zz,x,y);if(!b.ok)continue;const l=X(2420000+x*g),t=Y(1350000-y*g);c.drawImage(b.im,l,t,g*V.s+.6,g*V.s+.6)}}}
 /* ---------- Ansicht ---------- */
-const kv=$('k'),c=kv.getContext('2d'),off=document.createElement('canvas'),oc=off.getContext('2d');let W=0,HH=0,dpr=1,plan=0,V={e:2708450,n:1229650,s:.03,a:'tief',l:true},ort=null,punkt=null,folgen=false,meldung='';
-const KEY='greenape-karte';let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
+const kv=$('k'),c=kv.getContext('2d'),off=document.createElement('canvas'),oc=off.getContext('2d');let W=0,HH=0,dpr=1,plan=0,V={e:SEE.blick[0],n:SEE.blick[1],s:.03,a:'tief',l:true},ort=null,punkt=null,folgen=false,meldung='';
+const KEY='greenape-karte'+(SEE.pfad?'-'+SEE.id:'');let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
 let gemerkt=false;if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&[o.e,o.n,o.s].every(Number.isFinite)&&LAY[o.a]){V={...V,...o};gemerkt=true}}catch(e){}
 const X=e=>W/2+(e-V.e)*V.s,Y=n=>HH/2-(n-V.n)*V.s,E=x=>V.e+(x-W/2)/V.s,N=y=>V.n-(y-HH/2)/V.s;
 let st=0;const neu=()=>{if(!plan)plan=requestAnimationFrame(mal)},merk=()=>{if(GAST)return;clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}},400)};
 new MutationObserver(neu).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); // Hell oder dunkel kommt von der Hülle
-function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,2680000,2716500);V.n=clamp(V.n,1225000,1248500);merk();neu()}
-function see(beide){Object.assign(V,beide?{e:2698800,n:1237000,s:Math.min(W/33000,HH/22500)}:{e:2708450,n:1229650,s:Math.min(W/12300,HH/5200)});grenzen()}
+function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,BOX[0],BOX[2]);V.n=clamp(V.n,BOX[1],BOX[3]);merk();neu()}
+function see(ganz){const[e,n,b,h]=ganz?SEE.ganz:SEE.blick;Object.assign(V,{e,n,s:Math.min(W/b,HH/h)});grenzen()}
 function mal(){plan=0;if(!W)return;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#1b2326';c.fillRect(0,0,W,HH);kacheln(LAY[V.a]);
  if(V.a==='tief'){c.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(243,246,244,.45)':'rgba(7,9,9,.5)';c.fillRect(0,0,W,HH);if(eig!=='diff')farbe()}
  if(eig==='diff')unterschied();if(V.l&&tiefOk)linie();if(V.z!==false)zonenMal();spurMal();faenge();stellen();if(boot)crewBoot();if(ort)ich();if(punkt)nadel();massstab()}
@@ -128,7 +128,7 @@ function ich(){const x=X(ort.e),y=Y(ort.n);c.fillStyle='rgba(255,106,31,.18)';c.
 function nadel(){const x=X(punkt.e),y=Y(punkt.n);c.lineWidth=2.5;c.strokeStyle='#fff';c.fillStyle=punkt.c||'#4dff7c';c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-4,y-10,x-11,y-13,x-11,y-21);c.arc(x,y-21,11,Math.PI,0);c.bezierCurveTo(x+11,y-13,x+4,y-10,x,y);c.fill();c.stroke();c.fillStyle='#031a09';c.beginPath();c.arc(x,y-21,4,0,7);c.fill()}
 // Fänge aus dem Fangbuch: Punkt mit Anfangsbuchstabe des Fischs, Antippen zeigt die Angaben
 // Sperrzonen und gelbe Bojen (Wunsch des Besitzers) aus zonen.js, ausschaltbar (V.z)
-const ZA={b:'Badezone',n:'Naturschutz',p:'Pfahlbauten',t:'Tauchzone',s:'Sicherheitszone',u:'Naturschutz, Grenze nur ungefähr',f:'Schongebiet'},ZO=(window.ZONEN?.z||[]).map(([a,e,n,...r])=>{const p=[[e,n]];for(let i=0;i<r.length;i+=2)p.push([e+=r[i],n+=r[i+1]]);const x=p.map(q=>q[0]),y=p.map(q=>q[1]);return{a,p,b:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}}),ZB=window.ZONEN?.b||[];let zMus=null;
+const ZA={b:'Badezone',n:'Naturschutz',p:'Pfahlbauten',t:'Tauchzone',s:'Sicherheitszone',u:'Naturschutz, Grenze nur ungefähr',f:'Schongebiet',w:'Naturschutz, vom 1. Oktober bis 30. April'},ZO=(window.ZONEN?.z||[]).map(([a,e,n,...r])=>{const p=[[e,n]];for(let i=0;i<r.length;i+=2)p.push([e+=r[i],n+=r[i+1]]);const x=p.map(q=>q[0]),y=p.map(q=>q[1]);return{a,p,b:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}}),ZB=window.ZONEN?.b||[];let zMus=null;
 const zoneBei=(e,n,f=false)=>ZO.find(({a,p,b})=>{if((a==='f')!==f||e<b[0]||n<b[1]||e>b[2]||n>b[3])return false;let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>n)!==(p[j][1]>n)&&e<(p[j][0]-p[i][0])*(n-p[i][1])/(p[j][1]-p[i][1])+p[i][0])d=!d;return d});
 function zonenMal(){if(!zMus){const m=document.createElement('canvas');m.width=m.height=10;const g=m.getContext('2d');g.fillStyle='rgba(224,48,32,.22)';g.fillRect(0,0,10,10);g.strokeStyle='rgba(224,48,32,.85)';g.lineWidth=1.6;g.beginPath();for(const d of[-10,0,10]){g.moveTo(d,10);g.lineTo(d+10,0)}g.stroke();zMus=c.createPattern(m,'repeat')}
  for(const{a,p,b}of ZO){if(X(b[2])<0||X(b[0])>W||Y(b[1])<0||Y(b[3])>HH)continue;c.beginPath();for(const[e,n]of p)c.lineTo(X(e),Y(n));c.closePath();c.fillStyle=a==='f'?'rgba(255,150,0,.16)':zMus;c.fill();c.lineWidth=a==='f'?2:1.5;c.strokeStyle=a==='f'?'#ff9600':'#e03020';c.setLineDash(a==='u'||a==='f'?[5,4]:[]);c.stroke();c.setLineDash([])}
@@ -148,7 +148,7 @@ function melde(t){if(t!==undefined)meldung=t;const s=meldung||(!tiefOk?'Die Seet
 /* ---------- Standort ---------- */
 function lv95(la,lo){const p=(la*3600-169028.66)/1e4,l=(lo*3600-26782.5)/1e4;return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3]}
 let hellB=false,wid=null,erst=false,gpsAn=false,offen=true,spurAn=false,amWasser=false,landSeit=0,infoZu=false,zentriert=false,letzt=null;
-function aufSee(e,n){return e>2680000&&e<2716500&&n>1225000&&n<1248500}
+function aufSee(e,n){return e>BOX[0]&&e<BOX[2]&&n>BOX[1]&&n<BOX[3]}
 const nahe=(e,n,m)=>{for(const r of[0,m/2,m])for(let w=0;w<8;w++)if(tiefe(e+r*Math.sin(w*Math.PI/4),n+r*Math.cos(w*Math.PI/4))>0)return true;return false};
 // GPS läuft, solange die App sichtbar ist und entweder das Boot am Wasser ist (Strecke) oder jemand auf der Karte den Standort eingeschaltet hat
 // In der Android-App läuft es auf dem See auch bei gesperrtem Handy weiter (nativ.js)
@@ -159,7 +159,7 @@ function gps(){if(wid!=null)return;if(!navigator.geolocation||!isSecureContext){
   if(!letzt||t-letzt.t>=4000)letzt={e,n,t};if(v!=null&&ort?.v!=null&&t-ort.t<20000)v=mix(ort.v,v,.5);
   ort={e,n,t,g:o.accuracy,v,k:v>.3&&Number.isFinite(o.heading)?o.heading:null};
   if(nahe(e,n,150)){amWasser=true;landSeit=0}else if(!landSeit)landSeit=t;else if(t-landSeit>6e5)amWasser=false;
-  if(!aufSee(e,n)){const sag=gpsAn;amWasser=false;stopp();if(sag)melde('Du bist nicht am See. Die Karte zeigt nur Zürichsee und Obersee.');return}
+  if(!aufSee(e,n)){const sag=gpsAn;amWasser=false;stopp();if(sag)melde('Du bist nicht am See. Die Karte zeigt gerade: '+SEE.name+'.');return}
   if(spurAn&&o.accuracy<=40&&nahe(e,n,40))parent.postMessage({app:'greenape',k:'fahrt',e,n,v,t,wd:tiefe(e,n)},'*');if(spurAn){spurPunkt(e,n,o.accuracy,v,t);nativMerk()}hin();
   if(folgen){V.e=e;V.n=n;if(erst)V.s=Math.max(V.s,.25);erst=false;merk()}knopf();zeig();neu();if(!amWasser)regel()},
  er=>{if(er.code===1){if(gpsAn)melde('Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.');spurAn=false;stopp()}else if(!ort&&gpsAn)melde('Kein GPS-Signal. Ich versuche es weiter.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
