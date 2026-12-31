@@ -1,6 +1,6 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-31-11';
+const VERSION = '2026-12-31-12';
 const CACHE = 'greenape-app-' + VERSION;
 
 const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];

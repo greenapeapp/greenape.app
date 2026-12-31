@@ -141,6 +141,7 @@ const SP=['Metall-Löffel gold/kupfer','Metall-Löffel silber','Metall-Löffel s
 const tAb=k=>k*cfg.reel.step;
 const KEY='grueaeneaff1',copy=o=>JSON.parse(JSON.stringify(o));
 let cfg=copy(PLAN);
+let ART='',FA='Hecht',FT=null,HT=null,hegN=0,crewF=[];const steht=()=>ART==='h'&&cfg.mode!=='gps'; // Fischart vom Dashboard ('h' Hegenen), Zielfisch, Tiefe der Fische, Tiefe der Hegene. Beim Hegenen steht das Boot in der Simulation
 function take(o){try{if(o&&o.rods&&o.rods.length>=6&&o.reel){o={...o,rods:o.rods.slice(0,6)}; // Früher waren es 8 Ruten, die zwei am Heck fallen weg (Wunsch des Besitzers: höchstens 6)
  cfg={...copy(PLAN),...o,ver:8,v:PLAN.v,mode:'route',off:PLAN.off,x:PLAN.x}; // Tempo in der Simulation immer 3 km/h, ohne Regler (Wunsch des Besitzers). Start immer auf dem Rundkurs im tiefen Obersee und in Echtzeit (1×), GPS kommt am See dazu
  // Ab ver 3 laufen die seitlichen Ruten mit Brettchen, o ist die Rutenspitze
@@ -158,7 +159,7 @@ let sT;const save=()=>{if(GAST)return;clearTimeout(sT);sT=setTimeout(()=>{try{lo
 // sch = nur gezeigt (merkt sich Schnur und Blei von vorher), aus = hier im Simulator von Hand eingeholt. Gespeichert und an die Hülle gemeldet wird nur das Echte, die Kollisionswarnung kennt Gezeigtes nicht
 function schauWeg(r){const s=r.sch;if(!s)return;if(r.L===s.L2)r.L=s.L;if(r.lead===s.lead2)r.lead=s.lead;delete r.sch;r.on=false}
 function echtCfg(){const o=copy(cfg);for(const r of[...o.rods,o.reel]){schauWeg(r);delete r.aus}return o}
-function schauRegel(){const an=cfg.mode!=='gps';let neu=false;[...cfg.rods,cfg.reel].forEach((r,i)=>{if(!an){if(r.sch){schauWeg(r);neu=true}delete r.aus}else if(!r.on&&!r.aus){const s={L:r.L,lead:r.lead},P=i<6?PLAN.rods[i]:PLAN.reel;r.on=true;if(i<6){const z=rodSolve(r,cfg.v/3.6).depth;if(!(z>1&&z<20)){r.L=P.L;r.lead=P.lead}}else if(r.L!==P.L)r.L=P.L;r.sch={...s,L2:r.L,lead2:r.lead};neu=true}});return neu}
+function schauRegel(){const an=cfg.mode!=='gps'&&ART!=='h';let neu=false;[...cfg.rods,cfg.reel].forEach((r,i)=>{if(!an){if(r.sch){schauWeg(r);neu=true}delete r.aus}else if(!r.on&&!r.aus){const s={L:r.L,lead:r.lead},P=i<6?PLAN.rods[i]:PLAN.reel;r.on=true;if(i<6){const z=rodSolve(r,cfg.v/3.6).depth;if(!(z>1&&z<20)){r.L=P.L;r.lead=P.lead}}else if(r.L!==P.L)r.L=P.L;r.sch={...s,L2:r.L,lead2:r.lead};neu=true}});return neu}
 const echtAn=r=>r.on&&!r.sch;
 // Knopf beim Regler: einholen oder ausbringen. Auf Plan stellen ändert nicht, was wirklich draussen ist
 function umlegen(r){if(r.on){r.sch?schauWeg(r):r.on=false;r.aus=true}else{delete r.aus;cfg.mode==='gps'?r.on=true:schauRegel()}}
@@ -314,16 +315,16 @@ const boat=new THREE.Group();scene.add(boat);
 // Crew auf dem Boot: der Erste am Steuer (sitzend), der Zweite daneben, der Dritte hinten bei den Ruten. Aussehen kommt von der Seite Crew
 {const weiss=M(0xe9e6dc),bx=(w,h,d,p)=>add(new THREE.BoxGeometry(w,h,d),weiss,p,boat);bx(.42,.1,.46,[-1.12,.5,.34]);bx(.08,.42,.46,[-1.36,.74,.34]);add(new THREE.CylinderGeometry(.04,.12,.36,10),weiss,[-1.12,.29,.34],boat);bx(.22,.8,.44,[-.46,.5,.34]);
  const rad=add(new THREE.TorusGeometry(.16,.018,8,24),M(0x16191c),[-.6,.98,.34],boat);rad.rotation.y=Math.PI/2;rad.rotation.order='YXZ';rad.rotation.x=.35}
-const crewG=new THREE.Group(),PLATZ=[[-1.12,.04,.34,Math.PI/2,true],[-1.3,.12,-.42,Math.PI*.42],[-1.98,.12,.12,-Math.PI*.42]],bauFigur=FIGUREN(true);boat.add(crewG);
+const crewG=new THREE.Group(),PLATZ=[[-1.12,.04,.34,Math.PI/2,true],[-1.3,.12,-.42,Math.PI*.42],[-1.98,.12,.12,-Math.PI*.42]],PLATZH=[[-1.05,.04,.24,0,2],[-1.5,.04,-.22,Math.PI,2],[-1.95,.04,.22,0,2]],hegG=new THREE.Group(),bauFigur=FIGUREN(true);boat.add(crewG,hegG); // PLATZH: beim Hegenen, Blick nach aussen
 // Am Steuer sitzt immer jemand (der Erste an Bord). Zu zweit steht der andere hinten, erst der Dritte steht neben dem Steuer. Fertige Figuren bleiben für den nächsten Wechsel liegen
-let crewNr=0;const crewB=new Map;async function crewAuf(F){const nr=++crewNr,Z=[];F=F.slice(0,3);for(const[k,f]of F.entries()){const i=F.length===2&&k?2:k,[x,y,z,ry,sitz]=PLATZ[i],id=JSON.stringify(f)+!!sitz+k;let g=crewB.get(id);if(g){g.position.set(x,y,z);g.rotation.y=ry;Z.push(g);continue}g=figurKompakt(bauFigur({...f,hand:2},sitz));crewB.set(id,g);g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(.68);Z.push(g);await new Promise(r=>setTimeout(r,30));if(nr!==crewNr)return} // eine Figur nach der anderen, damit das Bild nicht stockt
- crewG.clear();for(const g of Z)crewG.add(g);if(crewB.size>12)for(const[k,g]of crewB)if(!Z.includes(g)){g.children.forEach(o=>{o.geometry.dispose();o.material.dispose()});crewB.delete(k)}anBord();crewDa=true}
+let crewNr=0;const crewB=new Map;async function crewAuf(F){const nr=++crewNr,Z=[],heg=ART==='h';F=crewF=F.slice(0,3);for(const[k,f]of F.entries()){const i=F.length===2&&k?2:k,[x,y,z,ry,sitz]=heg?PLATZH[k]:PLATZ[i],id=JSON.stringify(f)+(+sitz||0)+k;let g=crewB.get(id);if(g){g.position.set(x,y,z);g.rotation.y=ry;Z.push(g);continue}g=figurKompakt(bauFigur({...f,hand:2},sitz));crewB.set(id,g);g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(.68);Z.push(g);await new Promise(r=>setTimeout(r,30));if(nr!==crewNr)return} // eine Figur nach der anderen, damit das Bild nicht stockt
+ crewG.clear();for(const g of Z)crewG.add(g);if(crewB.size>12)for(const[k,g]of crewB)if(!Z.includes(g)){g.children.forEach(o=>{o.geometry.dispose();o.material.dispose()});crewB.delete(k)}hegBau(heg?Z.length:0);anBord();crewDa=true}
 // Ohne Hülle (sim.html allein geöffnet) stehen die drei mit ihrem Aussehen nach Foto da
 if(parent===window)crewAuf([{kopf:5,haar:3,bart:1,mund:1,top:2,haut:'#f0bd95',auge:'#6f93a8',haarc:'#96522a',hutc:'#3a3d45',jacke:'#17191d',weste:'#15181b',hose:'#2b586e'},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#3a3d45',jacke:'#20242e',weste:'#15181b',hose:'#15181b'},{kopf:4,haar:0,bart:3,brille:2,ohr:1,top:1,haut:'#f0bd95',haarc:'#33241b',hutc:'#6b6845',jacke:'#1c2438',weste:'#15181b',hose:'#776d5b'}]);
 // Ruten und Ausleger
 schauRegel();
 const rodM=M(0x20282b),rodG=new THREE.Group();boat.add(rodG);
-function drawRods(){rodG.clear();const seg=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=add(new THREE.CylinderGeometry(r*.4,r,A.distanceTo(B),6),rodM,null,rodG);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize())};
+function drawRods(){rodG.clear();if(ART==='h')return;const seg=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=add(new THREE.CylinderGeometry(r*.4,r,A.distanceTo(B),6),rodM,null,rodG);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize())};
  cfg.rods.forEach((r,i)=>{if(!r.on)return;const s=Math.sign(r.o)||1;i<6?seg([-.7-(i>>1)*.45,.7,.85*s],[-tipX(i),r.h,r.o],.022):seg([-2.3,.7,.7*s],[-SX,r.h,r.o],.018)});
  if(cfg.reel.on){seg([-QX,.66,-.8],[-QX,.9,-.8],.035);seg([-QX,.88,-.7],[-QX,1,QO],.03);const d=add(new THREE.CylinderGeometry(.15,.15,.12,18),M(0xc9a24a),[-QX+.1,.98,-.88],rodG);d.rotation.z=Math.PI/2}anBord()}
 // Wasseroberfläche und Seegrund
@@ -507,9 +508,45 @@ lures.forEach(l=>{l.g=new THREE.Group();scene.add(l.g);const m=M(l.col,{roughnes
  if(l.i!=null){l.tw=mkLine(l.col,2);l.br=new THREE.Group();scene.add(l.br);add(new THREE.BoxGeometry(1,.3,.1),M(0xff7a1f,{emissive:0xff7a1f,emissiveIntensity:.35}),null,l.br);add(new THREE.CylinderGeometry(.018,.018,.8,6),M(0xffffff),[-.25,.5,0],l.br);const f=add(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({color:l.col,side:2}),[-.46,.76,0],l.br);l.fl=f.material}
   l.ln=mkLine(l.ball?0xffffff:l.col,LN);l.dr=mkLine(0xffffff,2,.28);
  l.el=document.createElement('div');l.el.className='lb';l.el.innerHTML='<b style="background:'+l.col+'">'+l.id+'</b><span></span>';l.el.onclick=()=>pick(l);$('labels').append(l.el)});
+// ---------- Hegenen (Wunsch des Besitzers vom 31.12.2026): Das Boot steht, wer an Bord ist, sitzt aussen am Bord, hält die Rute hinaus und lässt die Hegene auf die Tiefe vom Dashboard hinunter ----------
+// Fünf Nymphen mit Blei sind nur ein Beispiel und absichtlich zu gross, sonst sieht man sie auf dem Handy nicht
+const hegTip=k=>{const[x,y,z,ry]=PLATZH[k],s=ry?-1:1;return[x+[.5,0,-.5][k],y+1.63,z+s*2.31]},HEG=[];
+for(let k=0;k<3;k++){const g=new THREE.Group(),n=new THREE.Group();scene.add(g);g.add(n);add(new THREE.SphereGeometry(.12,12,10),M(0xaab4b8,{metalness:.4}),[0,0,0],g).scale.y=1.6;add(new THREE.CylinderGeometry(.018,.018,3.4,5),M(HE,{emissive:HE,emissiveIntensity:.4}),[0,1.7,0],n);
+ for(let i=0;i<5;i++){const y=.6+i*.7,w=i*2.4,x=Math.cos(w),z=Math.sin(w),a=new THREE.Group();a.position.y=y;a.rotation.y=-w;n.add(a);const c=[0xc0392b,0x23262a,0x9a6230][i%3];add(new THREE.CylinderGeometry(.01,.01,.3,4),M(0xe8f0ee),[.15,0,0],a).rotation.z=Math.PI/2;add(new THREE.SphereGeometry(.5,12,8),M(c,{emissive:c,emissiveIntensity:.35}),[.42,-.01,0],a).scale.set(.34,.13,.13);add(new THREE.SphereGeometry(.06,10,8),M(0xf2c14e,{metalness:.5,roughness:.3,emissive:0xf2c14e,emissiveIntensity:.2}),[.27,0,0],a)}
+ g.visible=false;HEG.push({g,n,ln:mkLine(HE,2),z:-.7})}
+const hlb={id:'H',on:false,hit:false,p:null,zs:0,el:document.createElement('div')};hlb.el.className='lb';hlb.el.innerHTML='<b style="background:'+HE+'">H</b><span></span>';hlb.el.hidden=true;$('labels').append(hlb.el);
+function hegBau(n){hegN=n;hegG.clear();const st=(a,b,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),o=add(new THREE.CylinderGeometry(r*.35,r,A.distanceTo(B),7),m,null,hegG);o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize())};
+ for(let k=0;k<n;k++){const[x,y,z,ry]=PLATZH[k],s=ry?-1:1;st([x,y+.7,z+s*.24],hegTip(k),.018,rodM);const r=add(new THREE.CylinderGeometry(.045,.045,.06,14),M(0xc6cfd2,{metalness:.6,roughness:.3}),[x,y+.7,z+s*.36],hegG);r.rotation.z=Math.PI/2;
+  if(k){add(new THREE.BoxGeometry(.38,.3,.32),M(k>1?0xb8472f:0x2f6ea5),[x,.27,z],hegG);add(new THREE.BoxGeometry(.4,.07,.34),M(0xf1ece0),[x,.455,z],hegG)}}anBord()}
+function hegZeig(dt){const h=ART==='h';hlb.on=h&&hegN>0;for(const[k,q]of HEG.entries()){const an=h&&k<hegN;q.g.visible=q.ln.visible=an;if(!an){q.z=-.7;continue}const t=hegTip(k),bot=depthAt(world(-t[0],t[2]));let z=HT?(HT[0]+HT[1])/2+2:-.7;if(HT&&bot>0)z=Math.min(z,Math.max(.5,bot-.4));
+  q.z+=clamp(z-q.z,-6*dt,6*dt);const s=clamp((q.z+.2)/3,.001,1);q.n.visible=s>.01;q.n.scale.setScalar(s);q.g.position.set(t[0],-q.z,t[2]);setLine(q.ln,[[t[0],t[1]+boat.position.y,t[2]],[t[0],-q.z,t[2]]]);
+  if(!k){hlb.on=q.z>.5;hlb.zs=Math.max(0,q.z-2*s);hlb.bot=bot;hlb.p=[t[0],-hlb.zs,t[2]]}}}
+// ---------- Fische im 3D-Bild (Wunsch des Besitzers vom 31.12.2026): auf der Tiefe, die im Dashboard angetippt ist, in der Art des Zielfischs ----------
+// Sie stehen im See, nicht am Boot: Wer aus dem Feld von 100 m fällt, kommt auf der anderen Seite wieder, so hat es überall Fische. Nur gezeichnet, keine echten Echos, und grösser als in Wirklichkeit. Wo es weniger tief ist, hat es keine
+// g Fische pro Schwarm, l Länge, h Höhe, b Breite, Farben Rücken, Seite, Bauch, Flossen, m Muster
+const FAR={Felchen:{g:7,l:.95,h:.21,b:.1,c:['#4f6b7a','#c3d0d4','#f2f5f3','#8d9ea4']},Hecht:{g:1,l:1.8,h:.15,b:.1,c:['#46532a','#7c8a45','#ebe8d2','#9a6a35'],m:'p',r:-.22},Barsch:{g:9,l:.85,h:.31,b:.15,c:['#3b4a28','#93a04f','#f0eedd','#d6452b'],m:'s'},Forelle:{g:2,l:1.25,h:.23,b:.12,c:['#43565c','#b9c4c4','#f1f2ee','#7d8a8a'],m:'t'},Zander:{g:3,l:1.4,h:.18,b:.12,c:['#4d5444','#a3a585','#eeeede','#8b8a6c'],m:'s'},Wels:{g:1,l:2.4,h:.17,b:.16,c:['#26292a','#4c4f4a','#b9b5a4','#33373a']},Anderer:{g:4,l:1,h:.24,b:.12,c:['#55635f','#a9b5b0','#eef0ec','#7f8b87']}};
+const FIN=matchMedia('(pointer:coarse)').matches?84:126,FW=100,fiPh=new THREE.InstancedBufferAttribute(new Float32Array(FIN).map(()=>Math.random()*6.3),1),fiU={value:0},fiB=new Map;
+function fischForm(a){if(fiB.has(a))return fiB.get(a);const q=FAR[a]||FAR.Anderer,P=[],C=[],I=[],k=q.c.map(c=>new THREE.Color(c)),N=22,R=12,t=new THREE.Color,dick=u=>Math.pow(Math.sin(Math.PI*Math.pow(clamp(u,0,1),.62)),.75)*(1-.0*u)*.5+.055*u;
+ for(let i=0;i<=N;i++){const u=i/N,d=i?i===N?.05:dick(u):.02;for(let j=0;j<R;j++){const w=j/R*Math.PI*2,y=Math.cos(w);P.push(.5-u*.86,y*d*q.h,Math.sin(w)*d*q.b);y>.1?t.copy(k[1]).lerp(k[0],Math.min(1,(y-.1)*1.5)):t.copy(k[1]).lerp(k[2],Math.min(1,(.1-y)*1.6));
+   if(q.m==='s'&&y>-.45&&i%4<2&&i>4&&i<20)t.lerp(k[0],.75);if(q.m==='p'&&Math.abs(y)<.75&&(i*5+j*3)%7<2)t.lerp(k[2],.55);if(q.m==='t'&&y>-.2&&(i*3+j*5)%7<2)t.lerp(k[0],.8);if(i>1&&i<4&&(j===2||j===R-2))t.set('#0b0d0e');C.push(t.r,t.g,t.b);if(i<N){const A=i*R+j,B=i*R+(j+1)%R;I.push(A,A+R,B,B,A+R,B+R)}}}
+ const fl=L=>{const o=P.length/3;for(const[x,y,z]of L){P.push(x,y,z||0);C.push(k[3].r,k[3].g,k[3].b)}for(let i=1;i<L.length-1;i++)I.push(o,o+i,o+i+1)},h=q.h*.5,r=q.r||0;
+ fl([[-.34,0],[-.52,h*.95],[-.44,0]]);fl([[-.34,0],[-.44,0],[-.52,-h*.95]]);fl([[.1+r,h*.8],[.02+r,h*1.55],[-.1+r,h*1.2],[-.12+r,h*.7]]);if(q.m==='s')fl([[-.12,h*.72],[-.16,h*1.2],[-.26,h*.8],[-.27,h*.4]]);fl([[-.12,-h*.7],[-.18,-h*1.25],[-.25,-h*.6]]);for(const s of[1,-1])fl([[.2,-h*.4,q.b*.4*s],[.1,-h*.75,q.b*1.1*s],[.08,-h*.5,q.b*.7*s]]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();g.setAttribute('ph',fiPh);fiB.set(a,g);return g}
+const fiMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,side:2,emissive:0x2c3a3c});fiMat.onBeforeCompile=s=>{s.uniforms.uFz=fiU;s.vertexShader='uniform float uFz;attribute float ph;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fw=.5-position.x;transformed.z+=sin(position.x*5.+uFz*6.+ph)*.075*fw*fw;')};fiMat.customProgramCacheKey=()=>'fisch';
+const fiM=new THREE.InstancedMesh(fischForm('Hecht'),fiMat,FIN);fiM.frustumCulled=false;fiM.visible=false;scene.add(fiM);
+const FS=Array.from({length:FIN},()=>({e:Math.random()*FW,n:Math.random()*FW,h:Math.random()*6.3,u:Math.random(),oe:(Math.random()-.5)*7,on:(Math.random()-.5)*7,z:0,s:0,bot:0})),fiO=new THREE.Object3D,wick=d=>d-FW*Math.round(d/FW);let fiT=0,fiNr=0,fiA='Hecht',fiNeu=true;
+function fische(dt){const q=FAR[FA]||FAR.Anderer;if(!FT&&!fiM.visible)return;if(fiA!==FA){fiA=FA;fiM.geometry=fischForm(FA);fiNeu=true}if(!fiM.visible)fiNeu=true;if(playing){fiT+=dt;fiU.value=(fiU.value+dt)%628.3}fiNr++;const c=at(0),sh=Math.sin(H),ch=Math.cos(H),D=playing?dt:0;let da=false;
+ for(let i=0;i<FIN;i++){const f=FS[i],G=FS[i-i%q.g],w=G.h+.8*Math.sin(fiT*.09+(i-i%q.g)*1.7);if(G===f){f.e+=Math.sin(w)*.45*D;f.n+=Math.cos(w)*.45*D}const m=G!==f,x=wick(G.e-c.e)+(m?f.oe:0),y=wick(G.n-c.n)+(m?f.on:0),r=Math.hypot(x,y);
+  if(FT){const z=mix(FT[0],FT[1],.1+.8*f.u);f.z=fiNeu?z:f.z+(z-f.z)*Math.min(1,dt*1.6)}if(fiNeu||(fiNr+i)%20===0)f.bot=depthAt({e:c.e+x,n:c.n+y,d:cfg.man});
+  const s=FT&&f.bot>f.z+.6?clamp((FW/2-r)/8,0,1)*(.75+.5*f.u):0;f.s+=(s-f.s)*Math.min(1,dt*4);if(f.s>.01)da=true;
+  fiO.position.set(x*sh+y*ch,-f.z+.2*Math.sin(fiT*.5+i),x*ch-y*sh);fiO.rotation.y=H-w;fiO.scale.setScalar(Math.max(1e-4,f.s*q.l*1.25));fiO.updateMatrix();fiM.setMatrixAt(i,fiO.matrix)}
+ fiM.instanceMatrix.needsUpdate=true;fiM.visible=!!FT||da;fiNeu=false}
+// Vom Dashboard: Fischart, Zielfisch, angetippte Tiefe (t) und Tiefe der Hegene (h)
+function artAuf(m){const zwei=x=>Array.isArray(x)&&Number.isFinite(+x[0])&&Number.isFinite(+x[1])?[clamp(+x[0],0,140),clamp(+x[1],0,140)]:null,h0=ART==='h';ART=['h','w'].includes(m.a)?m.a:'';FA=FAR[m.f]?m.f:'Anderer';FT=zwei(m.t);HT=zwei(m.h);
+ if(h0!==(ART==='h')){sel=null;schauRegel();drawRods();list();hegBau(0);crewAuf(crewF);if(!rund&&!kino&&orb)setView(view);dirty=true}}
 const V=(b,o,z)=>{const q=local(world(b,o));return[q[0],-z,q[1]]};
 function draw3(){
- lures.forEach(l=>{const on=!!l.on;l.g.visible=l.ln.visible=l.dr.visible=on;if(l.ld)l.ld.visible=on&&cfg.rods[l.i].lead>0;const R=l.i!=null?cfg.rods[l.i]:null;if(R)l.tw.visible=l.br.visible=on&&!!R.br;if(!on)return;
+ lures.forEach(l=>{const on=!!l.on&&ART!=='h';l.g.visible=l.ln.visible=l.dr.visible=on;if(l.ld)l.ld.visible=on&&cfg.rods[l.i].lead>0;const R=l.i!=null?cfg.rods[l.i]:null;if(R)l.tw.visible=l.br.visible=on&&!!R.br;if(!on)return;
   const p=V(l.b,l.o,l.zs);l.p=p;l.g.position.set(...p);const pr=V(l.b-1,l.o,l.zs);l.g.rotation.y=-Math.atan2(pr[2]-p[2],pr[0]-p[0]);
   setLine(l.dr,[p,[p[0],-l.bot,p[2]]]);
   if(l.k!=null){setLine(l.ln,[p,V(l.a[0],QO,Math.min(l.a[1],l.bot))]);return}
@@ -520,23 +557,28 @@ function draw3(){
   l.ln.material.opacity=sel&&sel!==l?.55:1})}
 const v3=new THREE.Vector3();
 function labels(){const W=stage.clientWidth,Hh=stage.clientHeight,ps=[];
- lures.forEach(l=>{if(!l.on||!l.p){l.el.hidden=true;return}v3.set(...l.p).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02;l.el.hidden=!ok;if(ok)ps.push({l,x:(v3.x+1)/2*W+9,y:(1-v3.y)/2*Hh-10})});
+ [...lures,hlb].forEach(l=>{if(!l.on||!l.p||ART==='h'&&l!==hlb){l.el.hidden=true;return}v3.set(...l.p).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1.02&&Math.abs(v3.y)<1.02;l.el.hidden=!ok;if(ok)ps.push({l,x:(v3.x+1)/2*W+9,y:(1-v3.y)/2*Hh-10})});
  ps.sort((a,b)=>a.y-b.y);const done=[];ps.forEach(p=>{const w=(p.l.ball?92:p.l.k!=null?84:78)+(p.l.hit&&W>600?44:0);p.x=Math.min(p.x,W-w-4);p.y=Math.max(54,p.y);let t=0;while(t++<30){const c=done.find(q=>Math.abs(q.y-p.y)<21&&p.x<q.x+q.w+3&&q.x<p.x+w+3);if(!c)break;p.y=c.y+21}p.w=w;done.push(p);
   p.l.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';p.l.el.lastChild.textContent=(p.l.hit&&W>600?'Grund ':'')+fm(p.l.zs)+' m';p.l.el.classList.toggle('hit',p.l.hit);p.l.el.classList.toggle('sel',sel===p.l)})}
 const VW={all:['Übersicht',[14,15,52],[-23,-4,0]],side:['Seite',[-24,-9,72],[-24,-9,0]],boot:['Boot',[-3.4,2.1,6.6],[-.1,.55,0]],vor:['Voraus',[-36,-3.5,4],[60,-11,-2]],back:['Von hinten',[-96,7,14],[-10,-8,0]],top:['Von oben',[-22.1,75,0],[-22,0,0]],lure:['Köder folgen']};let view='all';
 $('views').innerHTML=(parent!==window?'<button data-c>Cockpit</button>':'')+'<button data-v="rund">Ums Boot</button>'+Object.entries(VW).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
-function setView(k){if(k==='rund')return rundAn();rund=false;view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel)pick(lures.find(l=>l.on)||lures[0]);const v=VW[k];if(!orb)return;
+const VWH={all:['',[10,9,30],[-1,-5,0]],side:['',[-1,-7,34],[-1,-7,0]],back:['',[-30,6,8],[-1,-4,0]],top:['',[-1.1,42,0],[-1,0,0]]}; // Beim Hegenen hängt alles beim Boot, darum näher dran
+const folg=()=>ART==='h'?hlb:sel; // «Köder folgen» zeigt beim Hegenen die Hegene
+function setView(k){if(k==='rund')return rundAn();rund=false;view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel&&ART!=='h')pick(lures.find(l=>l.on)||lures[0]);const v=ART==='h'&&VWH[k]||VW[k];if(!orb)return;
  if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);
   // Boot: so weit weg, dass auch hochkant das ganze Boot ins Bild passt (3,9 m links und rechts der Mitte, Wunsch des Besitzers)
   const g=k==='boot'?Math.max(1,3.9/Math.tan(Math.atan(Math.tan(cam.fov*Math.PI/360)*(stage.clientWidth/stage.clientHeight||1)))/cam.position.distanceTo(t)):k==='vor'?1:f;cam.position.sub(t).multiplyScalar(g).add(t)}
  // Köder folgen: 7 m hinter dem Köder, Blick über ihn zum Boot. Tiefe Köder leicht von unten, damit das Boot im Bild bleibt
- else if(sel?.p){const[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
+ else if(folg()?.p){const sel=folg(),[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
 $('views').onclick=e=>{if('c'in e.target.dataset)return parent.postMessage({app:'greenape',k:'cockpit'},'*');if(e.target.dataset.v)setView(e.target.dataset.v)};
 // Startseite und Cockpit: langsam ums Boot, tief über dem Wasser, damit Berge und Ufer im Hintergrund stehen
 // Fahrt ums Boot, wenn man den Simulator ohne Live-GPS öffnet (Wunsch des Besitzers). Eine Berührung hält sie an
 function rundAn(){if(!orb||cfg.mode==='gps')return;rund=true;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='rund'))}
 let rund=false,kino=false,kiW=2.05,kiT=0;function kinoAn(an){if(kino===an)return;kino=an;document.body.classList.toggle('kino',an);if(!an)rund?rundAn():setView(view)}
-function kinoFahrt(dt){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){kiW+=dt*.13;kiT+=dt}const a=stage.clientWidth/(stage.clientHeight||1),r=(a<.8?16.5:a<1.3?12.5:10)*(1+.14*Math.sin(kiT*.11)),y=2.3+1.1*Math.sin(kiT*.083);
+function kinoFahrt(dt){if(!matchMedia('(prefers-reduced-motion:reduce)').matches){kiW+=dt*.13;kiT+=dt}const a=stage.clientWidth/(stage.clientHeight||1);
+ // Im Simulator weiter weg und höher als hinter dem Cockpit, mit Blick auch unter Wasser (Wunsch des Besitzers: mehr Übersicht)
+ if(!kino){const r=(a<.8?31:a<1.3?26:22)*(1+.08*Math.sin(kiT*.11));orb.target.set(-1,-1.6,0);cam.position.set(-1+Math.cos(kiW)*r,5.8+1.2*Math.sin(kiT*.083),Math.sin(kiW)*r);cam.lookAt(orb.target);return}
+ const r=(a<.8?16.5:a<1.3?12.5:10)*(1+.14*Math.sin(kiT*.11)),y=2.3+1.1*Math.sin(kiT*.083);
  orb.target.set(-.2,1,0);cam.position.set(-.2+Math.cos(kiW)*r,y,Math.sin(kiW)*r);cam.lookAt(-.2,1+r*(a<.8?.14:.05),0)}
 
 let nullG=false; // Startet die App auf einer anderen Seite, ist die Fläche zuerst null gross. Danach die Ansicht neu setzen
@@ -545,12 +587,13 @@ if(gl)new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(
 /* ---------- Seitenansicht und Karte ---------- */
 const css=n=>{const s=document.createElement('i');s.style.color='var('+n+')';document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
 const ctx=(c)=>{const r=Math.min(2,devicePixelRatio),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=w*r;c.height=h*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h]};
-function side(){const[c,w,h]=ctx($('side'));if(!w)return;const act=lures.filter(l=>l.on),mb=Math.max(20,...act.map(l=>l.b))+6,md=Math.max(8,...act.map(l=>l.zs))+4,X=b=>w-14-b/mb*(w-28),Y=z=>16+z/md*(h-34);
+function side(){const[c,w,h]=ctx($('side'));if(!w)return;const heg=ART==='h',hz=heg?HEG.slice(0,hegN).map(q=>q.z):[],act=heg?[]:lures.filter(l=>l.on),mb=Math.max(20,...act.map(l=>l.b))+6,md=Math.max(8,...act.map(l=>l.zs),...hz)+4,X=b=>w-14-b/mb*(w-28),Y=z=>16+z/md*(h-34);
  c.fillStyle='#12535c';c.fillRect(0,16,w,h);c.beginPath();c.moveTo(w,h);for(let b=-3;b<=mb+4;b+=1)c.lineTo(X(b),Y(depthAt(world(b,0))));c.lineTo(0,h);c.closePath();c.fillStyle='#b89f68';c.fill();
  c.font='600 12px Barlow,sans-serif';c.textAlign='left';c.textBaseline='middle';const st=md>24?10:5;for(let z=st;z<md;z+=st){c.strokeStyle='rgba(255,255,255,.22)';c.beginPath();c.moveTo(0,Y(z));c.lineTo(w,Y(z));c.stroke();c.fillStyle='#fff';c.fillText(z+' m',4,Y(z)-7)}
  c.fillStyle='#fff';c.textAlign='center';for(let b=10;b<mb-3;b+=10)c.fillText(b,X(b),h-8);
  act.forEach(l=>{c.strokeStyle=l.col;c.globalAlpha=.75;c.lineWidth=sel===l?2.5:1.2;c.beginPath();c.moveTo(X(l.b),Y(l.zs));if(l.k!=null)c.lineTo(X(l.a[0]),Y(Math.min(l.a[1],l.bot)));else{const q=l.ball?reelR:l.r;q.pts.forEach((s,i)=>i%4||c.lineTo(X(l.b-s[0]),Y((l.z-s[1])*(l.z?l.zs/l.z:1))));if(l.i!=null&&cfg.rods[l.i].br)c.lineTo(X(l.bb),15);c.lineTo(X(l.ball?QX:l.x0),6)}c.stroke();if(l.i!=null&&cfg.rods[l.i].br){c.fillStyle='#ff7a1f';c.fillRect(X(l.bb)-5,12,10,4)};c.globalAlpha=1});
  act.forEach(l=>{const x=X(l.b),y=Y(l.zs);c.fillStyle=l.hit?'#ff7a3c':l.col;c.beginPath();c.arc(x,y,l.ball?6:9,0,7);c.fill();if(!l.ball){c.fillStyle='#06262c';c.fillText(l.id,x,y+.5)}});
+ hz.forEach((z,k)=>{const x=X(-hegTip(k)[0]);c.strokeStyle=HE;c.lineWidth=1.2;c.beginPath();c.moveTo(x,6);c.lineTo(x,Y(z));c.stroke();if(z>1){c.fillStyle='#e0604c';for(let i=0;i<5;i++){c.beginPath();c.arc(x+(i%2?4:-4),Y(Math.max(0,z-.6-i*.7)),2.6,0,7);c.fill()}}c.fillStyle='#d7dde0';c.beginPath();c.arc(x,Y(z),4,0,7);c.fill()});
  c.fillStyle=css('--ink');c.beginPath();c.moveTo(X(2.9),8);c.lineTo(X(-2.9)+4,8);c.lineTo(X(-2),17);c.lineTo(X(2.7),17);c.fill()}
 let zoom=0,mv=null;
 function drawMap(){const[c,w,h]=ctx($('map'));if(!w)return;let ce,cn,sc;const nah=zoom===1;if(nah){ce=pos.e;cn=pos.n;sc=w/700}else{ce=GEO.E0+8450;cn=GEO.N0+2650;sc=Math.min(w/12300,h/4500);const inO=pos.e>GEO.E0+2400&&pos.e<GEO.E0+14500&&pos.n<GEO.N0+5000;if(!inO||zoom===2){ce=GEO.E0-1300;cn=GEO.N0+10000;sc=Math.min(w/33000,h/21000)}}
@@ -637,8 +680,8 @@ function vals(){zf?.();$('ein').hidden=cfg.mode!=='gps'||!cfg.reel.on&&!cfg.rods
  const t=$('kt');if(t)t.innerHTML=lures.filter(l=>l.k!=null).reverse().map(l=>`<tr><td>${l.id} ${esc(l.n)}</td><td style="text-align:right;font-weight:700;white-space:nowrap" class="${l.on&&l.hit?'bad':''}">${l.on?fm(l.z)+' m'+(l.hit?' Grund':''):'–'}</td></tr>`).join('');
  const act=lures.filter(l=>l.on),h=act.filter(l=>l.hit),n=act.filter(l=>l.near&&!l.hit),a=$('alert'),nm=x=>x.map(l=>l.id).join(', ');
  const cl=[];for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.i==null&&q.i==null)continue;if(Math.hypot(p.b-q.b,p.o-q.o,p.z-q.z)<1.2)cl.push(p.id+' und '+q.id)}
- a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':lures.some(l=>l.on)?(kwStufe?'Kollisionswarnung beachten.':'Alle Köder laufen frei.'):'Alles eingeholt, nichts ist draussen.');
- const raw=cfg.src==='man'?cfg.man:mapDepth(pos.e,pos.n);put($('wd'),isNaN(raw)?'keine':fm(raw)+' m');put($('sp'),km(vNow));
+ a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':lures.some(l=>l.on)?(kwStufe?'Kollisionswarnung beachten.':'Alle Köder laufen frei.'):ART==='h'?'Hegenen: Das Boot steht, die Schleppruten sind drin.':'Alles eingeholt, nichts ist draussen.');
+ const raw=cfg.src==='man'?cfg.man:mapDepth(pos.e,pos.n);put($('wd'),isNaN(raw)?'keine':fm(raw)+' m');put($('sp'),km(steht()?0:vNow));
  put($('st'),(cfg.mode==='gps'?(fix?fix.fern?'Live-GPS von '+fix.name+(gpsWeg?', kein Signal, letzter Standort':''):(gpsWeg?'Kein Signal, letzter Standort':'Dein Standort ±'+Math.round(fix.acc)+' m'):'Warte auf GPS …'):cfg.mode==='route'?cfg.off==='tief'?'Rundkurs im tiefen Obersee':'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':cfg.src!=='man'&&mess(pos.e,pos.n)?GAST?' · Tiefe von der Crew gemessen':' · Tiefe von euch gemessen':pos.e<SEEDAMM?' · Tiefe vermessen (2014)':' · Tiefe grob aus der Landeskarte'))}
 
 /* ---------- Handy-GPS ---------- */
@@ -681,7 +724,7 @@ function voraus(f){if(cfg.mode==='route'){const a=rp(ri+f/25),b=rp(ri+f/25+.6);r
  const k=cfg.mode==='free'?cfg.turn/25:0,h=H+k*f;return Math.abs(k)<1e-5?{e:pos.e+Math.sin(H)*f,n:pos.n+Math.cos(H)*f,h}:{e:pos.e+(Math.cos(H)-Math.cos(h))/k,n:pos.n+(Math.sin(h)-Math.sin(H))/k,h}}
 // Jeder Köder zieht dem Boot nach: zuerst über den schon gefahrenen Weg, dann über den Kurs voraus. Verglichen wird seine Tiefe mit dem Grund dort.
 // Reserve: eingestellter Abstand, im Obersee 2 m mehr, wo selber gemessen 1 m, weil die Tiefen dort nur grob aus der Landeskarte kommen (Annahme)
-function kollision(){const v=Math.max(0,vNow/3.6),out=[];if(v<.1||cfg.mode==='gps'&&v>2.5)return out; // steht still oder fährt so schnell, dass niemand schleppt
+function kollision(){const v=Math.max(0,vNow/3.6),out=[];if(steht()||v<.1||cfg.mode==='gps'&&v>2.5)return out; // steht still oder fährt so schnell, dass niemand schleppt
  const weit=Math.min(400,v*cfg.vor),grob=cfg.src!=='man'&&pos.e>SEEDAMM&&isNaN(tileDepth(pos.e,pos.n))?mess(pos.e,pos.n)?1:2:0,res=cfg.margin+grob;
  for(const l of lures){if(!l.on||l.sch||!(l.z>=0))continue;let s0=-1,hoch=0;for(let s=0;s<=weit;s+=2){let q;if(s<=l.b)q=world(l.b-s,l.o);else{const p=voraus(s-l.b);q={e:p.e+Math.cos(p.h)*l.o,n:p.n-Math.sin(p.h)*l.o,d:cfg.man}}
    const c=depthAt(q)-l.z;if(c<res){if(s0<0)s0=s;hoch=Math.max(hoch,res-c)}}
@@ -719,12 +762,12 @@ const SFK='greenape-stufe';function stufe(n){lahm=clamp(n,0,2);if(!GAST)try{loca
 async function messStufe(){const c=gl.getContext(),px=new Uint8Array(4),runde=async()=>{const M=[];for(let i=0;i<9;i++){const t=performance.now();tick(t);c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,px);if(i>2)M.push(performance.now()-t);if(i%3===2)await new Promise(r=>setTimeout(r,0))}return M.sort((a,b)=>a-b)[3]};
  if(!stage.clientWidth||document.hidden)return;let a=0;if(!GAST)try{a=+localStorage.getItem(SFK)||0}catch(e){}if(a)stufe(a);let ms=await runde();if(lahm&&ms<11){stufe(lahm-1);ms=await runde()}while(ms>26&&lahm<2){stufe(lahm+1);ms=await runde()}window.__stufe=[lahm,Math.round(ms)]}
 function rechne(dt){if(cfg.mode==='gps')fahrGps(dt);
- else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}}
+ else{vNow+=(cfg.v-vNow)*Math.min(1,dt*3);if(playing){if(!steht())advance(vNow/3.6*dt*cfg.x);compute(dt*cfg.x+(dirty?6:0))}else compute(dirty?1e6:0);dirty=false}}
 function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL.value>0&&LU.uL.value<1)LU.uL.value=Math.min(1,LU.uL.value+dt*1.2);
  rechne(dt);
  boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
- {const g=boat.userData.fahne.geometry.attributes.position,s=.35+Math.min(1,vNow/6)*.65;if(playing)boat.userData.prop.rotation.x-=dt*(4+vNow*4);for(let i=0;i<g.count;i++){const x=-g.getX(i);g.setZ(i,Math.sin(x*17-now*.0065*(.6+s))*.05*Math.min(1,x*5)*(1.25-s*.4))}g.needsUpdate=true;boat.userData.fahne.geometry.computeVertexNormals()}
- drawFloor();draw3();if(orb){if(view==='lure'&&sel?.p){const t=new THREE.Vector3(...sel.p).sub(orb.target);orb.target.add(t);cam.position.add(t)}if(kino||rund)kinoFahrt(dt);else orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
+ {const g=boat.userData.fahne.geometry.attributes.position,vB=steht()?0:vNow,s=.35+Math.min(1,vB/6)*.65;if(playing&&vB)boat.userData.prop.rotation.x-=dt*(4+vNow*4);for(let i=0;i<g.count;i++){const x=-g.getX(i);g.setZ(i,Math.sin(x*17-now*.0065*(.6+s))*.05*Math.min(1,x*5)*(1.25-s*.4))}g.needsUpdate=true;boat.userData.fahne.geometry.computeVertexNormals()}
+ drawFloor();draw3();hegZeig(dt);fische(dt);if(orb){if(view==='lure'&&folg()?.p){const t=new THREE.Vector3(...folg().p).sub(orb.target);orb.target.add(t);cam.position.add(t)}if(kino||rund)kinoFahrt(dt);else orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=steht()?0:clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
 // Handy: zu ist nur ein schmaler Balken zu sehen, das Bild ist gross. Antippen oder Hochwischen öffnet
@@ -766,6 +809,7 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='ziel'&&m.v>=2&&m.v<=6){cfg.v=+m.v;if(cfg.mode!=='gps')dirty=true}
  if(m.k==='rund')rundAn();if(m.k==='voll')vollAn(!!m.an,true);
  if(m.k==='messung')messHol(m.b||null);
+ if(m.k==='art')artAuf(m);
  if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
  if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='kol')kolAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
  const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){vollAn(false);estAn(false);griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
@@ -784,9 +828,9 @@ if(warm)aufwaermen();
 const loop=n=>{requestAnimationFrame(loop);if(!nullG&&!warm&&!gl?.getContext().isContextLost())try{tick(n)}catch(e){if(!simF++)console.warn('3D',e.message)}else if(n-tl>=250){const dt=Math.min(.5,(n-tl)/1000);tl=n;rechne(dt/2);rechne(dt/2);if(warm)vals()}};
 if(!window.__still)requestAnimationFrame(loop);
 // Das Boot für die Seite Crew: nur Formen und Farben, die Hülle baut es in ihrem eigenen 3D-Bild nach. Ruten sind immer alle dabei
-function bootTeile(){const T=[],inv=new THREE.Matrix4(),x=o=>{if(o===rodG)return;if(o.isMesh&&o.visible){const g=o.geometry,m=o.material,a=n=>g.attributes[n]?Array.from(g.attributes[n].array):null;T.push({p:a('position'),n:a('normal'),c:a('color'),u:a('uv'),i:g.index?Array.from(g.index.array):null,w:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).elements.slice(),f:m.color.getHex(),fv:m.vertexColors,r:m.roughness,me:m.metalness,t:m.transparent,o:m.opacity,s:m.side,bild:m.map?.image||null,hell:!!m.isMeshBasicMaterial})}o.children.forEach(x)};
+function bootTeile(){const T=[],inv=new THREE.Matrix4(),x=o=>{if(o===rodG||o===hegG)return;if(o.isMesh&&o.visible){const g=o.geometry,m=o.material,a=n=>g.attributes[n]?Array.from(g.attributes[n].array):null;T.push({p:a('position'),n:a('normal'),c:a('color'),u:a('uv'),i:g.index?Array.from(g.index.array):null,w:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).elements.slice(),f:m.color.getHex(),fv:m.vertexColors,r:m.roughness,me:m.metalness,t:m.transparent,o:m.opacity,s:m.side,bild:m.map?.image||null,hell:!!m.isMeshBasicMaterial})}o.children.forEach(x)};
  boat.updateMatrixWorld(true);inv.copy(boat.matrixWorld).invert();x(boat);return{T,ruten:cfg.rods.map((r,i)=>[[-.7-(i>>1)*.45,.7,.85*(Math.sign(r.o)||1)],[-tipX(i),r.h,r.o]]),rolle:[[-QX,.88,-.7],[-QX,1,QO]]}}
-window.__sim={lv95,bootTeile,tick,setView,cfg,lures,crewG,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
+window.__sim={HEG,fiM,FS,get steht(){return steht()},get v(){return S},lv95,bootTeile,tick,setView,cfg,lures,crewG,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
 }
 </script>
 </body></html>
