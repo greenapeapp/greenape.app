@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>greenape.app</title>
+<meta name="description" content="Die App für das Fischerboot «Grüäne Aff»: Schleppen, Karte, Köder und Fangbuch.">
+<meta property="og:title" content="greenape.app">
+<meta property="og:description" content="Die App für das Fischerboot «Grüäne Aff». Zum Anschauen als Gast anmelden.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://greenapeapp.github.io/greenape.app/neu.html">
+<meta property="og:image" content="https://greenapeapp.github.io/greenape.app/icons/icon-512.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;background:#0b1a14;color:#e8f3ec;font:500 17px/1.4 system-ui,sans-serif;text-align:center}
+img{width:112px;height:112px;border-radius:26px}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:12px;padding:10px 18px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<img src="icons/icon-192.png" alt="">
+<div id="t" role="status">greenape.app wird geladen …</div>
+<button id="b" hidden>Trotzdem öffnen</button>
+<noscript><a href="./">App öffnen</a></noscript>
+<script>
+// Holt zuerst die neuste Version und öffnet erst dann die App. Als Link zum Verschicken, und sw.js zeigt diese Seite,
+// wenn beim Öffnen der App online etwas Neueres liegt. Daten, Anmeldung und Meldungen bleiben unberührt.
+const V='greenape-app-',warte=ms=>new Promise(r=>setTimeout(r,ms)),p=new URLSearchParams(location.search);
+const auf=ok=>{if(!ok)p.set('da','1');const q=p.toString();location.replace('./'+(q?'?'+q:''))};
+async function frisch(){
+ const reg=await navigator.serviceWorker?.getRegistration('./');
+ if(!reg)return true; // zum ersten Mal hier: es gibt nichts Altes
+ const a=await fetch('sw.js',{cache:'no-store'}),v=a.ok&&(await a.text()).match(/VERSION = '([^']+)'/)?.[1];
+ if(!v)return false;
+ const da=async()=>{const k=(await caches.keys()).filter(k=>k.startsWith(V));return !reg.waiting&&!reg.installing&&reg.active?.state==='activated'&&k.length===1&&k[0]===V+v};
+ if(await da())return true;
+ document.getElementById('t').textContent='Neuste Version wird geladen …';
+ let fertig=false;reg.update().catch(()=>{}).then(()=>{fertig=true});
+ for(;;await warte(200)){
+  reg.waiting?.postMessage('neue-version');
+  if(await da())return true;
+  if(fertig&&!reg.waiting&&!reg.installing&&reg.active?.state==='activated')return false; // Laden misslungen
+ }
+}
+document.getElementById('b').onclick=()=>auf(false);
+setTimeout(()=>{document.getElementById('b').hidden=false},6000);
+// Bei schlechtem Empfang nach 20 s trotzdem öffnen, die App lädt die neue Version dann im Hintergrund weiter
+Promise.race([frisch().catch(()=>false),warte(20000).then(()=>false)]).then(auf);
+</script>
+</body>
+</html>

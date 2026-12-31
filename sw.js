@@ -1,9 +1,9 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-31-16';
+const VERSION = '2026-12-31-18';
 const CACHE = 'greenape-app-' + VERSION;
 
-const APP = ['index.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'seen/greifensee/tiefen.js', 'seen/greifensee/ufer.js', 'seen/greifensee/gelaende.js', 'seen/greifensee/gelaende-nah.jpg', 'seen/greifensee/zonen.js', 'seen/greifensee/seetiefen.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const APP = ['index.html', 'neu.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'seen/greifensee/tiefen.js', 'seen/greifensee/ufer.js', 'seen/greifensee/gelaende.js', 'seen/greifensee/gelaende-nah.jpg', 'seen/greifensee/zonen.js', 'seen/greifensee/seetiefen.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   // Titelbilder der Anleitungen, damit die Kacheln auch ohne Empfang nicht schwarz sind. Die Videos selber nie hier eintragen
   ...['film', 'dashboard', 'ki', 'simulator', 'karte', 'koeder', 'fang', 'crew', 'reservation', 'regeln', 'boot'].map(n => 'anleitungen/' + n + '.jpg')];
 const LIBS = [
@@ -72,6 +72,15 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(m.titel || 'greenape', { body: m.text || 'Es gibt etwas Neues bei den Reservationen.', tag: 'res-' + (m.termin || ''), renotify: true, icon: 'icons/icon-192.png', lang: 'de-CH', data: { termin: m.termin } }));
 });
 
+// Gibt es online schon eine neuere Version? Ohne oder mit schlechtem Empfang höchstens 1,5 s warten, dann gilt die gespeicherte
+async function veraltet() {
+  try {
+    const a = await fetch('sw.js', { cache: 'no-store', signal: AbortSignal.timeout(1500) });
+    const v = a.ok && (await a.text()).match(/VERSION = '([^']+)'/)?.[1];
+    return !!v && v !== VERSION;
+  } catch { return false; }
+}
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // Videos (Anleitungen) gehen direkt ans Netz, das iPhone holt sie in Stücken
@@ -81,7 +90,9 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const start = own && url.pathname === new URL(self.registration.scope).pathname;
-    const hit = await cache.match(start ? 'index.html' : e.request, { ...ANY, ignoreSearch: own });
+    // Nie einen alten Stand zeigen: neu.html holt zuerst die neue Version und öffnet dann die App. «da» heisst, es ging nicht
+    const neu = start && e.request.mode === 'navigate' && !url.searchParams.has('da') && await veraltet();
+    const hit = await cache.match(neu ? 'neu.html' : start ? 'index.html' : e.request, { ...ANY, ignoreSearch: own });
     if (hit) return hit;
     return font ? keep(cache, url.href) : fetch(e.request);
   })());
