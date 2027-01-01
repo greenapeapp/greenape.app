@@ -25,10 +25,11 @@ for my $i(0..4){my $s=$S[$i];my $t=$h;
   $vor=~s{((?:^|>)\s*)([^<>]*?\S)(\s*(?=<))}{my($a,$b,$c)=($1,$2,$3);$a.($b eq "greenape.app"?$b:$ue->($b)).$c}ge;
   $vor=~s{\b((?:alt|aria-label)=")([^"]+)}{$1.$ue->($2)}ge; $t=$kopf.$vor.$code;mkdir "$z/$s"}
  schreib("$z/$pfad{$s}index.html",$t)}
-my %ok=map{$_=>1}('Luki','Mäthe','Tim','Deutsch','Français','Italiano','English','Svenska');
+my @TH=map{m{([^/]+)/index.html$}?$1:()}grep{lies($_)=~/<html[^>]*data-thema/}glob("'$z'/*/index.html"); # Themenseiten, nur Deutsch
+my %ok=map{$_=>1}('© swisstopo','Schleppfischen','Lauftiefe berechnen','Fischer-App','Luki','Mäthe','Tim','Deutsch','Français','Italiano','English','Svenska');
 my @f=grep{!$ok{$_}}sort keys %fehlt; print "Ohne Übersetzung: $_\n" for @f;
-schreib("$z/sitemap.xml",qq{<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n}.join('',map{"<url><loc>$U$pfad{$_}</loc></url>\n"}@S)."</urlset>\n");
+schreib("$z/sitemap.xml",qq{<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n}.join('',map{"<url><loc>$U$pfad{$_}</loc></url>\n"}@S).join('',map{"<url><loc>$U$_/</loc></url>\n"}@TH)."</urlset>\n");
 schreib("$z/robots.txt","User-agent: *\nAllow: /\nSitemap: ${U}sitemap.xml\n");
 # Gefunden werden soll die Website, nicht die App selber und nicht die Testadresse von Cloudflare
 schreib("$z/_headers","/start/*\n  X-Robots-Tag: noindex\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n");
-print "Sprachseiten: ".@T." Texte, 5 Seiten\n";
+print "Sprachseiten: ".@T." Texte, 5 Seiten, ".@TH." Themenseiten\n";
