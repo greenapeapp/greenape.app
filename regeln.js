@@ -303,4 +303,120 @@ const REGELN = [{
     ['Fischereireglement Uri', 'RB 40.3215, für den Urnersee', 'https://rechtsbuch.ur.ch/app/de/texts_of_law/40.3215'],
     ['Ausführungsbestimmungen Obwalden', 'GDB 651.211, für den Alpnachersee, Fassung seit 1. Januar 2027', 'https://gdb.ow.ch/app/de/texts_of_law/651.211'],
     ['Merkblatt «Fischereiverbote»', 'Kanton Schwyz, mit Karten', 'https://www.sz.ch/public/upload/assets/63320/Fischereiverbote.pdf']]
+}, {
+  // Lago Maggiore: Mindestmasse, Schonzeiten und Stückzahlen sind auf beiden Seiten gleich (gemeinsames Reglement), der Rest steht unter seiten und wechselt mit dem Standort
+  id: 'maggiore', name: 'Lago Maggiore', stand: '1. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Der See gehört zu zwei Ländern. Mindestmasse, Schonzeiten und Stückzahlen sind überall gleich. Patent, Zeiten und einige Vorschriften hängen davon ab, auf welcher Seite der Grenze du fischst.',
+  arten: {
+    Hecht: { m: 45, s: ['03-15', '04-30'], n: 2 }, Forelle: { m: 40, s: ['09-26', '12-20'], n: 5, x: 'Forellen und Seesaiblinge zusammen höchstens 5.' }, Barsch: { m: 18, s: ['04-01', '05-31'], n: 50 },
+    Felchen: { m: 30, s: ['11-01', '01-31'], n: 15, x: 'Bondella ab 25 cm. Forellen, Saiblinge und Felchen zusammen höchstens 15.' }, Seesaibling: { m: 25, s: ['11-15', '01-24'], n: 5, x: 'Forellen und Seesaiblinge zusammen höchstens 5.' }, Zander: { m: 40, s: ['04-01', '05-31'], n: 5 }
+  },
+  nie: 'Die Schonzeiten beginnen und enden am Mittag um 12 Uhr. Felchen: Lavarello ab 30 cm, Bondella ab 25 cm. Forellen, Saiblinge und Felchen zusammen höchstens 15 pro Tag, davon höchstens 5 Forellen und Saiblinge. Agone ab 20 cm, Schonzeit 15. Mai bis 15. Juni. Karpfen und Schleie ab 30 cm (Schleie im Tessin ab 25 cm), Schonzeit Juni. Das ganze Jahr geschützt: Aal, Äsche, Alborella, Pigo, Savetta, Störe und einheimische Krebse.',
+  zeit: null, rolle: false, bach: null, qs: 'Gemeinsames Reglement, Tabelle 1', qf: 'Gemeinsames Reglement 2026, Tabelle 1 und Art. 9, Tessiner Reglement RL 498, Anhang 1',
+  seiten: {
+    CH: {
+      hin: 'Hier braucht es das Tessiner Patent.',
+      // Feste Zeiten pro Monat, während der Sommerzeit eine Stunde später
+      zeit: { monat: [[7, 18], [6, 19], [6, 20], [5, 20.5], [4, 21], [4, 21.25], [4, 21.25], [4, 21.25], [5, 20.5], [6, 19], [6, 18], [7, 18]] },
+      heute: [[null, 'Hier gilt das Tessiner Patent', 'Die italienische Lizenz gilt hier nicht. Staatsvertrag, Art. 3']],
+      teile: [
+        ['Patent im Tessin', 'Fischereigesetz und Reglement Tessin, RL 497 und 498', [
+          'Fürs Boot: Jahrespatent D1 oder Ferienpatent T1 für 2 oder 7 Tage.',
+          'Für das Jahrespatent braucht es den Sachkundenachweis.',
+          'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.',
+          'Beim Schleppen darf eine Person ohne Patent helfen.']],
+        ['Sperrgebiete im Tessin', 'Dekret 923.250, gültig 2025 bis 2030, Art. 3 und 4, Verordnung Bolle di Magadino RL 484.150', [
+          'Mündungen von Maggia, Ticino und Verzasca: das ganze Jahr verboten. Es gelten die Bojen.',
+          'Bolle di Magadino, Zone A hinter den Bojen: das ganze Jahr verboten.',
+          'Brissago-Inseln, 250 m rundum: vom 1. April bis 31. Mai verboten.',
+          'Golf von Locarno, von der Maggiamündung bis zum Sprungturm im Lido, 100 m ab Ufer: vom 1. April bis 31. Mai verboten. Das ist auf unserer Karte nicht eingezeichnet.']],
+        ['Nur im Tessin', 'Reglement RL 498, Anhang 1, Art. 1 und 6', [
+          'Wels, Schwarzbarsch, Sonnenbarsch, Katzenwels und andere fremde Arten: sofort töten, nie zurücksetzen.',
+          'Widerhaken sind beim Schleppen und mit der Rute erlaubt.',
+          'Gefangenen Fischen unterwegs weder Kopf noch Schwanz abschneiden.',
+          'Die Rute nie unbeaufsichtigt lassen.']]]
+    },
+    IT: {
+      hin: 'Hier braucht es die italienische Lizenz und die FIPSAS-Karte.',
+      // Vom Boot aus: von 1 Stunde vor Sonnenaufgang bis 1 Stunde nach Sonnenuntergang
+      zeit: { sonne: 60 },
+      heute: [[null, 'Hier gilt die italienische Lizenz', 'Das Tessiner Patent gilt hier nicht. Staatsvertrag, Art. 3'],
+        [null, 'Weissen Ball zeigen', 'Beim Schleppen Pflicht, mindestens 30 cm gross. Ordinanza 03/24']],
+      teile: [
+        ['Lizenz in Italien', 'FIPSAS Verbano Cusio Ossola, Region Lombardei', [
+          'Regionale Lizenz, zum Beispiel vom Piemont: Typ D für Ausländer, 14 Euro für 3 Monate. Sie gilt auch am Ufer der Lombardei.',
+          'Mitgliederkarte FIPSAS: 30 Euro im Jahr.',
+          'Fischen vom Boot: 10 Euro am Tag, 20 Euro pro Woche oder 50 Euro im Jahr.',
+          'Fangbüchlein für den See, gratis bei der FIPSAS.',
+          'Wer die Lizenz in der Lombardei löst, zahlt 23 Euro und 2027 zusätzlich 10 Euro.',
+          'Bezahle vor der Fahrt. Die Preise können sich ändern.']],
+        ['Sperrgebiete in Italien', 'Gemeinsames Reglement, Art. 11, Ordinanza 04/23', [
+          'Mündungen von Cannobino, Toce, Giona und San Bernardino: das ganze Jahr verboten.',
+          'Mündung der Tresa: nur vom Ufer mit einer Rute.',
+          'Mündung des San Giovanni: vom ersten Sonntag im September bis zum ersten Sonntag im März verboten.',
+          'Gesperrt ist jeweils die halbe Flussbreite plus 50 m im Umkreis.',
+          'Naturschutzgebiet Fondotoce: nicht vom Boot aus fischen. Es gelten die gelben Bojen.',
+          'In anderen Naturschutzgebieten können weitere Verbote gelten. Achte auf Tafeln und Bojen.']]]
+    }
+  },
+  heute: [
+    [null, 'Live-Sonar nicht einmal mitführen', 'Gemeint sind Echolote, die Fische in Echtzeit zeigen. Ein gewöhnliches Echolot ist erlaubt. Reglement Art. 7'],
+    [['09-26', '12-20'], 'Keine Köder unter 18 cm beim Schleppen', 'Solange die Forelle Schonzeit hat. Seehund und Schleppschnur an der Oberfläche (Molagna) sind dann ganz verboten'],
+    [['03-15', '04-30'], 'Keine Köder über 18 cm beim Schleppen', 'Solange der Hecht Schonzeit hat']],
+  teile: [
+    ['Schleppen', 'Gemeinsames Reglement, Tabelle 3', [
+      'Höchstens 6 Ruten pro Boot, jede mit einem Köder und höchstens einem Sideplaner.',
+      'Downrigger sind erlaubt.',
+      'Alle Geräte zusammen: höchstens 25 Köder pro Boot.',
+      'Ein Seehund: höchstens 8 Köder. Zwei Seehunde: höchstens 6 Köder pro Seehund.',
+      'Tiefe Schleppschnur (Tirlindana): höchstens 8 Köder, nicht vom 1. April bis 31. Mai.',
+      'Während der Forellenschonzeit: keine Seehunde und keine Molagna, keine Köder unter 18 cm.',
+      'Während der Hechtschonzeit: keine Köder über 18 cm.']],
+    ['Vom stehenden Boot', 'Gemeinsames Reglement, Tabelle 3', [
+      'Höchstens 2 Ruten pro Person, zusammen höchstens 10 Köder.']],
+    ['Köderfische', 'Gemeinsames Reglement, Art. 7', [
+      'Lebende Köderfische sind beim Schleppen und mit der Rute erlaubt.',
+      'Nur einheimische Arten aus dem See und die Rotaugenart Gardon. Nicht in der Schonzeit und nicht unter dem Mindestmass.']],
+    ['Gefangene Fische', 'Gemeinsames Reglement, Art. 7', [
+      'Zu klein, geschützt oder in der Schonzeit: sofort und sorgfältig zurücksetzen.',
+      'Den Feumer nur für Fische brauchen, die schon am Haken sind.']],
+    ['An der Grenze', 'Staatsvertrag, Art. 3', [
+      'Es zählt, auf welcher Seite du fischst, nicht wo du eingewassert hast.',
+      'Die App schaltet mit dem GPS um. Auf dem Wasser ist das nur auf einige Meter genau. Halte in der Nähe der Grenze Abstand oder löse beide Patente.']]
+  ],
+  quellen: [
+    ['Gemeinsames Reglement Italien und Schweiz', 'Auf Italienisch, gültig seit 1. Januar 2026, für den ganzen See', 'https://cloud-ita.municipiumapp.it/s3/20252/allegati/aree-tematiche/caccia-e-pesca/lagomaggiore_rda2026.pdf'],
+    ['Tessin: Gesetze zur Fischerei', 'RL 497 und 498, auf Italienisch', 'https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/legge/num/497'],
+    ['Tessin: Sperrgebiete 2025 bis 2030', 'Dekret 923.250, auf Italienisch', 'https://www.lexfind.ch/tolv/249458/it'],
+    ['Italien: Lizenzen für den See', 'FIPSAS Verbano Cusio Ossola, auf Italienisch', 'https://www.fipsasvco.it/media/LAGO_MAGGIORE/REGOLAMENTO_LAGO_MAGGIORE_2025.pdf'],
+    ['Italien: Lizenz in der Lombardei', 'Region Lombardei, auf Italienisch', 'https://www.regione.lombardia.it/agricoltura/modalit--rilascio-licenze-di-pesca-a-e-b'],
+    ['Italien: Ball am Boot', 'Ordinanza 03/24', 'https://www.fipsasvco.it/media/LAGO_MAGGIORE/ORDINANZA_03_24.pdf'],
+    ['Italien: Fondotoce', 'Ordinanza 04/23, mit Karte', 'https://www.fipsasvco.it/media/LAGO_MAGGIORE/ORDINANZA_04_23.pdf']]
+}, {
+  id: 'mergozzo', name: 'Lago di Mergozzo', stand: '1. Januar 2027', ab: '2014-01-01', jahr: 2027,
+  wo: 'Gelten für den Lago di Mergozzo in Italien. Das Fischrecht gehört der Gemeinde Mergozzo.',
+  hin: 'Auf dem Mergozzosee sind nur Elektromotor und Ruder erlaubt.',
+  arten: {
+    Hecht: { m: 60, s: ['02-01', '04-30'], n: 5 }, Forelle: { m: 30, s: ['10-15', '01-31'], n: 5 }, Barsch: { m: 18, s: ['04-01', '05-31'], n: 5 },
+    Felchen: { m: 30, s: ['12-15', '01-15'], n: 5 }, Seesaibling: { m: 25, s: ['10-04', '02-27'], n: 5 }, Zander: { m: 40, s: null, n: 5 }
+  },
+  nie: 'Alle Arten zusammen höchstens 5 Fische pro Tag und 70 im Jahr. Seesaibling: Schonzeit vom Montag nach dem ersten Sonntag im Oktober bis zum Samstag vor dem letzten Sonntag im Februar, oben steht sie für 2027. Schwarzbarsch ab 25 cm, Schonzeit 1. April bis 15. Juni. Karpfen ab 35 cm und Schleie ab 20 cm, Schonzeit Juni.',
+  zeit: null, rolle: false, bach: null, qs: 'Gemeinde Mergozzo, Beschluss 77/2013', qf: 'Gemeinde Mergozzo, Reglement 2008 mit Änderung 2013 (Beschluss 77/2013)',
+  heute: [[null, 'Benzin- und Dieselmotoren sind verboten', 'Das ganze Jahr, auf dem ganzen See. Elektromotor und Ruder sind erlaubt. Regionalreglement Nr. 1/1992, Art. 2 und 19'],
+    [null, 'Nicht in Schilf und Naturschutzzonen fahren', 'Gilt für alle Boote. Regionalreglement Nr. 1/1992, Art. 2']],
+  teile: [
+    ['Lizenz und Karte', 'Reglement Mergozzo, Art. 2, Beschluss 77/2013', [
+      'Es braucht beides: eine italienische Lizenz und die Karte der Gemeinde Mergozzo.',
+      'Lizenz vom Piemont für Ausländer: Typ D, 14 Euro für 3 Monate.',
+      'Karte der Gemeinde fürs Boot: für einen Tag, ein Wochenende, eine Woche oder ein Jahr. Frage vor Ort nach dem Preis, er wurde mehrmals angepasst.',
+      'Fangbüchlein ausfüllen und Ende Jahr abgeben.']],
+    ['Was wir nicht sicher wissen', 'Reglement Mergozzo, Art. 5', [
+      'Für Zeiten, Ruten und Köder verweist die Gemeinde auf die Regeln der Region Piemont. Die haben wir hier nicht zusammengefasst.',
+      'Frage beim Kauf der Karte, mit wie vielen Ruten du schleppen darfst.',
+      'Der Staatsvertrag vom Lago Maggiore gilt hier nicht.']]
+  ],
+  quellen: [
+    ['Masse, Schonzeiten und Fangzahl', 'Gemeinde Mergozzo, Beschluss 77/2013, auf Italienisch', 'https://www.comune.mergozzo.vb.it/it-it/download/n-77-pdf-10950-5-215-a7d7b25754e2f553f4b5323a76a09416'],
+    ['Fischereireglement Mergozzo', 'Gemeinde Mergozzo, 2008, auf Italienisch', 'https://www.comune.mergozzo.vb.it/it-it/download/delibera-c-c-n-22-del-11-luglio-2008-pdf-10949-5-215-383727805a3da1cfce9e8debc2911043'],
+    ['Fischerei in der Provinz', 'Provinz Verbano-Cusio-Ossola', 'https://www.provincia.verbano-cusio-ossola.it/approfondimenti/pesca/informazioni-e-regolamenti-pesca/']]
 }];

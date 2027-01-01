@@ -100,7 +100,7 @@ html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;heig
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','seetiefen.js','gelaende.js','ufer.js',...(SEE.ufer?['umgebung.js']:[]))</script><script src="gelaende-fern.js"></script>
+<script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','seetiefen.js','gelaende.js','ufer.js',...(SEE.ufer||SEE.haus?['umgebung.js']:[]))</script><script>document.write(`<script src="${SEE.fern||''}gelaende-fern.js"><\/script>`)</script>
 <script src="nativ.js"></script><script src="figuren.js"></script><script src="boot3d.js"></script>
 <script>
 {
@@ -169,7 +169,7 @@ window.claude?.hot?.snapshot?.(()=>echtCfg());take(window.claude?.hot?.data);
 // Rundkurse in 25-m-Schritte teilen
 for(const k in GEO.rt){const a=GEO.rt[k],o=[],n=a.length;let rest=0;for(let i=0;i<n;i+=2){const x=a[i],y=a[i+1],dx=a[(i+2)%n]-x,dy=a[(i+3)%n]-y,l=Math.hypot(dx,dy);let t=rest;for(;t<l;t+=25)o.push(x+dx*t/l,y+dy*t/l);rest=t-l}GEO.rt[k]=o}
 // Tiefenraster aus tiefen.js des offenen Sees, 25 m, Werte in 20 cm, 0 = Land
-const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),SEEDAMM=SEE.grobAb||-1;
+const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),grob=(e,n)=>SEEWAHL.grob(e,n);
 if(TF)try{const b=fflate.inflateSync(Uint8Array.from(atob(TF.z),c=>c.charCodeAt(0))),w=TF.nx;let p=0;
  for(let k=0;k<gd.length;k++){let v=0,s=0,t;do{t=b[p++];v|=(t&127)<<s;s+=7}while(t&128);if(!v)continue;v--;
   const i=k%w,l=i?gd[k-1]:0,o=k>=w?gd[k-w]:0;gd[k]=(v>>>1^-(v&1))+(!l?o:!o?l:l+o-(i&&k>=w?gd[k-w-1]:0))}}catch(e){console.error('Tiefenraster',e)}
@@ -346,7 +346,7 @@ function drawRods(){rodG.clear();if(ART==='h')return;const seg=(a,b,r)=>{const A
 const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()},uBo:{value:new THREE.Vector3(3,0,.93)}},LU={tN:{value:null},tF:{value:null},uL:{value:0},tU:{value:null},tM:{value:null},uU:{value:0}};const SU={tS:{value:null},uS:{value:0},uSp:{value:0},uR:{value:new THREE.Vector2(1,1)}};Object.assign(wU,LU,SU); // LU: Luftbilder nah und fern, uL blendet sie ein
 const FERN=!!(GN&&GF);
 // Echte Umgebung (Wunsch des Besitzers vom 1.1.2027, zuerst beim Greifensee): Gebäude, Wald und Hecken aus umgebung.js, dazu ein Luftbild vom Ufer mit 2,5 m pro Bildpunkt. Ohne die Dateien gilt die Schätzung nach dem Luftbild
-const UMG=(()=>{const q=window.UMGEBUNG;if(!SEE.ufer||!q)return null;try{const a=s=>fflate.inflateSync(Uint8Array.from(atob(s),c=>c.charCodeAt(0))),b=a(q.h),z=q.z,h=[];for(let i=0;i<z;i++)h.push([q.E0+b[i]+b[z+i]*256,q.N0+b[2*z+i]+b[3*z+i]*256,b[4*z+i],b[5*z+i],b[6*z+i]]);return{E0:q.E0,N0:q.N0,nx:q.nx,h,w:a(q.w)}}catch(e){console.warn('Umgebung',e.message);return null}})();
+const UMG=(()=>{const q=window.UMGEBUNG;if(!SEE.ufer&&!SEE.haus||!q)return null;try{const a=s=>fflate.inflateSync(Uint8Array.from(atob(s),c=>c.charCodeAt(0))),b=a(q.h),z=q.z,h=[];for(let i=0;i<z;i++)h.push([q.E0+b[i]+b[z+i]*256,q.N0+b[2*z+i]+b[3*z+i]*256,b[4*z+i],b[5*z+i],b[6*z+i]]);return{E0:q.E0,N0:q.N0,nx:q.nx,ny:q.ny||q.nx,h,w:a(q.w)}}catch(e){console.warn('Umgebung',e.message);return null}})();
 const RAUSCH=`float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}`;
 const wasser=fern=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec3 uBo;uniform vec2 uP,uB,uR;uniform sampler2D tS;uniform float uH,uT,uA,uV,uK,uS;
@@ -385,20 +385,20 @@ void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=co
 // Land: Wiesen, Wald, Fels und Schnee nach Höhe und Steilheit, Licht von Südwesten, gegen die Ferne im Dunst. w Ort, h Höhe über dem See, N Richtung der Fläche (Nord, oben, Ost)
 // Lage der Luftbilder [E, N, Breite, Höhe]: unten links wie das Gelände, Grösse aus gewaesser.js
 const NB=[GN?.E0||0,GN?.N0||0,...SEE.bild[0]],FB=[GF?.E0||0,GF?.N0||0,...SEE.bild[1]];
-const UB=UMG?SEE.ufer:null,UM=UMG?UMG.nx*10:0;
-const LAND=`uniform sampler2D tN,tF${UB?',tU,tM':''};uniform float uL${UB?',uU':''};
+const UB=UMG&&SEE.ufer||null,UM=UMG?[UMG.nx*10,UMG.ny*10]:0;
+const LAND=`uniform sampler2D tN,tF${UB?',tU':''}${UMG?',tM':''};uniform float uL${UMG?',uU':''};
 vec3 dunst(vec3 c,float a,float h){float f=1.-exp(-a/19000.*mix(1.25,.6,smoothstep(0.,1400.,h)));return mix(c,mix(vec3(.60,.74,.85),vec3(.78,.87,.91),f),f);}
 // Luftbild auf dem Gelände: nah 10 m, fern 25 m pro Bildpunkt. In der Nähe kommt feine Struktur dazu, weil das Bild dort zu grob ist
 vec3 luft(vec2 w,float h,vec3 N,float a){vec2 u=(w+vec2(${(OE-NB[0]).toFixed(1)},${(ON-NB[1]).toFixed(1)}))/vec2(${NB[2].toFixed(1)},${NB[3].toFixed(1)}),r=min(u,1.-u)*vec2(${NB[2].toFixed(1)},${NB[3].toFixed(1)});
  vec3 c=mix(texture2D(tF,(w+vec2(${(OE-FB[0]).toFixed(1)},${(ON-FB[1]).toFixed(1)}))/vec2(${FB[2].toFixed(1)},${FB[3].toFixed(1)})).rgb,texture2D(tN,u).rgb,smoothstep(0.,400.,min(r.x,r.y)));
- ${UB?`float wm=0.,wi=0.;if(uU>0.){vec2 q=(w+vec2(${(OE-UB[0]).toFixed(1)},${(ON-UB[1]).toFixed(1)}))/vec2(${UB[2].toFixed(1)},${UB[3].toFixed(1)}),k=min(q,1.-q)*vec2(${UB[2].toFixed(1)},${UB[3].toFixed(1)});c=mix(c,texture2D(tU,q).rgb,smoothstep(0.,300.,min(k.x,k.y))*uU);
-  q=(w+vec2(${(OE-UMG.E0).toFixed(1)},${(ON-UMG.N0).toFixed(1)}))/${UM.toFixed(1)};k=min(q,1.-q);wi=step(0.,min(k.x,k.y))*uU;wm=smoothstep(.3,.7,texture2D(tM,q).r);}`:''}
- float l=dot(c,vec3(.3,.59,.11)),gruen=smoothstep(.0,.06,c.g-max(c.r,c.b)),wald=(1.-smoothstep(.16,.30,l)),nah=1.-smoothstep(500.,2600.,a);
+ ${UMG?`float wm=0.,wi=0.;if(uU>0.){vec2 q,k;${UB?`q=(w+vec2(${(OE-UB[0]).toFixed(1)},${(ON-UB[1]).toFixed(1)}))/vec2(${UB[2].toFixed(1)},${UB[3].toFixed(1)}),k=min(q,1.-q)*vec2(${UB[2].toFixed(1)},${UB[3].toFixed(1)});c=mix(c,texture2D(tU,q).rgb,smoothstep(0.,300.,min(k.x,k.y))*uU);`:''}
+  q=(w+vec2(${(OE-UMG.E0).toFixed(1)},${(ON-UMG.N0).toFixed(1)}))/vec2(${UM[0].toFixed(1)},${UM[1].toFixed(1)});k=min(q,1.-q);wi=step(0.,min(k.x,k.y))*uU;wm=smoothstep(.3,.7,texture2D(tM,q).r);}`:''}
+ float l=dot(c,vec3(.3,.59,.11)),lw=l,gruen=smoothstep(.0,.06,c.g-max(c.r,c.b)),wald=(1.-smoothstep(.16,.30,l)),nah=1.-smoothstep(500.,2600.,a);
  // Seewasser am Ufer des Bildes zu Schilf
  c=mix(c,vec3(.34,.36,.20),(1.-smoothstep(1.5,5.,h))*smoothstep(-.03,.02,c.b-c.r)*(1.-smoothstep(.2,.45,l)));
- // Wald ist auf den Bildern teils kahl und braun: einheitlich grün, die Helligkeit bleibt
- wald*=smoothstep(1.5,5.,h)*(1.-smoothstep(1300.,1600.,h))*(1.-smoothstep(.02,.07,c.b-c.r));${UB?'wald=mix(wald,wm,wi);':''}c=mix(c,mix(vec3(.10,.165,.075),vec3(.155,.185,.07),no(w*.006))*(.45+l*3.2),wald*.85);
- float f=(no(w*.09)-.5)*.5+(no(w*.31+3.)-.5)*.35+(no(w*1.1+7.)-.5)*.2*(1.-smoothstep(200.,900.,a));c*=1.+f*nah*(.35+wald*1.1);
+ // Wald ist auf den Bildern teils kahl und braun: einheitlich grün, die Helligkeit bleibt. Wo die Waldkarte gilt, wird sie gedämpft: helle Luftbilder (Lago Maggiore) sahen sonst wie Wiese aus
+ wald*=smoothstep(1.5,5.,h)*(1.-smoothstep(1300.,1600.,h))*(1.-smoothstep(.02,.07,c.b-c.r));${UMG?'wald=mix(wald,wm,wi);lw=mix(l,.1+l*.2,wi*wm);':''}c=mix(c,mix(vec3(.10,.165,.075),vec3(.155,.185,.07),no(w*.006))*(.45+lw*3.2),wald*.85);${UMG?"c*=1.-.42*wi*wm*wald;":""}
+ float f=(no(w*.09)-.5)*.5+(no(w*.31+3.)-.5)*.35+(no(w*1.1+7.)-.5)*.2*(1.-smoothstep(200.,900.,a));c*=1.+f*nah*(.35+wald*1.1);${UMG?"c*=1.+(no(w*.045+2.)-.5)*.7*wi*wm*(1.-smoothstep(2500.,6000.,a));":""}
  c=pow(max(c,0.),vec3(.80))*1.12;l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.18)*mix(vec3(1.),vec3(1.03,1.02,.90),gruen);
  float st=1.-N.y;c=mix(c,vec3(.95,.97,1.),smoothstep(1500.,2000.,h+no(w*.004)*350.-st*700.)*.9);
  {float li=max(dot(N,normalize(vec3(-.5,.62,-.45))),0.);c*=mix(vec3(.50,.56,.66),vec3(1.22,1.16,1.05),li);}
@@ -473,7 +473,7 @@ function dorfSetz(e0,n0){if(!LU.tN.value||!fernG||lahm>1)return;if(!dorf)dorf=do
  const zu=(a,c,k)=>{const s=Math.sin(a*12.9898+c*78.233+k*37.719)*43758.5453;return s-Math.floor(s)},art=(i,j)=>{if(i<0||j<0||i>=W||j>=W)return 0;const k=(j*W+i)*4,r=b[k],g=b[k+1],u=b[k+2],l=.3*r+.59*g+.11*u,s=Math.max(r,g,u)-Math.min(r,g,u);return u>r+7&&l<75?0:l<66?1:s<26&&l>78?2:0};
  const liste=[[],[]],hs=[[],[]];
  // Echte Umgebung: am Waldrand und nahe beim Boot jeder Baum, tiefer im Wald und weiter weg weniger. Gebäude mit wirklicher Lage, Grösse und Richtung
- const U=UMG,um=(E,N)=>{const x=E-U.E0/10,y=N-U.N0/10;return x<0||y<0||x>=U.nx||y>=U.nx?-1:U.w[y*U.nx+x]};
+ const U=UMG,um=(E,N)=>{const x=E-U.E0/10,y=N-U.N0/10;return x<0||y<0||x>=U.nx||y>=U.ny?-1:U.w[y*U.nx+x]};
  if(U){for(const h of U.h){const dx=h[0]-e0,dn=h[1]-n0,r=Math.max(Math.abs(dx),Math.abs(dn));if(r<DR)hs[r>DN?1:0].push([h[0],h[1],dx*dx+dn*dn,h[2],h[3],h[4]])}
   for(let N=Math.ceil((n0-DR)/10);N<(n0+DR)/10;N++)for(let E=Math.ceil((e0-DR)/10);E<(e0+DR)/10;E++){const t=um(E,N);if(t<1)continue;const dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),d=Math.hypot(dx,dn),rand=t===2||um(E-1,N)<1||um(E+1,N)<1||um(E,N-1)<1||um(E,N+1)<1;if(zu(E,N,8)<(rand?1:d<500?.8:d<1100?.35:.14))liste[r>DN?1:0].push([E,N,dx*dx+dn*dn])}}
  else for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const t=art(i,j);if(!t)continue;const E=Math.floor((e0-DR)/10)+i,N=Math.floor((n0+DR)/10)-j,dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),f=r>DN?1:0;
@@ -505,7 +505,7 @@ let fernG=null,fernS=null,fernK=null,fernW=null;if(FERN&&gl){fernS=new THREE.Sce
  // Luftbilder erst nach dem ersten Bild laden, bis dahin gilt die gemalte Landschaft
  let da=0;const fert=(t,u)=>{t.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());u.value=t;gl.initTexture(t);if(u===LU.tU)LU.uU.value=1;zahl()},zahl=()=>{if(++da===(UB?3:2))LU.uL.value=warm?1:.001},alt=(f,u)=>new THREE.TextureLoader().load(f,t=>fert(t,u),undefined,()=>{if(u===LU.tU)zahl();else da-=9;console.warn('Luftbild fehlt',f)});
  // Chrome packt die Bilder im Hintergrund aus, sonst steht die App dabei still. Sie liegen dann auf dem Kopf (kopf), das weiss dorfSetz()
- const lad=async(f,u)=>{if(!/Chrome\//.test(navigator.userAgent)||!window.createImageBitmap)return alt(f,u);let b;try{b=await createImageBitmap(await(await fetch(f)).blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return alt(f,u)}const t=new THREE.Texture(b);t.flipY=false;t.kopf=true;t.needsUpdate=true;fert(t,u)};setTimeout(()=>{lad(SEE.pfad+'gelaende-nah.jpg',LU.tN);lad('gelaende-fern.jpg',LU.tF);if(UB){const t=LU.tM.value=new THREE.DataTexture(UMG.w.map(x=>x===1?255:0),UMG.nx,UMG.nx,THREE.LuminanceFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;lad(SEE.pfad+'gelaende-ufer.jpg',LU.tU)}},50)}
+ const lad=async(f,u)=>{if(!/Chrome\//.test(navigator.userAgent)||!window.createImageBitmap)return alt(f,u);let b;try{b=await createImageBitmap(await(await fetch(f)).blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return alt(f,u)}const t=new THREE.Texture(b);t.flipY=false;t.kopf=true;t.needsUpdate=true;fert(t,u)};setTimeout(()=>{lad(SEE.pfad+'gelaende-nah.jpg',LU.tN);lad((SEE.fern||'')+'gelaende-fern.jpg',LU.tF);if(UMG){/* grosse Seen: Waldkarte mit halber Auflösung, sonst ist sie für manche Handys zu gross */const s=Math.max(UMG.nx,UMG.ny)>4000?2:1,mx=UMG.nx/s&~3,my=UMG.ny/s|0,mw=new Uint8Array(mx*my);for(let j=0,k=0;j<my;j++)for(let i=0;i<mx;i++)mw[k++]=UMG.w[j*s*UMG.nx+i*s]===1?255:0;const t=LU.tM.value=new THREE.DataTexture(mw,mx,my,gl.capabilities.isWebGL2===false?THREE.LuminanceFormat:THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;if(UB)lad(SEE.pfad+'gelaende-ufer.jpg',LU.tU);else LU.uU.value=1}},50)}
 // Spiegelbild: Landschaft und Himmel mit gespiegelter Kamera, das Boot selber auf den Kopf gestellt (sonst stimmen Vorder- und Rückseiten nicht). Kleiner gerechnet, auf dem Handy nur jedes zweite Bild
 const SPM=new THREE.Matrix4().makeScale(1,-1,1),spA=new THREE.PerspectiveCamera(),spB=new THREE.PerspectiveCamera(),HANDY=matchMedia('(pointer:coarse)').matches;let spT=null,spN=0;spB.layers.set(1);spA.matrixAutoUpdate=spB.matrixAutoUpdate=false;
 function spiegeln(){const an=lahm<1&&!!fernW&&cam.position.y>0&&cam.position.y<150;SU.uS.value=an?1:0;gl.getDrawingBufferSize(SU.uR.value);if(!an||HANDY&&spT&&spN++%2)return;
@@ -665,12 +665,13 @@ function drawMap(){const[c,w,h]=ctx($('map'));if(!w)return;let ce,cn,sc;const na
  c.fillStyle='#8fc7cc';pl(GEO.un);c.fill();pl(GEO.ob);c.fill();
  const q=4;for(let y=0;y<h;y+=q)for(let x=0;x<w;x+=q){const d=mapDepth(ce+(x+2-w/2)/sc,cn-(y+2-h/2)/sc);if(d>0){const t=Math.min(1,d/45);c.fillStyle=`rgb(${190-170*t|0},${225-135*t|0},${225-105*t|0})`;c.fillRect(x,y,q,q)}}
  c.strokeStyle=css('--ink');c.lineWidth=1;pl(GEO.ob);c.stroke();pl(GEO.un);c.stroke();
+ if(SEE.grenze){const L=SEE.grenze;c.strokeStyle='#a03ac0';c.lineWidth=2;c.setLineDash([7,4]);c.beginPath();for(let i=0;i<L.length;i+=2)c.lineTo(X(L[i]),Y(L[i+1]));c.stroke();c.setLineDash([])}
  if(cfg.mode==='route'){c.strokeStyle='#fff';c.setLineDash([5,4]);c.lineWidth=1.5;pl(GEO.rt[cfg.off]);c.stroke();c.setLineDash([])}
  if(nah){c.strokeStyle='#ff6a1f';c.lineWidth=2;c.beginPath();path.forEach((p,i)=>i%4||c.lineTo(X(p.e),Y(p.n)));c.stroke();lures.forEach(l=>{if(!l.on||l.k!=null)return;const p=world(l.b,l.o);c.fillStyle=l.col;c.beginPath();c.arc(X(p.e),Y(p.n),3.5,0,7);c.fill()})}
  c.save();c.translate(X(pos.e),Y(pos.n));c.rotate(H);c.fillStyle='#ff6a1f';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(0,-11);c.lineTo(7,8);c.lineTo(-7,8);c.closePath();c.stroke();c.fill();c.restore();
  const m=nah?100:(sc>.02?1000:5000);c.fillStyle=css('--ink');c.fillRect(10,h-12,m*sc,3);c.font='600 13px Barlow,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';c.fillText(m<1000?m+' m':m/1000+' km',10,h-17)}
 $('map').onclick=ev=>{if(!mv||cfg.mode==='gps')return;const r=ev.target.getBoundingClientRect(),e=mv.ce+(ev.clientX-r.left-mv.w/2)/mv.sc,n=mv.cn-(ev.clientY-r.top-mv.h/2)/mv.sc;
- if(cfg.mode==='route'&&e<SEEDAMM&&!isNaN(mapDepth(e,n))){cfg.mode='free';modes();save()}
+ if(cfg.mode==='route'&&!grob(e,n)&&!isNaN(mapDepth(e,n))){cfg.mode='free';modes();save()}
  if(cfg.mode==='route'){let b=0,bd=1e9;route.forEach((p,i)=>{const d=Math.hypot(p[0]-e,p[1]-n);if(d<bd){bd=d;b=i}});onRoute(b)}else place(e,n,H);drawMap()};
 
 /* ---------- Bedienung ---------- */
@@ -747,7 +748,7 @@ function vals(){zf?.();$('ein').hidden=cfg.mode!=='gps'||!cfg.reel.on&&!cfg.rods
  const cl=[];for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.i==null&&q.i==null)continue;if(Math.hypot(p.b-q.b,p.o-q.o,p.z-q.z)<1.2)cl.push(p.id+' und '+q.id)}
  a.classList.toggle('bad',!!(h.length||n.length||cl.length));put(a,h.length||n.length||cl.length?[h.length?'Grundkontakt: '+nm(h):'',n.length?'Zu nah am Grund: '+nm(n):'',cl.length?'Köder zu nah beieinander: '+cl.join('; '):''].filter(Boolean).join('. ')+'.':lures.some(l=>l.on)?(kwStufe?'Kollisionswarnung beachten.':'Alle Köder laufen frei.'):ART==='h'?'Hegenen: Das Boot steht, die Schleppruten sind drin.':'Alles eingeholt, nichts ist draussen.');
  const raw=cfg.src==='man'?cfg.man:mapDepth(pos.e,pos.n);put($('wd'),isNaN(raw)?'keine':fm(raw)+' m');put($('sp'),km(steht()?0:vNow));
- put($('st'),(cfg.mode==='gps'?(fix?fix.fern?'Live-GPS von '+fix.name+(gpsWeg?', kein Signal, letzter Standort':''):(gpsWeg?'Kein Signal, letzter Standort':'Dein Standort ±'+Math.round(fix.acc)+' m'):'Warte auf GPS …'):cfg.mode==='route'?cfg.off==='tief'?SEE.kurs:'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':cfg.src!=='man'&&mess(pos.e,pos.n)?GAST?' · Tiefe von der Crew gemessen':' · Tiefe von euch gemessen':pos.e<SEEDAMM?' · Tiefe vermessen'+(SEE.jahr?` (${SEE.jahr})`:''):' · Tiefe grob aus der Landeskarte'))}
+ put($('st'),(cfg.mode==='gps'?(fix?fix.fern?'Live-GPS von '+fix.name+(gpsWeg?', kein Signal, letzter Standort':''):(gpsWeg?'Kein Signal, letzter Standort':'Dein Standort ±'+Math.round(fix.acc)+' m'):'Warte auf GPS …'):cfg.mode==='route'?cfg.off==='tief'?SEE.kurs:'Rundkurs '+cfg.off+' m vom Ufer':'Freie Fahrt')+(cfg.src==='man'?' · Echolotwert':!isNaN(tileDepth(pos.e,pos.n))?' · swissBATHY3D':isNaN(raw)?' · keine Karte hier':cfg.src!=='man'&&mess(pos.e,pos.n)?GAST?' · Tiefe von der Crew gemessen':' · Tiefe von euch gemessen':!grob(pos.e,pos.n)?' · Tiefe vermessen'+(SEE.jahr?` (${SEE.jahr})`:''):' · Tiefe grob aus der Landeskarte'))}
 
 /* ---------- Handy-GPS ---------- */
 function lv95(la,lo){const p=(la*3600-169028.66)/1e4,l=(lo*3600-26782.5)/1e4;return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3]}
@@ -756,7 +757,7 @@ const geoOk='geolocation'in navigator&&isSecureContext&&!(pol?.allowsFeature&&!p
 if(!geoOk){$('gpsb').hidden=true;$('gpsn').textContent='Handy-GPS ist eingebaut, läuft aber nur, wenn die Seite unter einer eigenen Webadresse geöffnet wird. Innerhalb von Claude ist der Standort gesperrt.'}
 let gpsWeg=false;const aufSee=(e,n)=>[0,75,150].some(r=>[0,1,2,3,4,5,6,7].some(w=>!isNaN(mapDepth(e+r*Math.sin(w*Math.PI/4),n+r*Math.cos(w*Math.PI/4)))));
 function stopGps(){gpsWeg=false;if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}fix=null;vNow=cfg.v}
-function gps(){stopGps();cfg.mode='gps';zoom=1;zb();modes();melde('Standort wird gesucht …');let last=null;wid=navigator.geolocation.watchPosition(g=>{const[e,n]=lv95(g.coords.latitude,g.coords.longitude);if(!fix){if(!aufSee(e,n))return zurSim(SEE.nicht+' Die Simulation läuft weiter.');melde('')}gpsWeg=false;let v=g.coords.speed;if(v==null&&last)v=Math.hypot(e-last.e,n-last.n)/Math.max(.5,(g.timestamp-last.t)/1000);v=Math.min(v||0,6);
+function gps(){stopGps();cfg.mode='gps';zoom=1;zb();modes();melde('Standort wird gesucht …');let last=null;wid=navigator.geolocation.watchPosition(g=>{const[e,n]=lv95(g.coords.latitude,g.coords.longitude);if(!fix){if(!aufSee(e,n))return zurSim(SEE.nicht+' Die Simulation läuft weiter.');melde('')}gpsWeg=false;if(SEE.grenze)parent.postMessage({app:'greenape',k:'grenze',e,n},'*');let v=g.coords.speed;if(v==null&&last)v=Math.hypot(e-last.e,n-last.n)/Math.max(.5,(g.timestamp-last.t)/1000);v=Math.min(v||0,6);
   if(document.hidden&&window.NATIV)setTimeout(verdeckt);last={e,n,t:g.timestamp};const f=!fix;fix={e,n,la:g.coords.latitude,lo:g.coords.longitude,acc:g.coords.accuracy,v:f?v:mix(fix.v,v,.35)};if(f||Math.hypot(e-pos.e,n-pos.n)>80)place(e,n,g.coords.heading!=null&&!isNaN(g.coords.heading)?g.coords.heading*Math.PI/180:H)},
  er=>{gpsWeg=true;const t=er.code===1?'Der Standort ist nicht erlaubt. Gib ihn in den Browser-Einstellungen für diese Seite frei.':'Kein GPS-Signal. Ich versuche es weiter.';if(er.code===1)zurSim(t);else if(!fix)melde(t)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 
@@ -790,7 +791,7 @@ function voraus(f){if(cfg.mode==='route'){const a=rp(ri+f/25),b=rp(ri+f/25+.6);r
 // Jeder Köder zieht dem Boot nach: zuerst über den schon gefahrenen Weg, dann über den Kurs voraus. Verglichen wird seine Tiefe mit dem Grund dort.
 // Reserve: eingestellter Abstand, im Obersee 2 m mehr, wo selber gemessen 1 m, weil die Tiefen dort nur grob aus der Landeskarte kommen (Annahme)
 function kollision(){const v=Math.max(0,vNow/3.6),out=[];if(steht()||v<.1||cfg.mode==='gps'&&v>2.5)return out; // steht still oder fährt so schnell, dass niemand schleppt
- const weit=Math.min(400,v*cfg.vor),grob=cfg.src!=='man'&&pos.e>SEEDAMM&&isNaN(tileDepth(pos.e,pos.n))?mess(pos.e,pos.n)?1:2:0,res=cfg.margin+grob;
+ const weit=Math.min(400,v*cfg.vor),gr=cfg.src!=='man'&&grob(pos.e,pos.n)&&isNaN(tileDepth(pos.e,pos.n))?mess(pos.e,pos.n)?1:2:0,res=cfg.margin+gr;
  for(const l of lures){if(!l.on||l.sch||!(l.z>=0))continue;let s0=-1,hoch=0;for(let s=0;s<=weit;s+=2){let q;if(s<=l.b)q=world(l.b-s,l.o);else{const p=voraus(s-l.b);q={e:p.e+Math.cos(p.h)*l.o,n:p.n-Math.sin(p.h)*l.o,d:cfg.man}}
    const c=depthAt(q)-l.z;if(c<res){if(s0<0)s0=s;hoch=Math.max(hoch,res-c)}}
   if(s0>=0)out.push({id:l.id,m:s0,t:s0/v,hoch,hit:l.hit})}

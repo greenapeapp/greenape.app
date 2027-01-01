@@ -34,7 +34,7 @@ button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031
 <script>
 const $=i=>document.getElementById(i),fm=(n,d=1)=>n.toFixed(d).replace('.',','),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 /* ---------- Tiefen, gleich ausgepackt wie in sim.html ---------- */
-const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),SEEDAMM=SEE.grobAb||-1,BOX=SEE.box;let tiefOk=false;$('fsee').textContent=SEE.fuss;
+const TF=window.TIEFEN,gd=new Uint16Array(TF?TF.nx*TF.ny:0),BOX=SEE.box;let tiefOk=false;$('fsee').textContent=SEE.fuss;
 if(TF)try{const b=fflate.inflateSync(Uint8Array.from(atob(TF.z),c=>c.charCodeAt(0))),w=TF.nx;let p=0;
  for(let k=0;k<gd.length;k++){let v=0,s=0,t;do{t=b[p++];v|=(t&127)<<s;s+=7}while(t&128);if(!v)continue;v--;
   const i=k%w,l=i?gd[k-1]:0,o=k>=w?gd[k-w]:0;gd[k]=(v>>>1^-(v&1))+(!l?o:!o?l:l+o-(i&&k>=w?gd[k-w-1]:0))}tiefOk=true}catch(e){console.error('Tiefenraster',e)}
@@ -73,7 +73,7 @@ function feinBlock(S,bi,bj){const w=TF.nx,h=TF.ny,G=bildG(),u=S===1?3:2,n=FB*u+1
  for(let j=0;j<FB+3;j++){const r=new Float32Array(n);for(let x=0;x<n;x++){const i=Math.min(FB-1,x/u|0),k=j*(FB+3)+i;r[x]=cr(D[k],D[k+1],D[k+2],D[k+3]||0,x/u-i)}R.push(r)}
  for(let y=0;y<n;y++){const j=Math.min(FB-1,y/u|0),t=y/u-j;for(let x=0;x<n;x++)Q[y*n+x]=cr(R[j][x],R[j+1][x],R[j+2][x],R[j+3]?.[x]||0,t)}
  for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const k=y*n+x,a=Q[k],b=Q[k+1],c=Q[k+n+1],d=Q[k+n],hi=Math.max(a,b,c,d);if(hi<S-.01)continue;const i=i0+(x/u|0),j=j0+(y/u|0),q=j*w+i;
-  const T=TF.E0+i*TF.c<SEEDAMM||MZ[(j-j0)*FB+i-i0]?S:5;
+  const T=!SEEWAHL.grob(TF.E0+i*TF.c,TF.N0+j*TF.c)||MZ[(j-j0)*FB+i-i0]?S:5;
   for(let z=Math.floor(Math.min(a,b,c,d)/T)*T||T;z-.01<=hi;z+=T){const l=schnitt(a,b,c,d,i0+x/u,j0+y/u,1/u,z-.01);if(!l)continue;const s=(z%10?z%5?0:1:2)+(z<20?3:0),p=P[s]||(P[s]=new Path2D);
    for(let r=0;r<l.length;r+=4){p.moveTo(l[r],l[r+1]);p.lineTo(l[r+2],l[r+3])}if((x*7+y*13)%17===0)M.push([z,(l[0]+l[2])/2,(l[1]+l[3])/2,l[2]-l[0],l[3]-l[1]])}}
  return o}
@@ -85,8 +85,8 @@ function kachel(lay,z,x,y){const u=`https://wmts.geo.admin.ch/1.0.0/ch.swisstopo
  b={im:new Image,ok:false,f:0};b.im.onload=()=>{b.ok=true;b.f=0;if(netzFehler){netzFehler=false;melde()}neu()};b.im.onerror=()=>{b.f=Date.now();netzFehler=true;melde()};b.im.src=u;bild.set(u,b);
  if(bild.size>260)bild.delete(bild.keys().next().value);return b}
 function kacheln(lay){const px=1/V.s;let z=17;for(const k in RES)if(RES[k]>=px*.62)z=+k;
- for(const zz of[z-2,z]){if(!RES[zz])continue;const g=RES[zz]*256,x0=Math.floor((E(0)-2420000)/g),x1=Math.floor((E(W)-2420000)/g),y0=Math.floor((1350000-N(0))/g),y1=Math.floor((1350000-N(HH))/g);
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const b=kachel(lay,zz,x,y);if(!b.ok)continue;const l=X(2420000+x*g),t=Y(1350000-y*g);c.drawImage(b.im,l,t,g*V.s+.6,g*V.s+.6)}}}
+ const sued=SEE.kartN&&lay[0]==="p"?SEE.kartN:0;for(const zz of sued&&z>21?[21,z]:[z-2,z]){if(!RES[zz])continue;const g=RES[zz]*256,x0=Math.floor((E(0)-2420000)/g),x1=Math.floor((E(W)-2420000)/g),y0=Math.floor((1350000-N(0))/g),y1=Math.floor((1350000-N(HH))/g);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(zz>21&&1350000-(y+1)*g<sued)continue;const b=kachel(lay,zz,x,y);if(!b.ok)continue;const l=X(2420000+x*g),t=Y(1350000-y*g);c.drawImage(b.im,l,t,g*V.s+.6,g*V.s+.6)}}}
 /* ---------- Ansicht ---------- */
 const kv=$('k'),c=kv.getContext('2d'),off=document.createElement('canvas'),oc=off.getContext('2d');let W=0,HH=0,dpr=1,plan=0,V={e:SEE.blick[0],n:SEE.blick[1],s:.03,a:'tief',l:true},ort=null,punkt=null,folgen=false,meldung='';
 const KEY='greenape-karte'+(SEE.pfad?'-'+SEE.id:'');let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
@@ -98,7 +98,7 @@ function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,BOX[0],BOX[2]);V.n=clamp(
 function see(ganz){const[e,n,b,h]=ganz?SEE.ganz:SEE.blick;Object.assign(V,{e,n,s:Math.min(W/b,HH/h)});grenzen()}
 function mal(){plan=0;if(!W)return;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#1b2326';c.fillRect(0,0,W,HH);kacheln(LAY[V.a]);
  if(V.a==='tief'){c.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(243,246,244,.45)':'rgba(7,9,9,.5)';c.fillRect(0,0,W,HH);if(eig!=='diff')farbe()}
- if(eig==='diff')unterschied();if(V.l&&tiefOk)linie();if(V.z!==false)zonenMal();spurMal();faenge();stellen();if(boot)crewBoot();if(ort)ich();if(punkt)nadel();massstab()}
+ if(eig==='diff')unterschied();if(V.l&&tiefOk)linie();if(V.z!==false)zonenMal();grenzeMal();spurMal();faenge();stellen();if(boot)crewBoot();if(ort)ich();if(punkt)nadel();massstab()}
 function farbe(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width!==w||off.height!==h){off.width=w;off.height=h}const im=oc.createImageData(w,h),p=im.data,G=bildG();
  for(let y=0,o=0;y<h;y++){const n=N(y*q+1);for(let x=0;x<w;x++,o+=4){const d=tiefe(E(x*q+1),n,G);if(d<=0)continue;const k=Math.min(700,d*5|0)*3;p[o]=FA[k];p[o+1]=FA[k+1];p[o+2]=FA[k+2];p[o+3]=Math.min(255,d*400)}}
  oc.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,0,0,w*q,h*q)}
@@ -107,18 +107,20 @@ function unterschied(){const q=2,w=Math.ceil(W/q),h=Math.ceil(HH/q);if(off.width
  for(let y=0,o=0;y<h;y++){const n=N(y*q+1);for(let x=0;x<w;x++,o+=4){const e=E(x*q+1),a=tiefe(e,n,gd0);if(a<=0)continue;const u=tiefe(e,n)-a,t=Math.min(1,Math.abs(u)/3),m=mess(e,n),z=u<0?[235,85,0]:[110,40,215];
   if(!m&&t<.1){p[o]=70;p[o+1]=92;p[o+2]=100;p[o+3]=215;continue}for(let c=0;c<3;c++)p[o+c]=mix(240,z[c],t);p[o+3]=m?235:215}}
  oc.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,0,0,w*q,h*q)}
+// Sehr tiefer See mit steilen Ufern (Lago Maggiore): von weitem unter 40 m nur alle 50 m eine Linie, sonst wird das Ufer ganz weiss
+const duenn=z=>SEE.tmax>250&&(V.s<.05?z!==20&&z%50:z>40&&z%50);
 function linie(){const f=TF.c*V.s,ox=X(TF.E0),oy=Y(TF.N0),stufe=V.s<.022?20:V.s<.09?10:5,hell=V.a!=='land';
  const i0=Math.floor(-ox/f/BL),i1=Math.floor((W-ox)/f/BL),j0=Math.floor((oy-HH)/f/BL),j1=Math.floor(oy/f/BL);
  c.save();c.beginPath();c.rect(0,0,W,HH);c.clip();c.transform(f,0,0,-f,ox,oy);c.lineCap='round';
  const S=feinS(),FM=[];if(S){const t0=performance.now(),B=[];for(let j=Math.floor((oy-HH)/f/FB);j<=Math.floor(oy/f/FB);j++)for(let i=Math.floor(-ox/f/FB);i<=Math.floor((W-ox)/f/FB);i++){const k=S+'_'+i+'_'+j;let o=fein.get(k);if(!o){if(performance.now()-t0>14){neu();continue}o=feinBlock(S,i,j)}else fein.delete(k);fein.set(k,o);B.push(o)}
   for(let s=0;s<6;s++){c.lineWidth=[.7,1.1,1.7][s%3]/f;c.strokeStyle=hell?(s>2&&V.a==='tief'?`rgba(6,50,66,${[.5,.7,.85][s%3]})`:`rgba(255,255,255,${[.42,.6,.8][s%3]})`):`rgba(10,60,120,${[.5,.65,.85][s%3]})`;for(const o of B)if(o.P[s])c.stroke(o.P[s])}
   for(const o of B)FM.push(...o.M);while(fein.size>500)fein.delete(fein.keys().next().value)}
- else for(const[z,m]of linien){if(z%stufe)continue;c.lineWidth=(z%10?.8:1.4)/f;c.strokeStyle=hell?(z<20&&V.a==='tief'?'rgba(6,50,66,.75)':'rgba(255,255,255,.62)'):'rgba(10,60,120,.7)';
+ else for(const[z,m]of linien){if(z%stufe||duenn(z))continue;c.lineWidth=(z%10?.8:1.4)/f;c.strokeStyle=hell?(z<20&&V.a==='tief'?'rgba(6,50,66,.75)':'rgba(255,255,255,.62)'):'rgba(10,60,120,.7)';
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const p=m.get(i+'_'+j);if(p)c.stroke(p)}}
  c.restore();if(V.s<.03)return;
  c.font='600 12px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';const da=[];
  const MK=new Map();if(S){FM.sort((a,b)=>(a[0]%10?a[0]%5?2:1:0)-(b[0]%10?b[0]%5?2:1:0));for(const[z,...r]of FM){if(!MK.has(z))MK.set(z,[]);MK.get(z).push(r)}}
- for(const[z,m]of S?MK:marken){if(!S&&z%10)continue;for(const[u,v,dx,dy]of m){const x=ox+u*f,y=oy-v*f;if(x<16||y<64||x>W-16||y>HH-16||da.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===z?170:58)))continue;da.push([x,y,z]);
+ for(const[z,m]of S?MK:marken){if(!S&&(z%10||duenn(z)))continue;for(const[u,v,dx,dy]of m){const x=ox+u*f,y=oy-v*f;if(x<16||y<64||x>W-16||y>HH-16||da.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===z?170:58)))continue;da.push([x,y,z]);
    let a=Math.atan2(-dy,dx);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;c.save();c.translate(x,y);c.rotate(a);c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(6,30,42,.9)';c.strokeText(z,0,0);c.fillStyle='#fff';c.fillText(z,0,0);c.restore()}}}
 // Boot der Crew: letzter Ort vom Handy an Bord, kommt von der Hülle (crewboot)
 let boot=null;function crewBoot(){const x=X(boot.e),y=Y(boot.n);c.save();c.translate(x,y);c.fillStyle='#1fa64a';c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();if(Number.isFinite(boot.h)){c.rotate(boot.h);c.moveTo(0,-15);c.quadraticCurveTo(9,-4,7,11);c.lineTo(-7,11);c.quadraticCurveTo(-9,-4,0,-15);c.closePath()}else c.arc(0,0,9,0,7);c.stroke();c.fill();c.restore();
@@ -130,8 +132,10 @@ function nadel(){const x=X(punkt.e),y=Y(punkt.n);c.lineWidth=2.5;c.strokeStyle='
 // Sperrzonen und gelbe Bojen (Wunsch des Besitzers) aus zonen.js, ausschaltbar (V.z)
 const ZA={b:'Badezone',n:'Naturschutz',p:'Pfahlbauten',t:'Tauchzone',s:'Sicherheitszone',u:'Naturschutz, Grenze nur ungefähr',f:'Schongebiet',w:'Naturschutz, vom 1. Oktober bis 30. April'},ZO=(window.ZONEN?.z||[]).map(([a,e,n,...r])=>{const p=[[e,n]];for(let i=0;i<r.length;i+=2)p.push([e+=r[i],n+=r[i+1]]);const x=p.map(q=>q[0]),y=p.map(q=>q[1]);return{a,p,b:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}}),ZB=window.ZONEN?.b||[];let zMus=null;
 // Zonen zum Fischen statt zum Befahren: f Schongebiet, d Schleppgeräte verboten, v privates Fischrecht, a andere Regel. Farben dazu
-const ZW={f:['rgba(255,150,0,.16)','#ff9600'],d:['rgba(214,70,255,.2)','#d646ff'],v:['rgba(255,60,90,.24)','#ff3c5a'],a:['rgba(255,225,77,.1)','#ffe14d']};
+const ZW={f:['rgba(255,150,0,.16)','#ff9600'],d:['rgba(214,70,255,.2)','#d646ff'],v:['rgba(255,60,90,.24)','#ff3c5a'],a:['rgba(255,225,77,.1)','#ffe14d'],g:['rgba(255,225,77,.1)','#ffe14d']};
 const zoneBei=(e,n,f=false)=>ZO.find(({a,p,b})=>{if(!!ZW[a]!==f||e<b[0]||n<b[1]||e>b[2]||n>b[3])return false;let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>n)!==(p[j][1]>n)&&e<(p[j][0]-p[i][0])*(n-p[i][1])/(p[j][1]-p[i][1])+p[i][0])d=!d;return d});
+// Landesgrenze auf einem Grenzsee, immer sichtbar
+function grenzeMal(){const L=SEE.grenze;if(!L)return;c.beginPath();for(let i=0;i<L.length;i+=2)c.lineTo(X(L[i]),Y(L[i+1]));c.lineJoin='round';c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.75)';c.stroke();c.lineWidth=3;c.strokeStyle='#a03ac0';c.setLineDash([12,7]);c.stroke();c.setLineDash([]);if(V.s<.012)return;c.font='700 15px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#fff';c.fillStyle='#6d1f8a';const i=L.length>>2<<1,x=X(L[i]),y=Y(L[i+1]);for(const[t,a,b]of[['Schweiz',-46,-16],['Italien',46,16]]){c.strokeText(t,x+a,y+b);c.fillText(t,x+a,y+b)}}
 function zonenMal(){if(!zMus){const m=document.createElement('canvas');m.width=m.height=10;const g=m.getContext('2d');g.fillStyle='rgba(224,48,32,.22)';g.fillRect(0,0,10,10);g.strokeStyle='rgba(224,48,32,.85)';g.lineWidth=1.6;g.beginPath();for(const d of[-10,0,10]){g.moveTo(d,10);g.lineTo(d+10,0)}g.stroke();zMus=c.createPattern(m,'repeat')}
  for(const{a,p,b}of ZO){if(X(b[2])<0||X(b[0])>W||Y(b[1])<0||Y(b[3])>HH)continue;c.beginPath();for(const[e,n]of p)c.lineTo(X(e),Y(n));c.closePath();c.fillStyle=ZW[a]?.[0]||zMus;c.fill();c.lineWidth=ZW[a]?2:1.5;c.strokeStyle=ZW[a]?.[1]||'#e03020';c.setLineDash(a==='u'||ZW[a]?[5,4]:[]);c.stroke();c.setLineDash([])}
  if(V.s>=.15){const w=window.ZONEN?.w||[];for(let i=0;i<w.length;i+=2){const x=X(w[i]+2680000),y=Y(w[i+1]+1220000);c.fillStyle='#fff';c.fillRect(x-3.5,y-9,7,13);c.fillStyle='#e03020';c.fillRect(x-2.5,y-8,5,3.5);c.fillRect(x-2.5,y-1,5,4)}}
@@ -143,8 +147,8 @@ function massstab(){const m=[50,100,200,500,1000,2000,5000,10000].find(m=>m*V.s>
  c.font='600 13px Barlow,sans-serif';c.textAlign='right';c.textBaseline='alphabetic';const t=m<1000?m+' m':m/1000+' km';c.lineWidth=4;c.strokeStyle='rgba(7,9,9,.8)';c.strokeText(t,W-12,y-7);c.fillStyle='#fff';c.fillText(t,W-12,y-7)}
 /* ---------- Angaben ---------- */
 const weg=m=>m<1000?Math.round(m/10)*10+' m':fm(m/1000)+' km';
-function zeig(){tempo();const p=punkt||(infoZu?null:ort);$('info').hidden=!p;$('mk').hidden=!punkt||!!setz||!!punkt.id&&!punkt.o;{const f=!setz&&punkt?.id&&!punkt.o&&!punkt.b;$('fauf').hidden=!f;$('fauf').textContent=punkt?.p?'Fang mit Foto ansehen':'Fang ansehen'}$('mk').textContent=punkt?.o?'Ändern oder löschen':'Stelle merken';if(!p)return;const d=tiefe(p.e,p.n,bildG()),mg=d>0&&mess(p.e,p.n),im=mg&&eig!=='ohne',ob=p.e>SEEDAMM&&!im,t=[];$('tiefe').textContent=d>0?(ob?'≈ '+Math.round(d):fm(d))+' m':'–';
- t.push(d>0?im?GAST?'von der Crew gemessen':'von euch gemessen':(ob?'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');if(mg){const u=tiefe(p.e,p.n)-tiefe(p.e,p.n,gd0),w=Math.abs(u)<.25?'':`${fm(Math.abs(u))} m ${u>0?'tiefer':'flacher'}`;t.push(im?w?w+' als auf der gewöhnlichen Karte':'gleich wie auf der gewöhnlichen Karte':w?'eure Messung ist '+w:'eure Messung ist gleich')}const zo=V.z!==false&&zoneBei(p.e,p.n);const zw=V.z!==false&&zoneBei(p.e,p.n,true);if(zw)t.unshift(window.ZONEN.t?.[zw.a]||'Schongebiet laut Fischereireglement, hier nicht fischen, Grenze nur ungefähr');if(zo)t.unshift(`Sperrzone (${ZA[zo.a]}), nicht befahren`);if(punkt?.t)t.unshift(punkt.t);
+function zeig(){tempo();const p=punkt||(infoZu?null:ort);$('info').hidden=!p;$('mk').hidden=!punkt||!!setz||!!punkt.id&&!punkt.o;{const f=!setz&&punkt?.id&&!punkt.o&&!punkt.b;$('fauf').hidden=!f;$('fauf').textContent=punkt?.p?'Fang mit Foto ansehen':'Fang ansehen'}$('mk').textContent=punkt?.o?'Ändern oder löschen':'Stelle merken';if(!p)return;const d=tiefe(p.e,p.n,bildG()),mg=d>0&&mess(p.e,p.n),im=mg&&eig!=='ohne',ob=SEEWAHL.grob(p.e,p.n)&&!im,t=[];$('tiefe').textContent=d>0?(ob?'≈ '+Math.round(d):fm(d))+' m':'–';
+ t.push(d>0?im?GAST?'von der Crew gemessen':'von euch gemessen':(ob?'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');if(mg){const u=tiefe(p.e,p.n)-tiefe(p.e,p.n,gd0),w=Math.abs(u)<.25?'':`${fm(Math.abs(u))} m ${u>0?'tiefer':'flacher'}`;t.push(im?w?w+' als auf der gewöhnlichen Karte':'gleich wie auf der gewöhnlichen Karte':w?'eure Messung ist '+w:'eure Messung ist gleich')}const zo=V.z!==false&&zoneBei(p.e,p.n);const zw=V.z!==false&&zoneBei(p.e,p.n,true);if(zw)t.unshift(window.ZONEN.t?.[zw.a]||'Schongebiet laut Fischereireglement, hier nicht fischen, Grenze nur ungefähr');if(zo)t.unshift(`Sperrzone (${ZA[zo.a]}), nicht befahren`);{const s=d>0&&SEEWAHL.seite(p.e,p.n);if(s)t.unshift((s.l==='CH'?'Schweiz, Tessiner Patent':'Italien, italienische Lizenz')+(s.m<1000?', Grenze in '+weg(s.m):''))}if(punkt?.t)t.unshift(punkt.t);
  if(punkt&&ort)t.push(weg(Math.hypot(punkt.e-ort.e,punkt.n-ort.n))+' von dir entfernt');if(!punkt)t.push('dein Standort, auf '+Math.round(ort.g)+' m genau');$('text').textContent=t.join(', ')}
 function melde(t){if(t!==undefined)meldung=t;const s=meldung||(!tiefOk?'Die Seetiefen konnten nicht geladen werden. Öffne die App einmal mit Empfang.':netzFehler?(V.a==='tief'?'Kein Empfang: Das Land fehlt, die Seetiefen sind da.':'Kein Empfang: Landeskarte und Luftbild brauchen Internet. Die Karte «Tiefen» geht auch ohne.'):'');$('meld').textContent=s;$('meld').hidden=!s}
 /* ---------- Standort ---------- */
@@ -158,7 +162,7 @@ const regel=()=>{(!document.hidden||window.NATIV&&spurAn&&amWasser)&&(spurAn&&am
 function gps(){if(wid!=null)return;if(!navigator.geolocation||!isSecureContext){melde('Dieses Gerät gibt hier keinen Standort heraus.');return stopp()}
  wid=navigator.geolocation.watchPosition(g=>{const o=g.coords,[e,n]=lv95(o.latitude,o.longitude),t=Date.now();if(gpsAn)melde('');
   let v=o.speed;if(!Number.isFinite(v)||v<0){if(!letzt||t-letzt.t>20000)v=null;else if(t-letzt.t<4000)v=ort?.v??null;else{const d=Math.hypot(e-letzt.e,n-letzt.n);v=d<Math.max(3,o.accuracy*.3)?0:d/((t-letzt.t)/1000)}}
-  if(!letzt||t-letzt.t>=4000)letzt={e,n,t};if(v!=null&&ort?.v!=null&&t-ort.t<20000)v=mix(ort.v,v,.5);
+  if(!letzt||t-letzt.t>=4000)letzt={e,n,t};if(SEE.grenze&&o.accuracy<=60)parent.postMessage({app:'greenape',k:'grenze',e,n},'*');if(v!=null&&ort?.v!=null&&t-ort.t<20000)v=mix(ort.v,v,.5);
   ort={e,n,t,g:o.accuracy,v,k:v>.3&&Number.isFinite(o.heading)?o.heading:null};
   if(nahe(e,n,150)){amWasser=true;landSeit=0}else if(!landSeit)landSeit=t;else if(t-landSeit>6e5)amWasser=false;
   if(!aufSee(e,n)){const sag=gpsAn;amWasser=false;stopp();if(sag)melde('Du bist nicht am See. Die Karte zeigt gerade: '+SEE.name+'.');return}
