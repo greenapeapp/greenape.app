@@ -1,0 +1,20 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Boot prüfen</title>
+<!-- Prüfseite für Bootsdateien (BOOTDATEI.txt). Zeigt das Boot von mehreren Seiten, speichert nichts. Aufruf über einen Webserver: boot-test.html?datei=mein-boot.json&foto=foto1.jpg,foto2.jpg -->
+<style>body{font:15px sans-serif;margin:16px;background:#dfe6e2;color:#111}.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.g img{width:100%;display:block;background:#eef2f0}figure{margin:0}figcaption{font-size:13px;padding:2px 0 6px}#f img{max-height:300px;max-width:49%;margin:2px}pre{white-space:pre-wrap;background:#fff;padding:10px;color:#a00}h2{margin:18px 0 6px}</style>
+<h1>Boot prüfen</h1><p>Bootsdatei: <input id="d" type="file" accept=".json,application/json"></p><div id="f"></div><div id="aus"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="boot3d.js"></script>
+<script>
+const gl=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1.6,.1,100);gl.setSize(1000,625,false);sc.background=new THREE.Color(0xcfe0e6);
+sc.add(new THREE.HemisphereLight(0xf2f8ff,0x6d8a8c,.8));const so=new THREE.DirectionalLight(0xfff0d2,.8);so.position.set(4,9,6);sc.add(so);
+const wa=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:0x4f8d97,transparent:true,opacity:.75}));wa.rotation.x=-Math.PI/2;sc.add(wa);
+const el=(t,o)=>Object.assign(document.createElement(t),o),A=document.getElementById('aus');
+// zeige(text): prüft und zeichnet. Ergebnis steht danach in window.ergebnis: {fehler:[…], bilder:Anzahl}
+window.zeige=text=>{A.textContent='';const q=BOOT3D.lies(text);if(q.fehler.length){A.append(el('h2',{textContent:'Die Datei hat noch Fehler'}),el('pre',{textContent:q.fehler.join('\n')}));return window.ergebnis={fehler:q.fehler,bilder:0}}
+ const b=q.boot,m=BOOT3D.baue(THREE,b.mo),L=m.userData.laenge,g=el('div',{className:'g'});let n=0;m.position.x=-L/2;sc.add(m);A.append(el('h2',{textContent:`${b.name}, ${b.laenge} × ${b.breite} m, ${b.plaetze} Plätze`}),g);
+ for(const p of b.modell.plaetze||[]){const k=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:0xff2bd6}));k.position.set(...p.p);m.add(k)}
+ for(const[t,x,y,z]of[['Von rechts (Steuerbord)',0,.5,1.75],['Von links (Backbord)',0,.5,-1.75],['Schräg von vorn',1.15,.55,1.15],['Schräg von hinten',-1.15,.6,1.05],['Von oben',.001,2,0],['Von hinten',-1.5,.35,0]]){const v=new THREE.Vector3(x,y,z).multiplyScalar(L*1.05);cam.up.set(t==='Von oben'?0:0,t==='Von oben'?0:1,t==='Von oben'?-1:0);cam.position.copy(v);cam.lookAt(0,.4,0);gl.render(sc,cam);const f=el('figure',{});f.append(el('img',{src:gl.domElement.toDataURL('image/jpeg',.85),alt:t}),el('figcaption',{textContent:t}));g.append(f);n++}
+ return window.ergebnis={fehler:[],bilder:n}};
+document.getElementById('d').onchange=async e=>{const f=e.target.files[0];if(f)zeige(await f.text())};
+const Q=new URLSearchParams(location.search);for(const f of(Q.get('foto')||'').split(',').filter(Boolean))if(!/^[a-z]+:/i.test(f))document.getElementById('f').append(el('img',{src:f,alt:'Foto'}));
+if(Q.get('datei')&&!/^([a-z]+:|\/\/)/i.test(Q.get('datei')))fetch(Q.get('datei')).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(zeige).catch(e=>{A.append(el('pre',{textContent:'Die Datei liess sich nicht laden: '+e.message}));window.ergebnis={fehler:[e.message],bilder:0}});
+</script></html>

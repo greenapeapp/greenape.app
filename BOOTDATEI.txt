@@ -1,0 +1,71 @@
+# Bootsdatei für greenape.app
+
+Anleitung für eine KI (Claude, ChatGPT, Gemini oder eine andere). Ziel: aus Fotos oder Standbildern eines Videos ein möglichst echtes 3D-Modell eines Boots bauen, als Datei, die man in der App einlesen kann. Die Datei enthält nur Angaben, keinen Programmcode. Antworte der Person auf Deutsch, in Schweizer Schreibweise (ss statt ß), kurz und ohne Fachwörter.
+
+## So gehst du vor
+1. Alle Bilder genau anschauen und kurz sagen, was du erkennst: Bootstyp, Motor, Aufbauten. Was angeschrieben ist, zuerst lesen (Hersteller, Modell, PS).
+2. Länge, Breite, Gewicht, Tank und Plätze im Internet suchen, wenn Hersteller und Modell bekannt sind. Fehlt dir etwas Wichtiges, darfst du einmal nachfragen: Länge, PS, Sitzplätze. Weiss die Person es nicht, schätzt du und trägst es in `geschaetzt` ein. Nie Geschätztes als sicher ausgeben.
+3. Massstab festlegen: Die Länge ist bekannt oder geschätzt, alles andere misst du im Bild im Verhältnis dazu. Hilfen: Eine sitzende Person ist ab Sitz etwa 0.9 m hoch, eine stehende 1.75 m, die Haube eines Motors mit 6 PS etwa 0.45 m lang, mit 100 PS etwa 0.75 m.
+4. Rumpf von der Seite (Deck, Wasserlinie, Bug), dann von oben (Breite), dann Farben und Streifen. Was unter Wasser liegt, sieht man nicht: nach dem Bootstyp schätzen.
+5. Innen: Boden, Bänke, Steuerstand, Kabine. Dann Reling, Scheiben, Verdeck, Motor, Schrift, Fahne. Lieber die 15 wichtigsten Teile am richtigen Ort als 60 ungenaue.
+6. `plaetze` setzen: der erste ist der Platz am Steuer. Dort sitzen und stehen in der App die Leute.
+7. Prüfen und verbessern, mindestens dreimal:
+   - Mit Zugriff auf Dateien und Browser (zum Beispiel Claude Code): das Projekt `https://github.com/greenapeapp/greenape.app` in einen Unterordner laden, dort einen Webserver starten und `boot-test.html?datei=mein-boot.json&foto=foto1.jpg` öffnen (Datei und Fotos in denselben Ordner legen). Die Seite zeigt Fehler oder sechs Ansichten, `window.ergebnis` meldet `{fehler, bilder}`. Rosa Punkte sind die Plätze. Bilder neben die Fotos halten: Umriss, Farben, Aufbauten, Motor.
+   - Nur im Chat: Kannst du Code ausführen, dann prüfe, ob das JSON gültig ist, und zeichne das Boot von der Seite und von oben. Sonst jeden Wert nochmals mit den Fotos vergleichen. Sag der Person, dass du das fertige 3D-Bild nicht sehen konntest. Sie kann dir ein Bildschirmfoto aus der App schicken, dann besserst du nach und gibst die ganze Datei nochmals.
+8. Abgeben: als Datei `boot-NAME.json` zum Herunterladen, sonst als einen einzigen Codeblock. Immer vollständig, nie mit `…` oder Kommentaren abkürzen. Dazu eine kurze Liste der Angaben, Geschätztes markiert.
+
+Immatrikulationsnummer, Liegeplatz, Adressen und Namen von Personen nie in die Datei schreiben, auch wenn sie auf den Bildern zu sehen sind. Keine Fotos und keine Logos. Nichts auf GitHub hochladen. Ein Vorbild ist `boot-beispiel.json`. Seine Werte nicht übernehmen, sondern das echte Boot abmessen.
+
+## Masse
+- Alles in **Metern**. `x` = 0 am Heck (ohne Motor), nach vorn grösser, am Bug = Länge.
+- `y` = 0 auf der **Wasserlinie**, nach **oben** positiv. Unter Wasser negativ.
+- `z` = 0 in der Mitte, nach **rechts** (Steuerbord, in Fahrtrichtung) positiv, links negativ.
+- Farben immer `"#rrggbb"`. Winkel in Grad. Dezimalpunkt, kein Komma.
+- `"spiegel":true` setzt das gleiche Teil auch auf die andere Seite.
+- `stoff`: `lack`, `matt`, `metall`, `glas`, `holz`, `stoff` oder `gummi`.
+
+## Aufbau
+```json
+{"format":"greenape-boot","version":1,"boot":{ … }}
+```
+Unbekannte Felder und Werte ausserhalb der Grenzen lehnt die App ab und sagt, wo der Fehler steht. Felder mit * sind Pflicht.
+
+| Feld | Inhalt |
+|---|---|
+| `name`* | Name vom Boot, sonst der Typ, höchstens 30 Zeichen |
+| `hersteller` | Hersteller und Modell, höchstens 60 Zeichen |
+| `motor` | zum Beispiel «6 PS, Viertakt», höchstens 60 Zeichen |
+| `laenge`*, `breite`* | 2 bis 15 m, 0.7 bis 5 m. Muss zum Rumpf im Modell passen |
+| `gewicht` | kg |
+| `plaetze`* | zugelassene Personen, 1 bis 20 |
+| `tank` | Liter, 0 = kein Benzin |
+| `geschaetzt` | Liste der geschätzten Felder, z. B. `["gewicht","tank"]` |
+| `technik` | bis 20 Paare `["Name","Angabe"]`: Echolot, Batterie, Bugmotor, Verdeck, Anker und so weiter |
+| `info` | ein bis zwei Sätze, höchstens 300 Zeichen |
+| `modell`* | siehe unten, höchstens 60 KB |
+
+## modell
+**`rumpf`***
+- `form`*: `v` (Kiel, üblich), `rund` (Ruderboot, Holzboot) oder `flach` (Weidling, flaches Aluboot).
+- `seite`*: `[[x, halbe Breite], …]`, die Kante des Decks von oben gesehen. Beginnt bei x = 0, das letzte x ist die Länge. Am Bug klein (0.03 bis 0.1).
+- `deck`*: `[[x, y], …]`, Höhe der Bordkante über dem Wasser. `kiel`*: `[[x, y], …]`, unterste Linie. Hinten meist −0.2 bis −0.4, vorn steigt sie bis knapp unter das Deck (mindestens 0.02 tiefer). Je 3 bis 24 Punkte, x steigt.
+- `knick` 0.05 bis 0.7: Höhe der Kante zwischen Boden und Seitenwand, 0 = Kiel, 1 = Deck. `eng` 0.5 bis 1.1: wie breit das Boot an dieser Kante ist, im Verhältnis zum Deck.
+- `farbe`* aussen, `innen`, `heck` (Spiegel hinten), `unten` = Farbe unter `wasserlinie` (y, üblich 0.03).
+- `streifen`: bis 8 `{"von","bis","farbe"}`, 0 = Wasserlinie, 1 = Deck. `leiste` = Farbe einer Scheuerleiste. `schlauch` `{"r","farbe"}` macht ein Schlauchboot, der Rumpf ist dann der Teil zwischen den Schläuchen.
+
+**`flaechen`**: waagrechte Flächen von Bordwand zu Bordwand. `von`*, `bis`* (x), `y` = Höhe (mindestens 0.08, ohne Angabe auf Deckhöhe), `farbe`*, `stoff`, `rand` = Abstand zur Wand. So entstehen Boden, Vordeck, Heckbank.
+**`bord`**: begehbarer Rand. `breite`*, `farbe`*, `von`, `bis`. **`waende`**: Querwände. `x`*, `y0`*, `y1`*, `farbe`*.
+
+**`koerper`**: das wichtigste Teil für Kabine, Steuerstand, Scheibenrahmen, Verdeck. `profil`* = Umriss von der Seite `[[x,y], …]` mit 3 bis 24 Punkten der Reihe nach, `breite`*, `oben` = Anteil der Breite zuoberst (0.3 bis 1.2), `z` = Mitte, `farbe`*, `stoff`, `spiegel`. Kabinenfenster: ein zweiter Körper aus `glas` mit kleinerem Profil und 1 bis 2 cm mehr Breite.
+**`scheiben`**: `p`* = vier Ecken `[x,y,z]` der Reihe nach, `farbe`, `rahmen` = Farbe, `spiegel`.
+**`kaesten`**: `p`* = Mitte `[x,y,z]`, `gr`* = Grösse `[x,y,z]`, `farbe`*, `stoff`, `dreh` `[x,y,z]` in Grad, `spiegel`.
+**`zylinder`**: `von`*, `bis`* (Punkte), `r`*, `r2` = Radius am Ende, `farbe`*, `stoff`, `spiegel`.
+**`rohre`**: Reling, Bügel, Verdeckgestell. `p`* = 2 bis 24 Punkte, `r` (üblich 0.016), `farbe`*, `stoff`, `spiegel`.
+**`kugeln`**: `p`*, `r`* `[x,y,z]`, `farbe`*, `stoff`, `spiegel`. Auch für Fender.
+**`sitze`**: `p`* = Punkt am Boden, `art`* `stuhl`, `bank` oder `hocker`, `breite`, `farbe`*, `dreh` (0 = Blick nach vorn, positiv nach links). Sitzhöhe ist 0.45 über `p`.
+**`steuer`**: Steuerrad. `p`*, `r`, `farbe`. Weglassen bei Pinne.
+**`motor`**: Aussenborder am Heck. `ps`* bestimmt die Grösse, `farbe`*, `streifen`, `text` (höchstens 14 Zeichen), `textfarbe`, `anzahl` 1 bis 3, `z`, `y` = höher oder tiefer, `pinne` true. Bei Innenborder weglassen. **`bugmotor`**: `z`, `farbe`.
+**`schrift`**: bis 6. `text`*, `x`* = Mitte, `y`*, `hoehe`*, `farbe`*, `ort` `seiten` (üblich) oder `heck`.
+**`fahne`**: `p`* = Fuss der Stange, `land`* `CH`, `DE`, `AT`, `FR`, `IT` oder `LI`.
+
+**`plaetze`***: 1 bis 8. `p`* = bei `"sitzt":true` die Mitte der Sitzfläche, sonst der Boden unter den Füssen. `dreh` wie bei den Sitzen. Der erste ist am Steuer. Mindestens drei angeben, wenn es Platz hat, je 0.5 m auseinander und nicht in einem Kasten.

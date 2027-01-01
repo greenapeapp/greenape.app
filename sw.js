@@ -1,9 +1,11 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2026-12-31-18';
+const VERSION = '2027-01-01-1';
 const CACHE = 'greenape-app-' + VERSION;
+// Seen ausser dem Zürichsee (Ordner seen) kommen erst beim ersten Öffnen in diesen Speicher. Nummer erhöhen, sobald sich eine Datei darin ändert
+const SEEN = 'greenape-seen-1';
 
-const APP = ['index.html', 'neu.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'seen/greifensee/tiefen.js', 'seen/greifensee/ufer.js', 'seen/greifensee/gelaende.js', 'seen/greifensee/gelaende-nah.jpg', 'seen/greifensee/zonen.js', 'seen/greifensee/seetiefen.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const APP = ['index.html', 'neu.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'boot3d.js', 'BOOTDATEI.txt', 'boot-beispiel.json', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   // Titelbilder der Anleitungen, damit die Kacheln auch ohne Empfang nicht schwarz sind. Die Videos selber nie hier eintragen
   ...['film', 'dashboard', 'ki', 'simulator', 'karte', 'koeder', 'fang', 'crew', 'reservation', 'regeln', 'boot'].map(n => 'anleitungen/' + n + '.jpg')];
 const LIBS = [
@@ -43,12 +45,19 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   // Alles oder nichts: fehlt eine dieser Dateien, bleibt die alte Version aktiv
   await cache.addAll(APP.map(u => new Request(u, { cache: 'reload' })));
   await Promise.all(LIBS.map(u => keep(cache, u)));
+  // Schon geöffnete Seen mitnehmen, auch aus Versionen, die alle Seen im Hauptspeicher hatten
+  if (!await caches.has(SEEN)) {
+    const alt = new Set();
+    for (const k of await caches.keys()) if (k.startsWith('greenape-')) for (const r of await (await caches.open(k)).keys()) if (new URL(r.url).pathname.includes('/seen/')) alt.add(r.url);
+    const s = await caches.open(SEEN);
+    if (alt.size) await s.addAll([...alt].map(u => new Request(u, { cache: 'reload' })));
+  }
   // Ohne Schriften läuft die App auch
   await Promise.allSettled(FONTS.map(u => keepFont(cache, u)));
 })()));
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('greenape-app-') && k !== CACHE) await caches.delete(k);
+  for (const k of await caches.keys()) if ((k.startsWith('greenape-app-') && k !== CACHE) || (k.startsWith('greenape-seen-') && k !== SEEN)) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -88,6 +97,13 @@ self.addEventListener('fetch', e => {
   const own = url.origin === location.origin, font = FONT_HOSTS.includes(url.hostname);
   if (!own && !font && !LIBS.includes(url.href)) return;
   e.respondWith((async () => {
+    if (own && url.pathname.includes('/seen/')) {
+      const s = await caches.open(SEEN), da = await s.match(e.request, { ...ANY, ignoreSearch: true });
+      if (da) return da;
+      const r = await fetch(e.request);
+      if (r.status === 200) await s.put(url.origin + url.pathname, r.clone());
+      return r;
+    }
     const cache = await caches.open(CACHE);
     const start = own && url.pathname === new URL(self.registration.scope).pathname;
     // Nie einen alten Stand zeigen: neu.html holt zuerst die neue Version und öffnet dann die App. «da» heisst, es ging nicht

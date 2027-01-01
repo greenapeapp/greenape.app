@@ -101,7 +101,7 @@ html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;heig
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','seetiefen.js','gelaende.js','ufer.js')</script><script src="gelaende-fern.js"></script>
-<script src="nativ.js"></script><script src="figuren.js"></script>
+<script src="nativ.js"></script><script src="figuren.js"></script><script src="boot3d.js"></script>
 <script>
 {
 const GEO=window.UFER,[OE,ON]=SEE.null; // Ufer und Rundkurse des offenen Sees (ufer.js), Nullpunkt der Zeichnung
@@ -231,7 +231,7 @@ function reelSolve(v){const q=cfg.reel,v2=v*v,ex=[];for(let k=0;k<5;k++){const s
  return solve({v,L:q.L+1,h:1,d:q.d,lead:q.lead,gap:0,kD:0,kV:0,w:.01,wl:q.d*q.d*.053,c:q.c,extra:ex})}
 // Punkt auf dem Draht, s Meter unter der Rolle, und der Köder am Zügel daran
 const drahtP=(q,s)=>q.pts[clamp((cfg.reel.L-s)/(q.pts.length>1?q.pts[1][2]:1),0,q.pts.length-1)|0],zuegel=(v,T)=>solve({v,L:cfg.reel.z,h:.001,d:.33,lead:0,gap:0,kD:T?.kD??.8,kV:T?.kV??0,w:T?.w??.1});
-const SX=3.4,tipX=i=>i<6?.3+(i>>1)*.6:SX,QX=2.65,QO=-1.3; // Startpunkte hinter der Bootsmitte. Die Tiefseerolle sitzt ganz hinten links, seitlich an der Bordwand (QO: links ist minus)
+const SX=3.4,tipX=i=>i<6?.3+(i>>1)*.6:SX,QX=2.65;let QO=-1.3,QY=1; // Startpunkte hinter der Bootsmitte. Die Tiefseerolle sitzt ganz hinten links, seitlich an der Bordwand (QO: links ist minus)
 function compute(dt){
  lures.forEach(l=>{if(l.i==null)return;const r=cfg.rods[l.i];l.on=r.on;l.sch=!!r.sch;l.n=r.n;if(!r.on)return;
   const vt=Math.max(.14,vNow/3.6*(1-K*(l.o??r.o)));l.ve+=(vt-l.ve)*Math.min(1,dt/5);const q=rodSolve(r,l.ve);l.r=q;l.x0=tipX(l.i);l.o=r.o;l.b=l.x0;if(r.br){const w=brWinkel(q,l.ve),n=Math.sqrt(Math.max(0,r.bl*r.bl-r.h*r.h));l.b+=n*Math.cos(w);l.o+=(Math.sign(r.o)||1)*n*Math.sin(w)}l.bb=l.b;l.b+=q.back;l.z=q.depth});
@@ -253,7 +253,7 @@ const hemi=new THREE.HemisphereLight(0xf2f8ff,0x4d7a7c,.8),sun=new THREE.Directi
 if(!gl)warm=false;
 if(gl){gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-4.6,right:4.6,top:4.6,bottom:-4.6,near:20,far:80});sun.shadow.normalBias=.045;sun.shadow.bias=-.0006}
 // Alles am Boot wirft Schatten, spiegelt sich im Wasser (Ebene 2) und glänzt leicht nach dem Himmel
-let glanz=null;function anBord(){boat.traverse(o=>{if(!o.isMesh)return;o.layers.enable(2);const m=o.material;if(!m.isMeshStandardMaterial)return;o.castShadow=o.receiveShadow=true;if(glanz&&!m.envMap){m.envMap=glanz;m.envMapIntensity=m.metalness>.2?1.1:.2;m.needsUpdate=true}})}
+let glanz=null;function anBord(){boat.traverse(o=>{if(!o.isMesh)return;o.layers.enable(2);const m=o.material;if(!m.isMeshStandardMaterial)return;o.castShadow=!o.userData.ohneS;o.receiveShadow=true;if(glanz&&!m.envMap){m.envMap=glanz;m.envMapIntensity=m.metalness>.2?1.1:.2;m.needsUpdate=true}})}
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.65,...o}),add=(g,m,p,to)=>{const x=new THREE.Mesh(g,m);if(p)x.position.set(...p);(to||scene).add(x);return x};
 // Boot: x nach vorn, y nach oben, z nach rechts
 const boat=new THREE.Group();scene.add(boat);
@@ -299,7 +299,7 @@ const boat=new THREE.Group();scene.add(boat);
   form([[.06,.62],[-.13,.62],[-.1,.2],[-.11,-.16],[.05,-.16],[.04,.2]],.11,gr,.03);form([[.07,-.155],[-.25,-.155],[-.25,-.175],[.07,-.175]],.17,gr,.006);form([[.05,-.17],[-.1,-.17],[-.09,-.36],[.04,-.36]],.05,gr,.015);
   const ge=T(new THREE.SphereGeometry(.055,16,12),gr,[-.03,-.37,0]);ge.scale.set(2.6,1,1);form([[.03,-.4],[-.1,-.4],[-.13,-.55],[-.05,-.53]],.022,gr,.005);
   const pr=new THREE.Group();pr.position.set(-.19,-.37,0);mo.add(pr);add(new THREE.CylinderGeometry(.026,.034,.09,12),hell,null,pr).rotation.z=Math.PI/2;for(let i=0;i<3;i++){const g=new THREE.Group();g.rotation.x=i*Math.PI*2/3;pr.add(g);const f=add(new THREE.SphereGeometry(.06,12,8),hell,[0,.07,0],g);f.scale.set(.14,1.05,.75);f.rotation.y=.5}
-  boat.userData.prop=pr}
+  boat.userData.prop=[pr]}
  // Bugmotor, Schweizer Fahne rechts an der Dachreling (Angabe des Besitzers), Steuerstand
  const mk=add(new THREE.CylinderGeometry(.02,.02,1.1,8),dk,[2.98,.45,.25],boat);const mh=add(new THREE.SphereGeometry(.08,12,8),dk,[2.95,-.12,.25],boat);mh.scale.set(2.4,1,1);add(new THREE.BoxGeometry(.3,.12,.14),dk,[2.95,1.02,.25],boat);
  add(new THREE.CylinderGeometry(.01,.01,.66,8),steel,[.75,1.76,.57],boat);add(new THREE.SphereGeometry(.018,10,8),steel,[.75,2.1,.57],boat);
@@ -313,7 +313,9 @@ const boat=new THREE.Group();scene.add(boat);
 // Crew auf dem Boot: der Erste am Steuer (sitzend), der Zweite daneben, der Dritte hinten bei den Ruten. Aussehen kommt von der Seite Crew
 {const weiss=M(0xe9e6dc),bx=(w,h,d,p)=>add(new THREE.BoxGeometry(w,h,d),weiss,p,boat);bx(.42,.1,.46,[-1.12,.5,.34]);bx(.08,.42,.46,[-1.36,.74,.34]);add(new THREE.CylinderGeometry(.04,.12,.36,10),weiss,[-1.12,.29,.34],boat);bx(.22,.8,.44,[-.46,.5,.34]);
  const rad=add(new THREE.TorusGeometry(.16,.018,8,24),M(0x16191c),[-.6,.98,.34],boat);rad.rotation.y=Math.PI/2;rad.rotation.order='YXZ';rad.rotation.x=.35}
-const crewG=new THREE.Group(),PLATZ=[[-1.12,.04,.34,Math.PI/2,true],[-1.3,.12,-.42,Math.PI*.42],[-1.98,.12,.12,-Math.PI*.42]],PLATZH=[[-1.05,.04,.24,0,2],[-1.5,.04,-.22,Math.PI,2],[-1.95,.04,.22,0,2]],hegG=new THREE.Group(),bauFigur=FIGUREN(true);boat.add(crewG,hegG); // PLATZH: beim Hegenen, Blick nach aussen
+// bootA = der «Grüäne Aff» von oben, bootB = ein Boot aus einer Bootsdatei (boot3d.js). Das Heck ist bei beiden am gleichen Ort, damit Ruten und Köder stimmen
+const bootA=new THREE.Group(),UA={...boat.userData};for(const o of[...boat.children])bootA.add(o);boat.add(bootA);let bootB=null,bootMo=null,bootSoll=null,BL=5.8;
+const crewG=new THREE.Group(),PLATZA=[[-1.12,.04,.34,Math.PI/2,true],[-1.3,.12,-.42,Math.PI*.42],[-1.98,.12,.12,-Math.PI*.42]],PLATZHA=[[-1.05,.04,.24,0,2],[-1.5,.04,-.22,Math.PI,2],[-1.95,.04,.22,0,2]],hegG=new THREE.Group();let PLATZ=PLATZA,PLATZH=PLATZHA;const bauFigur=FIGUREN(true);boat.add(crewG,hegG); // PLATZH: beim Hegenen, Blick nach aussen
 // Am Steuer sitzt immer jemand (der Erste an Bord). Zu zweit steht der andere hinten, erst der Dritte steht neben dem Steuer. Fertige Figuren bleiben für den nächsten Wechsel liegen
 let crewNr=0;const crewB=new Map;async function crewAuf(F){const nr=++crewNr,Z=[],heg=ART==='h';F=crewF=F.slice(0,3);for(const[k,f]of F.entries()){const i=F.length===2&&k?2:k,[x,y,z,ry,sitz]=heg?PLATZH[k]:PLATZ[i],id=JSON.stringify(f)+(+sitz||0)+k;let g=crewB.get(id);if(g){g.position.set(x,y,z);g.rotation.y=ry;Z.push(g);continue}g=figurKompakt(bauFigur({...f,hand:2},sitz));crewB.set(id,g);g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(.68);Z.push(g);await new Promise(r=>setTimeout(r,30));if(nr!==crewNr)return} // eine Figur nach der anderen, damit das Bild nicht stockt
  crewG.clear();for(const g of Z)crewG.add(g);if(crewB.size>12)for(const[k,g]of crewB)if(!Z.includes(g)){g.children.forEach(o=>{o.geometry.dispose();o.material.dispose()});crewB.delete(k)}hegBau(heg?Z.length:0);anBord();crewDa=true}
@@ -321,18 +323,31 @@ let crewNr=0;const crewB=new Map;async function crewAuf(F){const nr=++crewNr,Z=[
 if(parent===window)crewAuf([{kopf:5,haar:3,bart:1,mund:1,top:2,haut:'#f0bd95',auge:'#6f93a8',haarc:'#96522a',hutc:'#3a3d45',jacke:'#17191d',weste:'#15181b',hose:'#2b586e'},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,haut:'#f0bd95',haarc:'#5a3a22',hutc:'#3a3d45',jacke:'#20242e',weste:'#15181b',hose:'#15181b'},{kopf:4,haar:0,bart:3,brille:2,ohr:1,top:1,haut:'#f0bd95',haarc:'#33241b',hutc:'#6b6845',jacke:'#1c2438',weste:'#15181b',hose:'#776d5b'}]);
 // Ruten und Ausleger
 schauRegel();
+const rutFuss=(i,s)=>{const x=i<6?-.7-(i>>1)*.45:-2.3;if(!bootB)return i<6?[x,.7,.85*s]:[x,.7,.7*s];const a=(x+2.9)*Math.min(1,BL/5),[y,z]=bootB.userData.reling(a);return[a-2.9,y+.02,Math.max(.1,z-.05)*s]},rolFuss=()=>{if(!bootB)return[.66,-.8];const[y,z]=bootB.userData.reling(.25);return[y,-Math.max(.1,z-.08)]};
+// Nachricht «boot»: mo = geprüfter Text aus der Bootsdatei, null = «Grüäner Aff». Plätze, Rutenfüsse, Schatten, Schaum und Kamera richten sich nach dem Boot
+function bootAuf(mo){mo=typeof mo==="string"&&mo?mo:null;bootSoll=mo;if(mo===bootMo)return;let n=null;if(mo)try{n=BOOT3D.baue(THREE,mo)}catch(e){console.warn('Boot',e.message)}if(mo&&!n)mo=null;if(mo===bootMo)return;bootMo=mo;
+ if(bootB){boat.remove(bootB);bootB.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();o.material.map?.dispose();o.material.dispose()})}bootB=n;bootA.visible=!n;Object.assign(boat.userData,UA);PLATZ=PLATZA;PLATZH=PLATZHA;BL=5.8;let hb=.93;QO=-1.3;QY=1;
+ if(n){const u=n.userData;BL=u.laenge;hb=u.breite/2;n.position.x=-2.9;boat.add(n);boat.userData.prop=u.prop;boat.userData.fahne=u.fahne;const gd=Math.PI/180;
+  PLATZ=u.plaetze.map(q=>[q.p[0]-2.9,q.p[1]-(q.sitzt?.51:0),q.p[2],Math.PI/2+(q.dreh||0)*gd,!!q.sitzt]);
+  // Fehlen Plätze: dort hinstellen, wo im Boot nichts im Weg ist
+  const X=[];for(let x=.5;x<BL*.75;x+=.15)for(const z of[0,-.35,.35])if(Math.abs(z)<u.reling(x)[1]-.3&&u.frei(x,z))X.push([x,z]);const weit=(x,z)=>Math.min(9,...PLATZ.map(p=>Math.hypot(p[0]+2.9-x,p[2]-z)));while(PLATZ.length<3){const b=X.slice().sort((a,c)=>weit(...c)-weit(...a))[0]||[BL*(.2+.2*PLATZ.length),0];PLATZ.push([b[0]-2.9,u.boden(b[0]),b[1],b[1]>0?0:Math.PI])}
+  // Hegenen: auf Kisten zwischen den Aufbauten, Blick nach aussen
+  const H=[];for(let x=.45;x<BL*.75;x+=.1)if(u.frei(x,.2)&&u.frei(x,-.2)&&u.reling(x)[1]>.45)H.push(x);let w=[BL*.18,BL*.28,BL*.38];if(H.length>2){const a=H[0],e=H.at(-1);w=[a,(a+e)/2,e].map(t=>H.reduce((p,x)=>Math.abs(x-t)<Math.abs(p-t)?x:p))}PLATZH=w.reverse().map((x,k)=>[x-2.9,u.boden(x)-.08,k===1?-.22:.22,k===1?Math.PI:0,2]);
+  const[ry,rz]=u.reling(.25);QO=-Math.max(1.3,rz+.3);QY=Math.max(1,ry+.3)}
+ wU.uBo.value.set(BL/2+.1,BL/2-2.9,hb);const c=sun.shadow.camera,s=Math.max(4.6,BL-1.9);if(c.right!==s){c.left=c.bottom=-s;c.right=c.top=s;c.updateProjectionMatrix()}
+ drawRods();crewAuf(crewF);anBord();dirty=true;if(view==='boot'&&!rund)setView(view)}
 const rodM=M(0x20282b),rodG=new THREE.Group();boat.add(rodG);
 function drawRods(){rodG.clear();if(ART==='h')return;const seg=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=add(new THREE.CylinderGeometry(r*.4,r,A.distanceTo(B),6),rodM,null,rodG);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize())};
- cfg.rods.forEach((r,i)=>{if(!r.on)return;const s=Math.sign(r.o)||1;i<6?seg([-.7-(i>>1)*.45,.7,.85*s],[-tipX(i),r.h,r.o],.022):seg([-2.3,.7,.7*s],[-SX,r.h,r.o],.018)});
- if(cfg.reel.on){seg([-QX,.66,-.8],[-QX,.9,-.8],.035);seg([-QX,.88,-.7],[-QX,1,QO],.03);const d=add(new THREE.CylinderGeometry(.15,.15,.12,18),M(0xc9a24a),[-QX+.1,.98,-.88],rodG);d.rotation.z=Math.PI/2}anBord()}
+ cfg.rods.forEach((r,i)=>{if(!r.on)return;const s=Math.sign(r.o)||1;seg(rutFuss(i,s),[-tipX(i),r.h,r.o],i<6?.022:.018)});
+ if(cfg.reel.on){const[y,z]=rolFuss();seg([-QX,y,z],[-QX,y+.24,z],.035);seg([-QX,y+.22,z+.1],[-QX,QY,QO],.03);const d=add(new THREE.CylinderGeometry(.15,.15,.12,18),M(0xc9a24a),[-QX+.1,y+.32,z-.08],rodG);d.rotation.z=Math.PI/2}anBord()}
 // Wasseroberfläche und Seegrund
 // Wasser: eine Fläche, Wellen entstehen nur im Shader (Neigung der Oberfläche, keine echte Höhe). Spiegelt den Himmel, Sonnenglanz, Kielwelle und Schaum am Rumpf.
 // uA = Deckkraft, damit die Köder von oben sichtbar bleiben. Die Glanz-Sonne steht den Ansichten gegenüber, unabhängig vom Licht aufs Boot
-const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()}},LU={tN:{value:null},tF:{value:null},uL:{value:0}};const SU={tS:{value:null},uS:{value:0},uSp:{value:0},uR:{value:new THREE.Vector2(1,1)}};Object.assign(wU,LU,SU); // LU: Luftbilder nah und fern, uL blendet sie ein
+const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()},uBo:{value:new THREE.Vector3(3,0,.93)}},LU={tN:{value:null},tF:{value:null},uL:{value:0}};const SU={tS:{value:null},uS:{value:0},uSp:{value:0},uR:{value:new THREE.Vector2(1,1)}};Object.assign(wU,LU,SU); // LU: Luftbilder nah und fern, uL blendet sie ein
 const FERN=!!(GN&&GF);
 const RAUSCH=`float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}`;
-const wasser=fern=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec2 uP,uB,uR;uniform sampler2D tS;uniform float uH,uT,uA,uV,uK,uS;
+const wasser=fern=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec3 uBo;uniform vec2 uP,uB,uR;uniform sampler2D tS;uniform float uH,uT,uA,uV,uK,uS;
 ${RAUSCH}
 vec2 steig(vec2 q){float n=no(q);return vec2(no(q+vec2(.35,0.))-n,no(q+vec2(0.,.35))-n)/.35;}
 void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=cos(uH),t=uT;vec2 w=uP+vec2(vB.x*s+vB.z*c,vB.x*c-vB.z*s),g=vec2(0.);
@@ -343,12 +358,12 @@ void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=co
  g*=ruhe*f1;
  // Kielwelle: d = Strecke hinter dem Heck, y = Abstand zur Bahn (uK biegt sie in Kurven)
  float d=-vB.x-2.7,y=abs(vB.z-uK*d*d),k=0.,sch=0.;vec2 kg=vec2(0.);
- if(d>-5.6){float dd=max(d+4.4,0.),m=.34*dd+.35,ab=exp(-max(d,0.)/32.)*uV,q=(y-m)/(.35+.035*dd),arm=exp(-q*q);
+ if(d>-5.6-2.*uBo.y){float dd=max(d+4.4+2.*uBo.y,0.),m=.34*dd+.35,ab=exp(-max(d,0.)/32.)*uV,q=(y-m)/(.35+.035*dd),arm=exp(-q*q);
   float zug=cos(dd*2.1+y*1.6)*arm*ab;kg=vec2(zug*.26,sign(vB.z-uK*d*d)*zug*.32);
   float kv=exp(-pow(y/(.42+.045*max(d,0.)),2.))*step(0.,d)*ab;kg.x+=cos(d*3.2)*kv*.12;
   float fl=no(vec2(w*3.1)+t*.2)*.65+no(w*8.3-t*.3)*.35;
   sch=kv*exp(-max(d,0.)/11.)*smoothstep(.3,.75,fl)*1.1+arm*ab*exp(-dd/9.)*smoothstep(.45,.8,fl)*.7;
-  float r=(abs(vB.x+.1)<3.)?abs(abs(vB.z)-.93*sqrt(max(.02,1.-pow(max(0.,(vB.x)/3.),2.6)))):9.;sch+=exp(-r*r*60.)*uV*smoothstep(.25,.7,fl)*.8;}
+  float r=(abs(vB.x-uBo.y+.1)<uBo.x)?abs(abs(vB.z)-uBo.z*sqrt(max(.02,1.-pow(max(0.,(vB.x-uBo.y)/uBo.x),2.6)))):9.;sch+=exp(-r*r*60.)*uV*smoothstep(.25,.7,fl)*.8;}
  vec3 N=normalize(vec3(-(g.x*s+g.y*c)-kg.x,1.,-(g.x*c-g.y*s)-kg.y)),so=normalize(vec3(-.72,.3,-.62));
  if(cameraPosition.y<0.){ // von unten: helles Netz, gegen die Ferne dunkel
   float e=1.-abs(no(w*.9+g*3.+t*.25)-no(w*1.05-g*2.-t*.2))*2.6,li=pow(clamp(e,0.,1.),5.)*(1.-smoothstep(10.,110.,a)),st=clamp(-v.y,0.,1.);
@@ -364,7 +379,7 @@ void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=co
  float w2=clamp(sch,0.,.95);col=mix(col,vec3(.96,.99,.98),w2);al=max(al,w2);
  float fe=smoothstep(120.,900.,a);col=mix(col,dun,fe*.8);
  // Schatten des Boots auf dem Wasser
- float bs=(1.-smoothstep(.55,1.15,length((vB.xz+vec2(.35,.45))/vec2(3.3,1.3))));col*=1.-bs*.5*(1.-w2);al=max(al,bs*.5);al=mix(al,1.,max(fe*.7,smoothstep(500.,1300.,a)));gl_FragColor=vec4(col,al);}`});
+ float bs=(1.-smoothstep(.55,1.15,length((vB.xz+vec2(.35-uBo.y,.45))/vec2(uBo.x*1.1,uBo.z+.37))));col*=1.-bs*.5*(1.-w2);al=max(al,bs*.5);al=mix(al,1.,max(fe*.7,smoothstep(500.,1300.,a)));gl_FragColor=vec4(col,al);}`});
 // Land: Wiesen, Wald, Fels und Schnee nach Höhe und Steilheit, Licht von Südwesten, gegen die Ferne im Dunst. w Ort, h Höhe über dem See, N Richtung der Fläche (Nord, oben, Ost)
 // Lage der Luftbilder [E, N, Breite, Höhe]: unten links wie das Gelände, Grösse aus gewaesser.js
 const NB=[GN?.E0||0,GN?.N0||0,...SEE.bild[0]],FB=[GF?.E0||0,GF?.N0||0,...SEE.bild[1]];
@@ -448,6 +463,7 @@ void main(){vec3 c=vC;if(vA>0.){float n=no(vQ.xz*.9+vQ.y*vec2(.7,-.5))*.6+no(vQ.
  const nah=satz(DZ,1600,laub),fern=satz(DZ,1600,new THREE.IcosahedronGeometry(.5,0).translate(0,.45,0));for(const m of nah){weit.add(m);m.layers.enable(1)}for(const m of fern)fernG.add(m);const c=document.createElement('canvas');c.width=c.height=2*DR/10;return{nah,fern,x:c.getContext('2d',{willReadFrequently:true})}}
 function dorfSetz(e0,n0){if(!LU.tN.value||!fernG||lahm>1)return;if(!dorf)dorf=dorfBau();if(dLen&&Math.hypot(e0-dE,n0-dNo)<250)return dorfOrt();dLen=1;dE=e0;dNo=n0;
  const W=2*DR/10,x=dorf.x;x.fillStyle='#246';x.fillRect(0,0,W,W);{const t=LU.tN.value,l=-(e0-DR-NB[0])/10,o=-(NB[1]+NB[3]-n0-DR)/10;if(t.kopf){x.save();x.translate(l,o+t.image.height);x.scale(1,-1);x.drawImage(t.image,0,0);x.restore()}else x.drawImage(t.image,l,o)}const b=x.getImageData(0,0,W,W).data,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P=new THREE.Vector3(),G=new THREE.Vector3(),C=new THREE.Color();
+ // Graue Felsen sind keine Häuser: wo es steiler als rund 35 % ist, baut niemand (Annahme)
  // Zufall hängt am Ort, damit die Bäume beim Neurechnen stehen bleiben
  const zu=(a,c,k)=>{const s=Math.sin(a*12.9898+c*78.233+k*37.719)*43758.5453;return s-Math.floor(s)},art=(i,j)=>{if(i<0||j<0||i>=W||j>=W)return 0;const k=(j*W+i)*4,r=b[k],g=b[k+1],u=b[k+2],l=.3*r+.59*g+.11*u,s=Math.max(r,g,u)-Math.min(r,g,u);return u>r+7&&l<75?0:l<66?1:s<26&&l>78?2:0};
  const liste=[[],[]],hs=[[],[]];for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const t=art(i,j);if(!t)continue;const E=Math.floor((e0-DR)/10)+i,N=Math.floor((n0+DR)/10)-j,dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),f=r>DN?1:0;
@@ -455,7 +471,7 @@ function dorfSetz(e0,n0){if(!LU.tN.value||!fernG||lahm>1)return;if(!dorf)dorf=do
   else if(!(E%2)&&!(N%2)){let q=0;for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)if(art(i+a,j+c)===2)q++;if(q>4&&zu(E,N,9)<.55)hs[f].push([E,N,dx*dx+dn*dn])}}
  for(const f of[0,1]){const ms=f?dorf.fern:dorf.nah,z=[0,0,0],setz=(m,k,e,n,y,g,h,d,w,far)=>{P.set(f?n-ON:n-n0,y,f?e-OE:e-e0);M.compose(P,Q.setFromAxisAngle(Y,w),G.set(g,h,d));m.setMatrixAt(k,M);m.setColorAt(k,far)};
   liste[f].sort((a,b)=>a[2]-b[2]);const platz=DZ*1.7,schritt=Math.max(1,liste[f].length/platz);for(let q=0;q<liste[f].length;q+=schritt){const [E,N]=liste[f][Math.floor(q)],e=E*10+zu(E,N,1)*10-5,n=N*10+zu(E,N,2)*10-5;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1.2)continue;const ta=zu(E,N,3)<.25+Math.min(.55,y/900)?1:0,m=ms[ta];if(z[ta]>=DZ)continue;const br=(f?17:10)*(.8+zu(E,N,4)*.6),ho=(ta?24:15)*(.7+zu(E,N,5)*.6),hell=.8+zu(E,N,6)*.45;C.setRGB(ta?.14*hell:.24*hell,ta?.25*hell:.35*hell,ta?.12*hell:.12*hell);setz(m,z[ta]++,e,n,y-1.5,ta?br*1.7:br,ho,ta?br*1.7:br,zu(E,N,7)*6.3,C)}
-  hs[f].sort((a,b)=>a[2]-b[2]);for(const [E,N] of hs[f]){if(z[2]>=1600)break;const e=E*10+zu(E,N,1)*6,n=N*10+zu(E,N,2)*6;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1||y>500)continue;const v=zu(E,N,3);C.setRGB(...(v<.5?[.42,.25,.18]:v<.8?[.34,.29,.26]:[.38,.38,.39]));setz(ms[2],z[2]++,e,n,y-1,11+zu(E,N,4)*7,10+zu(E,N,5)*6,10+zu(E,N,6)*4,zu(Math.floor(E/20),Math.floor(N/20),7)*3.1,C)}
+  hs[f].sort((a,b)=>a[2]-b[2]);for(const [E,N] of hs[f]){if(z[2]>=1600)break;const e=E*10+zu(E,N,1)*6,n=N*10+zu(E,N,2)*6;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1||y>500||Math.hypot(landH(e+60,n)-landH(e-60,n),landH(e,n+60)-landH(e,n-60))>42)continue;const v=zu(E,N,3);C.setRGB(...(v<.5?[.42,.25,.18]:v<.8?[.34,.29,.26]:[.38,.38,.39]));setz(ms[2],z[2]++,e,n,y-1,11+zu(E,N,4)*7,10+zu(E,N,5)*6,10+zu(E,N,6)*4,zu(Math.floor(E/20),Math.floor(N/20),7)*3.1,C)}
   ms.forEach((m,i)=>{m.count=z[i];m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true})}
  dorfOrt()}
 function dorfOrt(){for(const m of dorf.nah)m.position.set(dNo-wNo,0,dE-wE)}
@@ -588,7 +604,7 @@ function draw3(){
   setLine(l.dr,[p,[p[0],-l.bot,p[2]]]);
   if(l.k!=null){setLine(l.ln,[p,V(l.a[0],QO,Math.min(l.a[1],l.bot))]);return}
   const q=l.ball?reelR:l.r,n=q.pts.length,out=[],f=l.z>0?l.zs/l.z:1;for(let i=0;i<LN-1;i++){const s=q.pts[Math.round(i*(n-1)/(LN-2))];out.push(V(l.b-s[0],l.o,(l.z-s[1])*f))}
-  const tip=l.ball?[-QX,1,QO]:[-l.x0,R.h,R.o];
+  const tip=l.ball?[-QX,QY,QO]:[-l.x0,R.h,R.o];
    if(R?.br){const a=V(l.bb,l.o,0),v=V(l.bb-1,l.o,0),y=playing?Math.sin(performance.now()/420+l.i*1.7)*.05:0;a[1]=.04+y;out.push(a);l.br.position.set(...a);l.br.rotation.y=-Math.atan2(v[2]-a[2],v[0]-a[0])-(Math.sign(R.o)||1)*.35;setLine(l.tw,[a,tip]);l.tw.material.opacity=sel&&sel!==l?.55:1}else out.push(tip);setLine(l.ln,out);
   if(l.ld){const s=q.pts[Math.min(n-1,Math.round(cfg.rods[l.i].gap/(q.pts[1]?q.pts[1][2]:1)))];l.ld.position.set(...V(l.b-s[0],l.o,(l.z-s[1])*f))}
   l.ln.material.opacity=sel&&sel!==l?.55:1})}
@@ -604,7 +620,7 @@ const folg=()=>ART==='h'?hlb:sel; // «Köder folgen» zeigt beim Hegenen die He
 function setView(k){if(k==='rund')return rundAn();rund=false;view=k;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(k==='lure'&&!sel&&ART!=='h')pick(lures.find(l=>l.on)||lures[0]);const v=ART==='h'&&VWH[k]||VW[k];if(!orb)return;
  if(v[1]){const f=clamp(1.2/(stage.clientWidth/stage.clientHeight||1),1,k==='all'?2.1:1.6),t=new THREE.Vector3(...v[2]);orb.target.copy(t);cam.position.set(...v[1]);
   // Boot: so weit weg, dass auch hochkant das ganze Boot ins Bild passt (3,9 m links und rechts der Mitte, Wunsch des Besitzers)
-  const g=k==='boot'?Math.max(1,3.9/Math.tan(Math.atan(Math.tan(cam.fov*Math.PI/360)*(stage.clientWidth/stage.clientHeight||1)))/cam.position.distanceTo(t)):k==='vor'?1:f;cam.position.sub(t).multiplyScalar(g).add(t)}
+  const g=k==='boot'?Math.max(BL/5.8,Math.max(3.9,BL-1.9)/Math.tan(Math.atan(Math.tan(cam.fov*Math.PI/360)*(stage.clientWidth/stage.clientHeight||1)))/cam.position.distanceTo(t)):k==='vor'?1:f;cam.position.sub(t).multiplyScalar(g).add(t)}
  // Köder folgen: 7 m hinter dem Köder, Blick über ihn zum Boot. Tiefe Köder leicht von unten, damit das Boot im Bild bleibt
  else if(folg()?.p){const sel=folg(),[x,y,z]=sel.p,d=Math.hypot(x,z)||1,w=Math.min(Math.atan2(-y,d)/2,.45);orb.target.set(x,y,z);cam.position.set(x+x/d*7,Math.max(y+.3-7*Math.tan(w),.4-(sel.bot||99)),z+z/d*7)}}
 $('views').onclick=e=>{if('c'in e.target.dataset)return parent.postMessage({app:'greenape',k:'cockpit'},'*');if(e.target.dataset.v)setView(e.target.dataset.v)};
@@ -804,7 +820,7 @@ function rechne(dt){if(cfg.mode==='gps')fahrGps(dt);
 function tick(now){const dt=Math.min(.1,(now-tl)/1000);tl=now;schon(dt);if(LU.uL.value>0&&LU.uL.value<1)LU.uL.value=Math.min(1,LU.uL.value+dt*1.2);
  rechne(dt);
  boat.position.y=playing?Math.sin(now/900)*.025:0;boat.rotation.x=playing?Math.sin(now/1300)*.018:0;
- {const g=boat.userData.fahne.geometry.attributes.position,vB=steht()?0:vNow,s=.35+Math.min(1,vB/6)*.65;if(playing&&vB)boat.userData.prop.rotation.x-=dt*(4+vNow*4);for(let i=0;i<g.count;i++){const x=-g.getX(i);g.setZ(i,Math.sin(x*17-now*.0065*(.6+s))*.05*Math.min(1,x*5)*(1.25-s*.4))}g.needsUpdate=true;boat.userData.fahne.geometry.computeVertexNormals()}
+ {const fa=boat.userData.fahne,g=fa?.geometry.attributes.position,vB=steht()?0:vNow,s=.35+Math.min(1,vB/6)*.65;if(playing&&vB)for(const p of boat.userData.prop||[])p.rotation.x-=dt*(4+vNow*4);if(fa){for(let i=0;i<g.count;i++){const x=-g.getX(i);g.setZ(i,Math.sin(x*17-now*.0065*(.6+s))*.05*Math.min(1,x*5)*(1.25-s*.4))}g.needsUpdate=true;fa.geometry.computeVertexNormals()}}
  drawFloor();draw3();hegZeig(dt);fische(dt);if(orb){if(view==='lure'&&folg()?.p){const t=new THREE.Vector3(...folg().p).sub(orb.target);orb.target.add(t);cam.position.add(t)}if(kino||rund)kinoFahrt(dt);else orb.update();{const up=cam.position.y>0,d=cam.position.distanceTo(orb.target);wU.uA.value=up?clamp(.92-(d-12)/40,.26,.88):.25;if(playing)wU.uT.value=(wU.uT.value+dt)%3600;wU.uV.value=steht()?0:clamp(vNow/3.5,0,1.3);const K=V(30,0,0);wU.uK.value=clamp(K[2]/900,-.02,.02)}bild();labels()}
  if(now-tv>220){tv=now;vals();side()}if(now-tm>700){tm=now;drawMap()}
 }
@@ -848,7 +864,7 @@ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.app!==
  if(m.k==='rund')rundAn();if(m.k==='voll')vollAn(!!m.an,true);
  if(m.k==='messung')messHol(m.b||null);
  if(m.k==='art')artAuf(m);
- if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);
+ if(m.k==='crew'&&Array.isArray(m.f))crewAuf(m.f);if(m.k==='boot')bootAuf(m.mo);
  if(m.k==='ort')wennAmSee();if(m.k==='crewgps')fernOrt(m.o);if(m.k==='ruhe')kwRuhe();if(m.k==='kino')kinoAn(!!m.an);if(m.k==='kol')kolAn(!!m.an);if(m.k==='ton'){cfg.ton=!!m.an;save();globals()}
  const pl=m.k==='pick'&&(m.i<8?cfg.rods[m.i]&&lures[m.i]:lures.find(l=>l.k===m.i-8));if(pl){pick(pl,true);if(m.ziel){vollAn(false);estAn(false);griff(true);$('r'+m.i).scrollIntoView({block:'start'})}}});
 // Ist eine andere Seite offen, wird nur gerechnet (4-mal pro Sekunde) und nichts gezeichnet, sonst bremst das unsichtbare 3D-Bild die ganze App
@@ -866,9 +882,9 @@ if(warm)aufwaermen();
 const loop=n=>{requestAnimationFrame(loop);if(!nullG&&!warm&&!gl?.getContext().isContextLost())try{tick(n)}catch(e){if(!simF++)console.warn('3D',e.message)}else if(n-tl>=250){const dt=Math.min(.5,(n-tl)/1000);tl=n;rechne(dt/2);rechne(dt/2);if(warm)vals()}};
 if(!window.__still)requestAnimationFrame(loop);
 // Das Boot für die Seite Crew: nur Formen und Farben, die Hülle baut es in ihrem eigenen 3D-Bild nach. Ruten sind immer alle dabei
-function bootTeile(){const T=[],inv=new THREE.Matrix4(),x=o=>{if(o===rodG||o===hegG)return;if(o.isMesh&&o.visible){const g=o.geometry,m=o.material,a=n=>g.attributes[n]?Array.from(g.attributes[n].array):null;T.push({p:a('position'),n:a('normal'),c:a('color'),u:a('uv'),i:g.index?Array.from(g.index.array):null,w:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).elements.slice(),f:m.color.getHex(),fv:m.vertexColors,r:m.roughness,me:m.metalness,t:m.transparent,o:m.opacity,s:m.side,bild:m.map?.image||null,hell:!!m.isMeshBasicMaterial})}o.children.forEach(x)};
- boat.updateMatrixWorld(true);inv.copy(boat.matrixWorld).invert();x(boat);return{T,ruten:cfg.rods.map((r,i)=>[[-.7-(i>>1)*.45,.7,.85*(Math.sign(r.o)||1)],[-tipX(i),r.h,r.o]]),rolle:[[-QX,.88,-.7],[-QX,1,QO]]}}
-window.__sim={HEG,FISCHE,koeder:koederAuf,get steht(){return steht()},get v(){return S},lv95,bootTeile,tick,setView,cfg,lures,crewG,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
+function bootTeile(){const T=[],inv=new THREE.Matrix4(),x=o=>{if(o===rodG||o===hegG||!o.visible)return;if(o.isMesh&&o.visible){const g=o.geometry,m=o.material,a=n=>g.attributes[n]?Array.from(g.attributes[n].array):null;T.push({p:a('position'),n:a('normal'),c:a('color'),u:a('uv'),i:g.index?Array.from(g.index.array):null,w:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).elements.slice(),f:m.color.getHex(),fv:m.vertexColors,r:m.roughness,me:m.metalness,t:m.transparent,o:m.opacity,s:m.side,bild:m.map?.image||null,hell:!!m.isMeshBasicMaterial})}o.children.forEach(x)};
+ boat.updateMatrixWorld(true);inv.copy(boat.matrixWorld).invert();x(boat);const[y,z]=rolFuss();return{T,L:BL,mo:bootMo,ruten:cfg.rods.map((r,i)=>[rutFuss(i,Math.sign(r.o)||1),[-tipX(i),r.h,r.o]]),rolle:[[-QX,y+.22,z+.1],[-QX,QY,QO]]}}
+window.__sim={HEG,FISCHE,koeder:koederAuf,get steht(){return steht()},get v(){return S},lv95,bootTeile,bootAuf,get bootSoll(){return bootSoll},tick,setView,cfg,lures,crewG,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
 }
 </script>
 </body></html>

@@ -5,7 +5,9 @@
 // Aabach-Delta bei Schmerikon: Ecke aussen beim Pfahl aus dem Luftbild, verglichen mit dem Plan der Gemeinde Schmerikon (Medienmitteilung vom 22. Mai 2026)
 // w: Pfähle ab 2680000/1220000
 // f: Schongebiet Linthkanalmündung, von Hand übertragen aus der Skizze im Anhang II der Ausführungsbestimmungen (LS 923.721), darum ungefähr
-window.ZONEN={w:[33615,11209],z:[
+// v: Frauenwinkel, privates Fischrecht, von Hand übertragen aus der Karte im Merkblatt «Fischereiverbote» des Kantons Schwyz (sz.ch, geholt am 1. Januar 2027), darum ungefähr
+window.ZONEN={w:[33615,11209],t:{v:'Frauenwinkel, privates Fischrecht: Hier darf man auch mit Patent nicht fischen, Grenze ungefähr'},z:[
+['v',2699761,1229367,176,752,2613,865,54,81,1143,-237,136,-177,-321,-475,22,149,-22,99,49,121,95,142,-41,19,-81,-89,-204,-16,-259,-286,-231,24,-150,-91,-158,-224,-19,-260,-68,-321,-81,-182,-381,24,-449,107,-368,-23,-163,-176,-136,-14,-163,68,-245,43,-272,-21,-272,74,-68,79],
 ['p',2704350,1230830,-50,-1,-50,2,-2,56,2,44,47,1,54,-1,0,-56],
 ['b',2686578,1240457,-51,-37,-75,101,61,37,43,-66,-4,-6,12,-17,1,-1],
 ['b',2683010,1246227,15,-7,28,-19,-11,-22,-17,2,-21,-1,-17,0,-15,4,-7,10,4,-3,9,9,-18,16,-3,3,6,6,-9,8,8,9,14,-13,6,7,2,-3,18,-15],
