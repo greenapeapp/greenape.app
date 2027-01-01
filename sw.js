@@ -1,6 +1,6 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2027-01-01-2';
+const VERSION = '2027-01-01-3';
 const CACHE = 'greenape-app-' + VERSION;
 // Seen ausser dem Zürichsee (Ordner seen) kommen erst beim ersten Öffnen in diesen Speicher. Nummer erhöhen, sobald sich eine Datei darin ändert
 const SEEN = 'greenape-seen-1';
