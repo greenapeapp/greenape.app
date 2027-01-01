@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="bilder/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
-<style>
+<link rel="stylesheet" href="/antippen.css"><style>
 :root{color-scheme:light;--bg:#f3f6f4;--ink:#0d1a16;--dim:#4b5b56;--line:#c3cfca;--go:#4dff7c;--gt:#0b7430;--nacht:#070909}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:60px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -31,7 +31,7 @@ header a{color:inherit;text-decoration:none;font-weight:500;padding:10px 0}heade
 header .logo{display:flex;align-items:center;gap:10px;font-size:25px;padding:0}header .logo,.spr,header .cta{flex:none}header .logo img{width:44px;height:44px;border-radius:10px}
 header nav{display:flex;gap:clamp(12px,1.7vw,22px)}header .cta{min-height:44px;font-size:21px;padding:0 18px;color:#031a09}header :focus-visible,.held :focus-visible,.dunkel :focus-visible{outline-color:#fff}
 .held{position:relative;overflow:hidden;height:min(calc(100svh - 60px),820px);min-height:600px;background:#4f97c6}
-.held>img{position:absolute;left:0;bottom:0;width:126%;max-width:none;height:100%;object-fit:cover;object-position:50% 60%}
+.held .tb{position:absolute;left:0;bottom:0;width:126%;max-width:none;height:100%;object-fit:cover;object-position:50% 60%}.held video.tb{opacity:0;transition:opacity 1s}.held video.an{opacity:1}.held .pau{position:absolute;right:max(5vw,18px);bottom:38px;z-index:2;width:44px;height:44px;border:0;border-radius:6px;background:rgba(3,26,34,.6);color:#fff;cursor:pointer}.held .pau svg{width:18px;height:18px;fill:currentColor;vertical-align:middle}
 .held::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,26,34,.82),rgba(3,26,34,.5) 38%,transparent 62%)}
 .held>div{position:relative;z-index:1;height:100%;max-width:1200px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:22px;align-items:flex-start;color:#fff}
 .held{padding-inline:max(5vw,18px)}.held h1{font-size:clamp(50px,7vw,92px);max-width:9.5em}.held p{max-width:29em;font-size:20px;line-height:1.45}.held small{font-size:15px;max-width:34em}
@@ -68,9 +68,9 @@ footer{background:var(--nacht);color:#a3b0af;font-size:14px;padding:32px max(5vw
 .men{display:none;flex:none;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:inherit;cursor:pointer}.men svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.men .x,.men[aria-expanded=true] .s{display:none}.men[aria-expanded=true] .x{display:block}
 @media(max-width:1180px){.spr .akt{display:flex}.spr>div{display:none;position:absolute;top:52px;left:0;flex-direction:column;padding:6px;border-radius:6px;background:#12181a;box-shadow:0 12px 30px rgba(0,0,0,.5)}.spr.auf>div{display:flex}.spr>div button{min-width:58px;justify-content:center}}
 @media(max-width:480px){.held .cta{min-height:50px;padding:0 16px;font-size:22px}.held small{text-shadow:0 1px 6px rgba(3,26,34,.9)}.held h1{font-size:46px}header{gap:8px}header .logo{gap:7px;font-size:21px}header .logo img{width:36px;height:36px}header .cta{display:none;font-size:19px;padding:0 14px}.tief header .cta{display:inline-flex}.tief header .logo{font-size:0;gap:0}.spr .akt{padding:0 7px;min-height:38px}}
-[hidden]{display:none!important}
+[hidden]{display:none!important}html:not([lang^=de]) .wis{display:none}
 @media(max-width:860px){header{padding:8px 14px}header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;max-height:calc(100dvh - 60px);overflow:auto;padding:4px 18px 16px;background:var(--nacht);box-shadow:0 18px 30px rgba(0,0,0,.45)}header nav.auf{display:flex}header nav .nl{padding:14px 2px;border-top:1px solid #263034;font-size:20px}header nav .nl:first-child{border:0}.men{display:grid}.paar,.fragen{grid-template-columns:minmax(0,1fr)}.paar.um>:first-child{order:0}.drei{grid-template-columns:minmax(0,1fr);gap:24px}.drei li{display:grid;grid-template-columns:56px 1fr;gap:0 14px}.drei .num{grid-row:span 2}.vid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.vid figure:first-child{grid-row:auto}.vid figure:first-child :is(.platz,video){height:auto;min-height:0;aspect-ratio:16/10}.vid figcaption{height:auto}.seen{grid-template-columns:minmax(0,1fr)}.seen li{font-size:27px;padding:13px 0}
-.held{min-height:720px}.held>img{width:100%;height:calc(100% + 190px);bottom:-190px;object-position:56% 50%}.held::after{background:linear-gradient(rgba(3,26,34,.78),rgba(3,26,34,.45) 50%,transparent 68%)}.held>div{justify-content:flex-start;padding-top:36px;gap:16px}.held p{font-size:18px}}
+.held{min-height:720px}.held .tb{width:100%;height:calc(100% + 190px);bottom:-190px;object-position:56% 50%}.held::after{background:linear-gradient(rgba(3,26,34,.78),rgba(3,26,34,.45) 50%,transparent 68%)}.held>div{justify-content:flex-start;padding-top:36px;gap:16px}.held p{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -80,7 +80,7 @@ footer{background:var(--nacht);color:#a3b0af;font-size:14px;padding:32px max(5vw
 <nav aria-label="Seite" id="nav"><a class="nl" href="#funktionen">Funktionen</a><a class="nl" href="#koeder">Köder</a><a class="nl" href="#crew">Crew</a><a class="nl" href="#videos">Videos</a><a class="nl" href="#seen">Seen</a><a class="nl" href="#fragen">Fragen</a></nav><a class="cta" data-app>App öffnen</a><button class="men" id="men" aria-expanded="false" aria-controls="nav" aria-label="Menü"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="s" d="M4 7h20M4 14h20M4 21h20"/><path class="x" d="M6 6l16 16M22 6L6 22"/></svg></button></header>
 
 <main id="oben">
-<section class="held"><img src="bilder/see.jpg" alt="3D-Simulator der App: Fischerboot mit drei Leuten, Ruten und Brettchen auf dem See"><div>
+<section class="held"><picture><source media="(max-width:860px)" srcset="bilder/titel-hoch.webp"><img class="tb" id="tb" src="bilder/titel-breit.webp" alt="3D-Simulator der App: Fischerboot mit drei Leuten, Ruten und Brettchen auf dem See" fetchpriority="high"></picture><div>
 <h1><span class="vor">Die Fischer-App mit KI</span>Welcher Köder,<br>wie tief,<br>wie schnell?</h1>
 <p>greenape.app macht dir Vorschläge, passend zu See, Wetter und Jahreszeit. Sie lernt aus deinen Fängen und aus denen aller, die mitmachen.</p>
 <div class="kn"><a class="cta" data-app>App öffnen</a><a class="cta zwei" href="#funktionen">Was sie kann</a></div>
@@ -88,7 +88,7 @@ footer{background:var(--nacht);color:#a3b0af;font-size:14px;padding:32px max(5vw
 
 <section class="band" id="funktionen"><div class="in paar"><div><h2>Ein Blick, und du weisst, was zu tun ist</h2>
 <p>Wähle Schleppen, Hegenen oder Werfen und deinen Zielfisch. Siehst du Fische auf dem Echolot, tippst du die Tiefe an. Die App sagt dir, welcher Köder wohin gehört.</p>
-<ul><li>Köder, Blei, Schnur und Tempo für jede Rute</li><li>Wetter, Wind und Wassertemperatur sind eingerechnet</li><li>Bei jedem Tipp steht, worauf er beruht</li></ul></div><div class="bild"><img src="bilder/szene-dashboard.jpg" alt="Dashboard der App mit dem Boot und den Ködern auf ihrer Tiefe" loading="lazy"></div></div></section>
+<ul><li>Köder, Blei, Schnur und Tempo für jede Rute</li><li>Wetter, Wind und Wassertemperatur sind eingerechnet</li><li>Bei jedem Tipp steht, worauf er beruht</li></ul></div><div class="szene nt"><div class="tel"><p class="tk" id="tk"></p><div id="dash"><div class="was" id="dw"></div><div class="karte" id="dk" aria-live="polite"></div></div></div><small class="q">© swisstopo</small></div></div></section>
 
 <section class="band dunkel wasser" id="gemeinsam"><div class="in paar"><div><h2>Alle fangen, alle lernen dazu</h2>
 <p>Viele Fischer sehen mehr als einer. Die App rechnet die Fänge und Bisse aller zusammen, die mitmachen, und macht daraus bessere Vorschläge für jeden. Auch wenn du neu bist und noch nichts eingetragen hast.</p>
@@ -102,7 +102,7 @@ footer{background:var(--nacht);color:#a3b0af;font-size:14px;padding:32px max(5vw
 <section class="band dunkel" id="simulator"><div class="in"><div class="paar oben"><div><h2>Alle Köder auf einen Blick, in 3D</h2>
 <p>Der Simulator zeigt dein Boot von hinten, von der Seite oder unter Wasser. Du siehst jede Schnur, jedes Brettchen und jeden Köder, und bei jedem steht, wie tief er ungefähr läuft.</p></div>
 <ul><li>Tempo, Schnur oder Blei ändern und sofort sehen, was passiert</li><li>Köder, die dem Grund zu nahe kommen, fallen gleich auf</li><li>Auf dem See fährt das Boot im Bild mit deinem GPS mit</li></ul></div>
-<figure class="weit"><img src="bilder/simulator.jpg" alt="Simulator unter Wasser von hinten: Boot, Brettchen, Schnüre und Köder mit ihren Tiefen" loading="lazy"><figcaption>1 bis 6 sind die Ruten, T1 bis T5 hängen an der Tiefseerolle.</figcaption></figure></div></section>
+<figure class="weit"><div id="sim3"><img src="bilder/simulator.jpg" alt="Simulator unter Wasser von hinten: Boot, Brettchen, Schnüre und Köder mit ihren Tiefen" loading="lazy"></div><figcaption>1 bis 6 sind die Ruten, T1 bis T5 hängen an der Tiefseerolle.</figcaption></figure></div></section>
 
 <section class="band" id="koeder"><div class="in paar um"><div><h2>Deine Köderbox, von der KI nachgebaut</h2>
 <p>Alle deine Köder an einem Ort, sortiert in Boxen wie zu Hause. Und du musst sie nicht einzeln abtippen.</p>
@@ -149,7 +149,7 @@ footer{background:var(--nacht);color:#a3b0af;font-size:14px;padding:32px max(5vw
 
 <section class="band ende"><div class="in"><h2>Schau sie dir an</h2><p>Ein Tipp genügt. Als Gast schaust du dich mit Beispieldaten um, ganz ohne Konto.</p><div class="kn"><a class="cta" data-app>App öffnen</a><button class="cta zwei" id="teilen">Weiterschicken</button></div><p id="tm" role="status" style="margin:14px 0 0"></p></div></section>
 </main>
-<footer><div class="in"><p>greenape.app ist ein Projekt des Vereins greenape. Alle Angaben ohne Gewähr, nicht zum Navigieren.</p><p>Karten, Tiefen und Gelände © swisstopo. Ein Teil der Sperrzonen © OpenStreetMap-Mitwirkende. Wetter: Open-Meteo.</p><p class="spl nt"><a href="/" lang="de">Deutsch</a><a href="/fr/" lang="fr">Français</a><a href="/it/" lang="it">Italiano</a><a href="/en/" lang="en">English</a><a href="/sv/" lang="sv">Svenska</a></p><p id="kontakt" hidden>Kontakt: <a></a></p></div></footer>
+<footer><div class="in"><p>greenape.app ist ein Projekt des Vereins greenape. Alle Angaben ohne Gewähr, nicht zum Navigieren.</p><p>Karten, Tiefen und Gelände © swisstopo. Ein Teil der Sperrzonen © OpenStreetMap-Mitwirkende. Wetter: Open-Meteo.</p><p class="spl nt wis"><a href="/schleppfischen/">Schleppfischen</a><a href="/wobbler-lauftiefe/">Lauftiefe berechnen</a><a href="/fischer-app/">Fischer-App</a></p><p class="spl nt"><a href="/" lang="de">Deutsch</a><a href="/fr/" lang="fr">Français</a><a href="/it/" lang="it">Italiano</a><a href="/en/" lang="en">English</a><a href="/sv/" lang="sv">Svenska</a></p><p id="kontakt" hidden>Kontakt: <a></a></p></div></footer>
 <script src="sprachen.js"></script>
 <script>{
 // ===== Hier anpassen =====
@@ -201,4 +201,5 @@ window.sprFehlt=()=>[...fehlt];
 // Reihenfolge: Link (?l=fr), Seite einer Sprache (/fr/), letzte Wahl, Sprache des Geräts, sonst Deutsch. Suchmaschinen bekommen auf / immer Deutsch
 {let m=null;try{m=localStorage.getItem('greenape-sprache')}catch(e){}sprache([new URLSearchParams(location.search).get('l'),P!=='de'&&P,m,.../bot|crawl|spider|lighthouse/i.test(navigator.userAgent)?[]:navigator.languages.map(l=>l.slice(0,2).toLowerCase())].find(s=>SP.includes(s))||'de')}
 }</script>
+<script src="/themen.js"></script>
 </body></html>
