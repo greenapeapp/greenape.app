@@ -13,7 +13,7 @@ Anleitung für eine KI (Claude, ChatGPT, Gemini oder eine andere). Ziel: aus Fot
    - Nur im Chat: Kannst du Code ausführen, dann prüfe, ob das JSON gültig ist, und zeichne Umriss und Augen als Bild über das Foto. Sonst jeden Wert nochmals mit Foto und Beschreibung vergleichen. Sag der Person, dass du das fertige 3D-Bild nicht sehen konntest. Sie kann dir ein Bildschirmfoto aus der App schicken, dann besserst du nach und gibst die ganze Datei nochmals.
 7. Abgeben: als Datei `koeder-NAME.json` zum Herunterladen, sonst als einen einzigen Codeblock. Immer vollständig, nie mit `…` oder Kommentaren abkürzen. Bei vielen Ködern mehrere Dateien mit je 2 bis 4 Ködern, jede für sich vollständig, lieber gründlich als alle auf einmal. Dazu eine kurze Liste der Angaben, Geschätztes markiert.
 
-Keine Fotos, Shop-Bilder, Markennamen oder Logos in die Datei. Nichts auf GitHub hochladen. Ein gutes Vorbild sind die zwei Köder in `koeder-beispiel.json` (https://greenapeapp.github.io/greenape.app/koeder-beispiel.json). Ihre Werte nicht übernehmen, sondern den echten Köder abmessen.
+Keine Fotos, Shop-Bilder, Markennamen oder Logos in die Datei. Nichts auf GitHub hochladen. Ein gutes Vorbild sind die zwei Köder in `koeder-beispiel.json` (https://greenape.app/start/koeder-beispiel.json). Ihre Werte nicht übernehmen, sondern den echten Köder abmessen.
 
 ## Masse
 - Der Körper ist immer 100 lang: `x` = 0 an der Nase, 100 am Körperende. Was hinten anhängt, hat x über 100, was vorne vorsteht, x unter 0.
