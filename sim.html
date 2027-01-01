@@ -100,7 +100,7 @@ html:has(body.kino){overflow:hidden}body.kino #stage{position:fixed;inset:0;heig
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','seetiefen.js','gelaende.js','ufer.js')</script><script src="gelaende-fern.js"></script>
+<script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','seetiefen.js','gelaende.js','ufer.js',...(SEE.ufer?['umgebung.js']:[]))</script><script src="gelaende-fern.js"></script>
 <script src="nativ.js"></script><script src="figuren.js"></script><script src="boot3d.js"></script>
 <script>
 {
@@ -128,9 +128,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const HE='#9be15d'; // eine Farbe für alle Schnüre und Köder
 const PLAN={v:3,turn:0,margin:1,vor:60,ton:true,kol:true,mode:'route',off:'tief',ver:8,src:'map',man:35,x:1,
  rods:[
- {n:'Nays TRN 190',pos:'Vorne links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-2.3,br:1,bl:15,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
- {n:'Strike Pro Hecht-Dekor',pos:'Vorne rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:2.3,br:1,bl:15,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
- {n:'X-Rap Otus 17',pos:'Mitte links',lo:2,hi:4,L:30,lead:8,gap:1.75,d:.25,o:-2.1,br:1,bl:10,h:1.4,t:0,kD:.9,kV:.007,w:0,len:.17},
+ {n:'TRN 190',pos:'Vorne links',lo:0,hi:2,L:27,lead:0,gap:1.75,d:.25,o:-2.3,br:1,bl:15,h:1.4,t:0,kD:.9,kV:.083,w:0,len:.19},
+ {n:'Wobbler Hecht-Dekor',pos:'Vorne rechts',lo:0,hi:3,L:27,lead:0,gap:1.75,d:.25,o:2.3,br:1,bl:15,h:1.4,t:0,kD:.8,kV:.098,w:0,len:.18},
+ {n:'Otus 17',pos:'Mitte links',lo:2,hi:4,L:30,lead:8,gap:1.75,d:.25,o:-2.1,br:1,bl:10,h:1.4,t:0,kD:.9,kV:.007,w:0,len:.17},
  {n:'Silber-Wobbler',pos:'Mitte rechts',lo:1,hi:3,L:30,lead:0,gap:1.75,d:.25,o:2.1,br:1,bl:10,h:1.4,t:0,kD:.5,kV:.08,w:0,len:.12},
  {n:'Perlmutt-Spange',pos:'Hinten links',lo:3,hi:5,L:32,lead:20,gap:1.75,d:.25,o:-1.9,br:1,bl:5,h:1.4,t:1,kD:.4,kV:0,w:.12,len:.1},
  {n:'Silber-blau Curltail',pos:'Hinten rechts',lo:4,hi:6,L:35,lead:25,gap:1.75,d:.25,o:1.9,br:1,bl:5,h:1.4,t:0,kD:.5,kV:0,w:.15,len:.15}
@@ -343,8 +343,10 @@ function drawRods(){rodG.clear();if(ART==='h')return;const seg=(a,b,r)=>{const A
 // Wasseroberfläche und Seegrund
 // Wasser: eine Fläche, Wellen entstehen nur im Shader (Neigung der Oberfläche, keine echte Höhe). Spiegelt den Himmel, Sonnenglanz, Kielwelle und Schaum am Rumpf.
 // uA = Deckkraft, damit die Köder von oben sichtbar bleiben. Die Glanz-Sonne steht den Ansichten gegenüber, unabhängig vom Licht aufs Boot
-const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()},uBo:{value:new THREE.Vector3(3,0,.93)}},LU={tN:{value:null},tF:{value:null},uL:{value:0}};const SU={tS:{value:null},uS:{value:0},uSp:{value:0},uR:{value:new THREE.Vector2(1,1)}};Object.assign(wU,LU,SU); // LU: Luftbilder nah und fern, uL blendet sie ein
+const wU={uP:null,uH:null,uT:{value:0},uA:{value:.3},uV:{value:0},uK:{value:0},uB:{value:new THREE.Vector2()},uBo:{value:new THREE.Vector3(3,0,.93)}},LU={tN:{value:null},tF:{value:null},uL:{value:0},tU:{value:null},tM:{value:null},uU:{value:0}};const SU={tS:{value:null},uS:{value:0},uSp:{value:0},uR:{value:new THREE.Vector2(1,1)}};Object.assign(wU,LU,SU); // LU: Luftbilder nah und fern, uL blendet sie ein
 const FERN=!!(GN&&GF);
+// Echte Umgebung (Wunsch des Besitzers vom 1.1.2027, zuerst beim Greifensee): Gebäude, Wald und Hecken aus umgebung.js, dazu ein Luftbild vom Ufer mit 2,5 m pro Bildpunkt. Ohne die Dateien gilt die Schätzung nach dem Luftbild
+const UMG=(()=>{const q=window.UMGEBUNG;if(!SEE.ufer||!q)return null;try{const a=s=>fflate.inflateSync(Uint8Array.from(atob(s),c=>c.charCodeAt(0))),b=a(q.h),z=q.z,h=[];for(let i=0;i<z;i++)h.push([q.E0+b[i]+b[z+i]*256,q.N0+b[2*z+i]+b[3*z+i]*256,b[4*z+i],b[5*z+i],b[6*z+i]]);return{E0:q.E0,N0:q.N0,nx:q.nx,h,w:a(q.w)}}catch(e){console.warn('Umgebung',e.message);return null}})();
 const RAUSCH=`float ha(vec2 p){p=mod(p,251.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}`;
 const wasser=fern=>new THREE.ShaderMaterial({uniforms:wU,transparent:true,side:2,depthWrite:false,vertexShader:'varying vec3 vB;void main(){vec4 p=modelMatrix*vec4(position,1.);vB=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec3 vB;uniform vec3 uBo;uniform vec2 uP,uB,uR;uniform sampler2D tS;uniform float uH,uT,uA,uV,uK,uS;
@@ -383,16 +385,19 @@ void main(){vec3 v=cameraPosition-vB;float a=length(v);v/=a;float s=sin(uH),c=co
 // Land: Wiesen, Wald, Fels und Schnee nach Höhe und Steilheit, Licht von Südwesten, gegen die Ferne im Dunst. w Ort, h Höhe über dem See, N Richtung der Fläche (Nord, oben, Ost)
 // Lage der Luftbilder [E, N, Breite, Höhe]: unten links wie das Gelände, Grösse aus gewaesser.js
 const NB=[GN?.E0||0,GN?.N0||0,...SEE.bild[0]],FB=[GF?.E0||0,GF?.N0||0,...SEE.bild[1]];
-const LAND=`uniform sampler2D tN,tF;uniform float uL;
+const UB=UMG?SEE.ufer:null,UM=UMG?UMG.nx*10:0;
+const LAND=`uniform sampler2D tN,tF${UB?',tU,tM':''};uniform float uL${UB?',uU':''};
 vec3 dunst(vec3 c,float a,float h){float f=1.-exp(-a/19000.*mix(1.25,.6,smoothstep(0.,1400.,h)));return mix(c,mix(vec3(.60,.74,.85),vec3(.78,.87,.91),f),f);}
 // Luftbild auf dem Gelände: nah 10 m, fern 25 m pro Bildpunkt. In der Nähe kommt feine Struktur dazu, weil das Bild dort zu grob ist
 vec3 luft(vec2 w,float h,vec3 N,float a){vec2 u=(w+vec2(${(OE-NB[0]).toFixed(1)},${(ON-NB[1]).toFixed(1)}))/vec2(${NB[2].toFixed(1)},${NB[3].toFixed(1)}),r=min(u,1.-u)*vec2(${NB[2].toFixed(1)},${NB[3].toFixed(1)});
  vec3 c=mix(texture2D(tF,(w+vec2(${(OE-FB[0]).toFixed(1)},${(ON-FB[1]).toFixed(1)}))/vec2(${FB[2].toFixed(1)},${FB[3].toFixed(1)})).rgb,texture2D(tN,u).rgb,smoothstep(0.,400.,min(r.x,r.y)));
+ ${UB?`float wm=0.,wi=0.;if(uU>0.){vec2 q=(w+vec2(${(OE-UB[0]).toFixed(1)},${(ON-UB[1]).toFixed(1)}))/vec2(${UB[2].toFixed(1)},${UB[3].toFixed(1)}),k=min(q,1.-q)*vec2(${UB[2].toFixed(1)},${UB[3].toFixed(1)});c=mix(c,texture2D(tU,q).rgb,smoothstep(0.,300.,min(k.x,k.y))*uU);
+  q=(w+vec2(${(OE-UMG.E0).toFixed(1)},${(ON-UMG.N0).toFixed(1)}))/${UM.toFixed(1)};k=min(q,1.-q);wi=step(0.,min(k.x,k.y))*uU;wm=smoothstep(.3,.7,texture2D(tM,q).r);}`:''}
  float l=dot(c,vec3(.3,.59,.11)),gruen=smoothstep(.0,.06,c.g-max(c.r,c.b)),wald=(1.-smoothstep(.16,.30,l)),nah=1.-smoothstep(500.,2600.,a);
  // Seewasser am Ufer des Bildes zu Schilf
  c=mix(c,vec3(.34,.36,.20),(1.-smoothstep(1.5,5.,h))*smoothstep(-.03,.02,c.b-c.r)*(1.-smoothstep(.2,.45,l)));
  // Wald ist auf den Bildern teils kahl und braun: einheitlich grün, die Helligkeit bleibt
- wald*=smoothstep(1.5,5.,h)*(1.-smoothstep(1300.,1600.,h))*(1.-smoothstep(.02,.07,c.b-c.r));c=mix(c,mix(vec3(.10,.165,.075),vec3(.155,.185,.07),no(w*.006))*(.45+l*3.2),wald*.85);
+ wald*=smoothstep(1.5,5.,h)*(1.-smoothstep(1300.,1600.,h))*(1.-smoothstep(.02,.07,c.b-c.r));${UB?'wald=mix(wald,wm,wi);':''}c=mix(c,mix(vec3(.10,.165,.075),vec3(.155,.185,.07),no(w*.006))*(.45+l*3.2),wald*.85);
  float f=(no(w*.09)-.5)*.5+(no(w*.31+3.)-.5)*.35+(no(w*1.1+7.)-.5)*.2*(1.-smoothstep(200.,900.,a));c*=1.+f*nah*(.35+wald*1.1);
  c=pow(max(c,0.),vec3(.80))*1.12;l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.18)*mix(vec3(1.),vec3(1.03,1.02,.90),gruen);
  float st=1.-N.y;c=mix(c,vec3(.95,.97,1.),smoothstep(1500.,2000.,h+no(w*.004)*350.-st*700.)*.9);
@@ -466,12 +471,18 @@ function dorfSetz(e0,n0){if(!LU.tN.value||!fernG||lahm>1)return;if(!dorf)dorf=do
  // Graue Felsen sind keine Häuser: wo es steiler als rund 35 % ist, baut niemand (Annahme)
  // Zufall hängt am Ort, damit die Bäume beim Neurechnen stehen bleiben
  const zu=(a,c,k)=>{const s=Math.sin(a*12.9898+c*78.233+k*37.719)*43758.5453;return s-Math.floor(s)},art=(i,j)=>{if(i<0||j<0||i>=W||j>=W)return 0;const k=(j*W+i)*4,r=b[k],g=b[k+1],u=b[k+2],l=.3*r+.59*g+.11*u,s=Math.max(r,g,u)-Math.min(r,g,u);return u>r+7&&l<75?0:l<66?1:s<26&&l>78?2:0};
- const liste=[[],[]],hs=[[],[]];for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const t=art(i,j);if(!t)continue;const E=Math.floor((e0-DR)/10)+i,N=Math.floor((n0+DR)/10)-j,dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),f=r>DN?1:0;
+ const liste=[[],[]],hs=[[],[]];
+ // Echte Umgebung: am Waldrand und nahe beim Boot jeder Baum, tiefer im Wald und weiter weg weniger. Gebäude mit wirklicher Lage, Grösse und Richtung
+ const U=UMG,um=(E,N)=>{const x=E-U.E0/10,y=N-U.N0/10;return x<0||y<0||x>=U.nx||y>=U.nx?-1:U.w[y*U.nx+x]};
+ if(U){for(const h of U.h){const dx=h[0]-e0,dn=h[1]-n0,r=Math.max(Math.abs(dx),Math.abs(dn));if(r<DR)hs[r>DN?1:0].push([h[0],h[1],dx*dx+dn*dn,h[2],h[3],h[4]])}
+  for(let N=Math.ceil((n0-DR)/10);N<(n0+DR)/10;N++)for(let E=Math.ceil((e0-DR)/10);E<(e0+DR)/10;E++){const t=um(E,N);if(t<1)continue;const dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),d=Math.hypot(dx,dn),rand=t===2||um(E-1,N)<1||um(E+1,N)<1||um(E,N-1)<1||um(E,N+1)<1;if(zu(E,N,8)<(rand?1:d<500?.8:d<1100?.35:.14))liste[r>DN?1:0].push([E,N,dx*dx+dn*dn])}}
+ else for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){const t=art(i,j);if(!t)continue;const E=Math.floor((e0-DR)/10)+i,N=Math.floor((n0+DR)/10)-j,dx=E*10-e0,dn=N*10-n0,r=Math.max(Math.abs(dx),Math.abs(dn)),f=r>DN?1:0;
   if(t===1){if(f&&(E%2||N%2))continue;if(art(i-1,j)===1||art(i+1,j)===1||art(i,j-1)===1||art(i,j+1)===1)liste[f].push([E,N,dx*dx+dn*dn])}
   else if(!(E%2)&&!(N%2)){let q=0;for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)if(art(i+a,j+c)===2)q++;if(q>4&&zu(E,N,9)<.55)hs[f].push([E,N,dx*dx+dn*dn])}}
  for(const f of[0,1]){const ms=f?dorf.fern:dorf.nah,z=[0,0,0],setz=(m,k,e,n,y,g,h,d,w,far)=>{P.set(f?n-ON:n-n0,y,f?e-OE:e-e0);M.compose(P,Q.setFromAxisAngle(Y,w),G.set(g,h,d));m.setMatrixAt(k,M);m.setColorAt(k,far)};
   liste[f].sort((a,b)=>a[2]-b[2]);const platz=DZ*1.7,schritt=Math.max(1,liste[f].length/platz);for(let q=0;q<liste[f].length;q+=schritt){const [E,N]=liste[f][Math.floor(q)],e=E*10+zu(E,N,1)*10-5,n=N*10+zu(E,N,2)*10-5;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1.2)continue;const ta=zu(E,N,3)<.25+Math.min(.55,y/900)?1:0,m=ms[ta];if(z[ta]>=DZ)continue;const br=(f?17:10)*(.8+zu(E,N,4)*.6),ho=(ta?24:15)*(.7+zu(E,N,5)*.6),hell=.8+zu(E,N,6)*.45;C.setRGB(ta?.14*hell:.24*hell,ta?.25*hell:.35*hell,ta?.12*hell:.12*hell);setz(m,z[ta]++,e,n,y-1.5,ta?br*1.7:br,ho,ta?br*1.7:br,zu(E,N,7)*6.3,C)}
-  hs[f].sort((a,b)=>a[2]-b[2]);for(const [E,N] of hs[f]){if(z[2]>=1600)break;const e=E*10+zu(E,N,1)*6,n=N*10+zu(E,N,2)*6;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1||y>500||Math.hypot(landH(e+60,n)-landH(e-60,n),landH(e,n+60)-landH(e,n-60))>42)continue;const v=zu(E,N,3);C.setRGB(...(v<.5?[.42,.25,.18]:v<.8?[.34,.29,.26]:[.38,.38,.39]));setz(ms[2],z[2]++,e,n,y-1,11+zu(E,N,4)*7,10+zu(E,N,5)*6,10+zu(E,N,6)*4,zu(Math.floor(E/20),Math.floor(N/20),7)*3.1,C)}
+  hs[f].sort((a,b)=>a[2]-b[2]);if(U)for(const [e,n,,l,b,a] of hs[f]){if(z[2]>=1600)break;const y=Math.max(1,landH(e,n)),v=zu(e,n,3),g=l*b,ho=g<70?4.5:g<280?9+zu(e,n,5)*3:g<700?10:9;if(mapDepth(e,n)>3)continue;C.setRGB(...(v<.5?[.42,.25,.18]:v<.8?[.34,.29,.26]:[.38,.38,.39]));setz(ms[2],z[2]++,e,n,y-.6,Math.max(4,l),ho,Math.max(4,b),(a-90)*Math.PI/180,C)}
+  else for(const [E,N] of hs[f]){if(z[2]>=1600)break;const e=E*10+zu(E,N,1)*6,n=N*10+zu(E,N,2)*6;if(mapDepth(e,n)>0)continue;const y=landH(e,n);if(y<1||y>500||Math.hypot(landH(e+60,n)-landH(e-60,n),landH(e,n+60)-landH(e,n-60))>42)continue;const v=zu(E,N,3);C.setRGB(...(v<.5?[.42,.25,.18]:v<.8?[.34,.29,.26]:[.38,.38,.39]));setz(ms[2],z[2]++,e,n,y-1,11+zu(E,N,4)*7,10+zu(E,N,5)*6,10+zu(E,N,6)*4,zu(Math.floor(E/20),Math.floor(N/20),7)*3.1,C)}
   ms.forEach((m,i)=>{m.count=z[i];m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true})}
  dorfOrt()}
 function dorfOrt(){for(const m of dorf.nah)m.position.set(dNo-wNo,0,dE-wE)}
@@ -492,9 +503,9 @@ let fernG=null,fernS=null,fernK=null,fernW=null;if(FERN&&gl){fernS=new THREE.Sce
    vec2 q=vec2(r.x*s+r.z*c,r.x*c-r.z*s)/(y+.16)*1.15+uT*.002;float d=wolke(q),l=clamp(.62+(d-wolke(q+vec2(-.16,-.14)))*3.2,0.,1.),m=smoothstep(.50,.66,d)*smoothstep(.015,.13,y);
    k=mix(k,mix(vec3(.66,.73,.80),vec3(1.,.995,.97),l),m*.92);gl_FragColor=vec4(k,1.);}`}));hi.renderOrder=-1;hi.frustumCulled=false;fernS.add(hi);gl.autoClear=false;
  // Luftbilder erst nach dem ersten Bild laden, bis dahin gilt die gemalte Landschaft
- let da=0;const fert=(t,u)=>{t.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());u.value=t;gl.initTexture(t);if(++da===2)LU.uL.value=warm?1:.001},alt=(f,u)=>new THREE.TextureLoader().load(f,t=>fert(t,u),undefined,()=>{da-=9;console.warn('Luftbild fehlt',f)});
+ let da=0;const fert=(t,u)=>{t.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());u.value=t;gl.initTexture(t);if(u===LU.tU)LU.uU.value=1;zahl()},zahl=()=>{if(++da===(UB?3:2))LU.uL.value=warm?1:.001},alt=(f,u)=>new THREE.TextureLoader().load(f,t=>fert(t,u),undefined,()=>{if(u===LU.tU)zahl();else da-=9;console.warn('Luftbild fehlt',f)});
  // Chrome packt die Bilder im Hintergrund aus, sonst steht die App dabei still. Sie liegen dann auf dem Kopf (kopf), das weiss dorfSetz()
- const lad=async(f,u)=>{if(!/Chrome\//.test(navigator.userAgent)||!window.createImageBitmap)return alt(f,u);let b;try{b=await createImageBitmap(await(await fetch(f)).blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return alt(f,u)}const t=new THREE.Texture(b);t.flipY=false;t.kopf=true;t.needsUpdate=true;fert(t,u)};setTimeout(()=>{lad(SEE.pfad+'gelaende-nah.jpg',LU.tN);lad('gelaende-fern.jpg',LU.tF)},50)}
+ const lad=async(f,u)=>{if(!/Chrome\//.test(navigator.userAgent)||!window.createImageBitmap)return alt(f,u);let b;try{b=await createImageBitmap(await(await fetch(f)).blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return alt(f,u)}const t=new THREE.Texture(b);t.flipY=false;t.kopf=true;t.needsUpdate=true;fert(t,u)};setTimeout(()=>{lad(SEE.pfad+'gelaende-nah.jpg',LU.tN);lad('gelaende-fern.jpg',LU.tF);if(UB){const t=LU.tM.value=new THREE.DataTexture(UMG.w.map(x=>x===1?255:0),UMG.nx,UMG.nx,THREE.LuminanceFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;lad(SEE.pfad+'gelaende-ufer.jpg',LU.tU)}},50)}
 // Spiegelbild: Landschaft und Himmel mit gespiegelter Kamera, das Boot selber auf den Kopf gestellt (sonst stimmen Vorder- und Rückseiten nicht). Kleiner gerechnet, auf dem Handy nur jedes zweite Bild
 const SPM=new THREE.Matrix4().makeScale(1,-1,1),spA=new THREE.PerspectiveCamera(),spB=new THREE.PerspectiveCamera(),HANDY=matchMedia('(pointer:coarse)').matches;let spT=null,spN=0;spB.layers.set(1);spA.matrixAutoUpdate=spB.matrixAutoUpdate=false;
 function spiegeln(){const an=lahm<1&&!!fernW&&cam.position.y>0&&cam.position.y<150;SU.uS.value=an?1:0;gl.getDrawingBufferSize(SU.uR.value);if(!an||HANDY&&spT&&spN++%2)return;
@@ -883,7 +894,7 @@ const loop=n=>{requestAnimationFrame(loop);if(!nullG&&!warm&&!gl?.getContext().i
 if(!window.__still)requestAnimationFrame(loop);
 // Das Boot für die Seite Crew: nur Formen und Farben, die Hülle baut es in ihrem eigenen 3D-Bild nach. Ruten sind immer alle dabei
 function bootTeile(){const T=[],inv=new THREE.Matrix4(),x=o=>{if(o===rodG||o===hegG||!o.visible)return;if(o.isMesh&&o.visible){const g=o.geometry,m=o.material,a=n=>g.attributes[n]?Array.from(g.attributes[n].array):null;T.push({p:a('position'),n:a('normal'),c:a('color'),u:a('uv'),i:g.index?Array.from(g.index.array):null,w:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).elements.slice(),f:m.color.getHex(),fv:m.vertexColors,r:m.roughness,me:m.metalness,t:m.transparent,o:m.opacity,s:m.side,bild:m.map?.image||null,hell:!!m.isMeshBasicMaterial})}o.children.forEach(x)};
- boat.updateMatrixWorld(true);inv.copy(boat.matrixWorld).invert();x(boat);const[y,z]=rolFuss();return{T,L:BL,mo:bootMo,ruten:cfg.rods.map((r,i)=>[rutFuss(i,Math.sign(r.o)||1),[-tipX(i),r.h,r.o]]),rolle:[[-QX,y+.22,z+.1],[-QX,QY,QO]]}}
+ boat.updateMatrixWorld(true);inv.copy(boat.matrixWorld).invert();x(boat);const[y,z]=rolFuss(),u=bootB?.userData,mq=u&&BOOT3D.modell(bootMo),r=x=>u.reling(x),punkte=u?{...(mq?.motor&&{motor:[-3.05,r(0)[0]+.3,mq.motor.z||0]}),...(mq?.bugmotor&&{bug:[BL-2.83,r(BL)[0]+1.17-.35,mq.bugmotor.z??.2]}),steuer:[BL*.42-2.9,u.boden(BL*.42)+.95,0],rumpf:[BL*.6-2.9,r(BL*.6)[0]-.12,r(BL*.6)[1]]}:{motor:[-3.14,.9,0],bug:[2.95,1.02,.25],solar:[.78,1.45,0],steuer:[1.5,1.02,.68],rumpf:[-.9,.5,.93]};punkte.rolle=[-QX,QY,QO];return{punkte,T,L:BL,mo:bootMo,ruten:cfg.rods.map((r,i)=>[rutFuss(i,Math.sign(r.o)||1),[-tipX(i),r.h,r.o]]),rolle:[[-QX,y+.22,z+.1],[-QX,QY,QO]]}}
 window.__sim={HEG,FISCHE,koeder:koederAuf,get steht(){return steht()},get v(){return S},lv95,bootTeile,bootAuf,get bootSoll(){return bootSoll},tick,setView,cfg,lures,crewG,parse,tiles,depth:mapDepth,kollision,warner,adv:advance,compute,pick,get pos(){return pos},get orb(){return orb},gl,bild};
 }
 </script>

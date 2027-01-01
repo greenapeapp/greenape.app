@@ -1,11 +1,11 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2027-01-01-3';
+const VERSION = '2027-01-01-4';
 const CACHE = 'greenape-app-' + VERSION;
 // Seen ausser dem Zürichsee (Ordner seen) kommen erst beim ersten Öffnen in diesen Speicher. Nummer erhöhen, sobald sich eine Datei darin ändert
-const SEEN = 'greenape-seen-1';
+const SEEN = 'greenape-seen-2';
 
-const APP = ['index.html', 'neu.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'boot3d.js', 'BOOTDATEI.txt', 'boot-beispiel.json', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const APP = ['index.html', 'neu.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'boot3d.js', 'BOOTDATEI.txt', 'boot-beispiel.json', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'wissen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   // Titelbilder der Anleitungen, damit die Kacheln auch ohne Empfang nicht schwarz sind. Die Videos selber nie hier eintragen
   ...['film', 'dashboard', 'ki', 'simulator', 'karte', 'koeder', 'fang', 'crew', 'reservation', 'regeln', 'boot'].map(n => 'anleitungen/' + n + '.jpg')];
 const LIBS = [

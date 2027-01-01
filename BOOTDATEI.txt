@@ -4,7 +4,7 @@ Anleitung für eine KI (Claude, ChatGPT, Gemini oder eine andere). Ziel: aus Fot
 
 ## So gehst du vor
 1. Alle Bilder genau anschauen und kurz sagen, was du erkennst: Bootstyp, Motor, Aufbauten. Was angeschrieben ist, zuerst lesen (Hersteller, Modell, PS).
-2. Länge, Breite, Gewicht, Tank und Plätze im Internet suchen, wenn Hersteller und Modell bekannt sind. Fehlt dir etwas Wichtiges, darfst du einmal nachfragen: Länge, PS, Sitzplätze. Weiss die Person es nicht, schätzt du und trägst es in `geschaetzt` ein. Nie Geschätztes als sicher ausgeben.
+2. Hat die Person einen Link vom Hersteller angegeben, zuerst diese Seite öffnen: Masse, Motor, Ausstattung, Bilder und Pläne. Kannst du sie nicht öffnen, sag es und rate nicht. Bei Unterschieden gelten die Fotos der Person, auf der Seite ist oft eine andere Ausführung zu sehen. Länge, Breite, Gewicht, Tank und Plätze im Internet suchen, wenn Hersteller und Modell bekannt sind. Fehlt dir etwas Wichtiges, darfst du einmal nachfragen: Länge, PS, Sitzplätze. Weiss die Person es nicht, schätzt du und trägst es in `geschaetzt` ein. Nie Geschätztes als sicher ausgeben.
 3. Massstab festlegen: Die Länge ist bekannt oder geschätzt, alles andere misst du im Bild im Verhältnis dazu. Hilfen: Eine sitzende Person ist ab Sitz etwa 0.9 m hoch, eine stehende 1.75 m, die Haube eines Motors mit 6 PS etwa 0.45 m lang, mit 100 PS etwa 0.75 m.
 4. Rumpf von der Seite (Deck, Wasserlinie, Bug), dann von oben (Breite), dann Farben und Streifen. Was unter Wasser liegt, sieht man nicht: nach dem Bootstyp schätzen.
 5. Innen: Boden, Bänke, Steuerstand, Kabine. Dann Reling, Scheiben, Verdeck, Motor, Schrift, Fahne. Lieber die 15 wichtigsten Teile am richtigen Ort als 60 ungenaue.
