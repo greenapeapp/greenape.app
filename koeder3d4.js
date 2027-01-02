@@ -52,7 +52,8 @@ function lies(text){let d;const q=pruef(),{E,F}=q;if(typeof text!=='string'||tex
 /* ---------- Bauen ---------- */
 // Der geprüfte Text eines Modells liegt beim Köder in l.mo. Auch was von anderen Handys kommt, wird hier nochmals geprüft
 const FERTIG=new Map,summe=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return a.toString(36)+b.toString(36)};
-function kennung(mo){if(typeof mo!=='string'||!mo||mo.length>GR)return null;const d='datei:'+summe(mo);if(!FERTIG.has(d)){let m=null;try{const q=pruef(),o=q.obj(JSON.parse(mo),'modell',q.modellS);if(!q.E.length)m=o}catch(e){}FERTIG.set(d,m)}return FERTIG.get(d)?d:null}
+// Bis 2.1.2027 machte psRein in index.html bei Ködern von anderen aus " ein ”. Solche Modelle werden hier wieder lesbar
+function kennung(mo){if(typeof mo!=='string'||!mo||mo.length>GR)return null;if(!mo.includes('"'))mo=mo.replace(/”/g,'"');const d='datei:'+summe(mo);if(!FERTIG.has(d)){let m=null;try{const q=pruef(),o=q.obj(JSON.parse(mo),'modell',q.modellS);if(!q.E.length)m=o}catch(e){}FERTIG.set(d,m)}return FERTIG.get(d)?d:null}
 function baue(T,h,d3){const M=FERTIG.get(d3),H=M.haut,PO=M.popper,F={o:M.koerper.oben,u:M.koerper.unten,d:M.koerper.dick,saat:Math.round(H.saat||7),met:H.metall,holo:H.schiller,rau:H.matt??(H.weich?.34:.2),klar:H.klar,weich:H.weich,bs:H.relief??(H.weich?.009:.012),glueh:H.glueh,nf:H.nase,hf:H.hinten,end:H.hintenTief,maul:PO?.mund,lippe:PO?.lippe,maulTief:PO?.tief,schraeg:PO?.schraeg,
   augen:(M.augen||[]).map(a=>[a.x,a.t,a.r,a.farbe,a.rand,a.pupille,a.vor]),mal(P){for(const[n,A]of H.muster)MU[n][1](P,...A)}},
  s=(M.koerper.gross||2.4)/100,g=new T.Group(),K=koerper(T,h,d3,F,s,1.36),{X,Y}=K,V=(x,y,z=0)=>[X(x),Y(y),z*s];g.userData.seg=[];g.add(K.g);

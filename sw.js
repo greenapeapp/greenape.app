@@ -1,11 +1,13 @@
 // Offline-Speicher von greenape.app.
 // WICHTIG: VERSION bei jedem Hochladen ändern, sonst bekommen die Handys die neue App nicht.
-const VERSION = '2027-01-02-2';
+const VERSION = '2027-01-02-14';
 const CACHE = 'greenape-app-' + VERSION;
 // Seen ausser dem Zürichsee (Ordner seen) kommen erst beim ersten Öffnen in diesen Speicher. Nummer erhöhen, sobald sich eine Datei darin ändert
 const SEEN = 'greenape-seen-2';
+// Umrisse aller Seen Europas ohne Tiefen (Ordner europa), jede Kachel erst, wenn man sie braucht. Nummer erhöhen, sobald sie neu gebaut sind
+const EUROPA = 'greenape-europa-1';
 
-const APP = ['index.html', 'neu.html', 'umzug.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'boot3d.js', 'BOOTDATEI.txt', 'boot-beispiel.json', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'wissen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'umgebung.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const APP = ['index.html', 'sprache.js', 'sprachen/fr.js', 'sprachen/it.js', 'sprachen/en.js', 'sprachen/sv.js', 'neu.html', 'umzug.html', 'sim.html', 'karte.html', 'nativ.js', 'figuren.js', 'boot3d.js', 'BOOTDATEI.txt', 'boot-beispiel.json', 'gewaesser.js', 'ufer.js', 'tiefen.js', 'zonen.js', 'regeln.js', 'wissen.js', 'messung.js', 'seetiefen.js', 'koeder3d.js', 'koeder3d2.js', 'koeder3d3.js', 'koeder3d4.js', 'KOEDERDATEI.txt', 'koeder-beispiel.json', 'gelaende.js', 'umgebung.js', 'gelaende-fern.js', 'gelaende-nah.jpg', 'gelaende-fern.jpg', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   // Titelbilder der Anleitungen, damit die Kacheln auch ohne Empfang nicht schwarz sind. Die Videos selber nie hier eintragen
   ...['film', 'start', 'dashboard', 'ki', 'simulator', 'karte', 'koeder', 'fang', 'crew', 'crewneu', 'freunde', 'boote', 'boot', 'reservation', 'lernen', 'regeln'].map(n => 'anleitungen/' + n + '.jpg')];
 const LIBS = [
@@ -57,7 +59,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
 })()));
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if ((k.startsWith('greenape-app-') && k !== CACHE) || (k.startsWith('greenape-seen-') && k !== SEEN)) await caches.delete(k);
+  for (const k of await caches.keys()) if ((k.startsWith('greenape-app-') && k !== CACHE) || (k.startsWith('greenape-seen-') && k !== SEEN) || (k.startsWith('greenape-europa-') && k !== EUROPA)) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -97,8 +99,8 @@ self.addEventListener('fetch', e => {
   const own = url.origin === location.origin, font = FONT_HOSTS.includes(url.hostname);
   if (!own && !font && !LIBS.includes(url.href)) return;
   e.respondWith((async () => {
-    if (own && url.pathname.includes('/seen/')) {
-      const s = await caches.open(SEEN), da = await s.match(e.request, { ...ANY, ignoreSearch: true });
+    if (own && /\/(seen|europa)\//.test(url.pathname)) {
+      const s = await caches.open(url.pathname.includes('/europa/') ? EUROPA : SEEN), da = await s.match(e.request, { ...ANY, ignoreSearch: true });
       if (da) return da;
       const r = await fetch(e.request);
       if (r.status === 200) await s.put(url.origin + url.pathname, r.clone());

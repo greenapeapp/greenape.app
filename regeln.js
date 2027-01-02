@@ -2128,5 +2128,64 @@ const REGELN = [{
   ],
   quellen: [
     ['Regeln Rällsjön', 'Bjursås-Leksands FVO auf iFiske, 1. Januar 2027, Schwedisch', 'https://www.ifiske.se/sv/rule/1355']]
+}, {
+  id: 'storsjonforsa', name: 'Storsjön und Långsjön', stand: '2. Januar 2027', ab: '2025-07-31', jahr: 2025,
+  wo: 'Gelten für den Storsjön und Långsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Wer nicht in Gävleborg wohnt, muss alle Fische zurücksetzen. Das gilt auch für Touristen.',
+  arten: {
+    Zander: { m: 45, s: ['05-01', '05-31'], n: 1, x: 'Nur wer in Gävleborg wohnt, darf ihn behalten, und nur bis 70 cm.' },
+    Hecht: { m: 45, s: null, n: 1, x: 'Nur wer in Gävleborg wohnt, darf ihn behalten, und nur bis 80 cm.' },
+    Barsch: { m: 0, s: null, n: 0, x: 'Nur wer in Gävleborg wohnt, darf ihn behalten, und nur bis 35 cm.' }
+  },
+  nie: 'Besucher behalten keinen Fisch. Zander über 70 cm, Hecht über 80 cm und Barsch über 35 cm muss jeder zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Storsjön und Långsjön', qf: 'Regeln Storsjön und Långsjön auf iFiske, 31. Juli 2025',
+  heute: [[null, 'Alle Fische zurücksetzen', 'Gilt für alle, die nicht in Gävleborg wohnen. Regeln Forsa FVOF'],
+    [['05-01', '05-31'], 'Zander im Mai geschont', 'Jeder Zander muss zurück. Regeln Forsa FVOF', '']],
+  teile: [
+    ['Schleppen', 'Forsa FVOF, 31. Juli 2025', [
+      'Der Verein empfiehlt den Storsjön zum Schleppen auf Hecht und Zander.',
+      'Eine Höchstzahl an Ruten steht nicht in den Regeln. Im Zweifel beim Verein fragen.']],
+    ['Besondere Stellen', 'Forsa FVOF, 31. Juli 2025', [
+      'Vor der Bucht Matnäsviken im Långsjön liegt eine grosse Untiefe.',
+      'Zwischen Näsviken und der Brücke in Ölsund müssen Forelle und Äsche immer zurück.',
+      'Unterhalb der Brücke in Ölsund gelten andere Regeln.']],
+    ['Immer dabei', 'Forsa FVOF, 31. Juli 2025', [
+      'Die Karte ist persönlich. Ein Ausweis gehört dazu.',
+      'Netze, Legangeln und Hechtfallen sind verboten.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Storsjön und Långsjön', 'Forsa FVOF auf iFiske, 31. Juli 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1505']]
+}, {
+  id: 'storsjonforsa', name: 'Storsjön und Långsjön', stand: '2. Januar 2027', ab: '2025-07-31', jahr: 2025,
+  wo: 'Gelten für den Storsjön und Långsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Wer nicht in Gävleborg wohnt, muss alle Fische zurücksetzen. Das gilt auch für Touristen.',
+  arten: {
+    Zander: { m: 45, s: ['05-01', '05-31'], n: 1, x: 'Nur wer in Gävleborg wohnt, darf ihn behalten, und nur bis 70 cm.' },
+    Hecht: { m: 45, s: null, n: 1, x: 'Nur wer in Gävleborg wohnt, darf ihn behalten, und nur bis 80 cm.' },
+    Barsch: { m: 0, s: null, n: 0, x: 'Nur wer in Gävleborg wohnt, darf ihn behalten, und nur bis 35 cm.' }
+  },
+  nie: 'Besucher behalten keinen Fisch. Zander über 70 cm, Hecht über 80 cm und Barsch über 35 cm muss jeder zurücksetzen. Forelle und Äsche müssen immer zurück.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Storsjön und Långsjön', qf: 'Regeln Storsjön und Långsjön auf iFiske, 31. Juli 2025',
+  heute: [[null, 'Alle Fische zurücksetzen', 'Gilt für alle, die nicht in Gävleborg wohnen. Regeln Forsa FVOF'],
+    [['05-01', '05-31'], 'Zander im Mai geschont', 'Jeder Zander muss zurück. Regeln Forsa FVOF', '']],
+  teile: [
+    ['Schleppen', 'Forsa FVOF, 31. Juli 2025', [
+      'Der Verein empfiehlt den Storsjön zum Schleppen auf Hecht und Zander.',
+      'Eine Höchstzahl an Ruten steht nicht in den Regeln. Im Zweifel beim Verein fragen.']],
+    ['Besondere Stellen', 'Forsa FVOF, 31. Juli 2025', [
+      'Vor der Bucht Matnäsviken im Långsjön liegt eine grosse Untiefe.',
+      'Unterhalb der Brücke in Ölsund gelten andere Regeln.',
+      'Ein kleiner Bootshafen mit Rampe liegt am Nordende des Långsjön in Sörforsa.']],
+    ['Immer dabei', 'Forsa FVOF, 31. Juli 2025', [
+      'Die Karte ist persönlich. Ein Ausweis gehört dazu.',
+      'Kinder und Jugendliche bis 15 Jahre fischen gratis.',
+      'Netze, Legangeln und Hechtfallen sind verboten.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Storsjön und Långsjön', 'Forsa FVOF auf iFiske, 31. Juli 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1505']]
 }
 ];
