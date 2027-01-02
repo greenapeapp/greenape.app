@@ -1090,5 +1090,211 @@ const REGELN = [{
     ['Fischereiverordnung', 'Das gilt rechtlich, Kanton Glarus VI E/31/3, Stand 15. Januar 2019', 'https://gl.lexwork.naz.ch/de/dta/VI-E.31.3.pdf'],
     ['Schifffahrtsgesetz', 'Kanton Glarus VII D/4/1', 'https://gl.lexwork.naz.ch/de/dta/VII-D.4.1.pdf'],
     ['Höchstgeschwindigkeit', 'Kanton Glarus VII D/4/2', 'https://gl.lexwork.naz.ch/de/dta/VII-D.4.2.pdf']]
+}, {
+  id: 'mueritz', name: 'Müritz', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für die Müritz mit der Angelkarte der Müritzfischer (Fischerei Müritz-Plau).',
+  hin: 'Das Ostufer der Müritz ist Nationalpark: 500 m vom Ufer weg bleiben, zwischen Waren und Boek.',
+  arten: {
+    Hecht: { m: 60, s: null, n: 2, x: 'Über 90 cm muss er zurück.' }, Forelle: { m: 35, s: ['10-01', '02-28'], n: 0 }, Barsch: { m: 17, s: null, n: 15 },
+    Felchen: { m: 30, s: ['10-01', '12-31'], n: 10, x: 'Hier heisst er Grosse Maräne.' }, Zander: { m: 55, s: ['04-01', '06-01'], n: 2 }
+  },
+  nie: 'Hecht nur von 60 bis 90 cm behalten. Hecht, Zander, Aal und Karpfen: zusammen höchstens 2 pro Tag. Kleine und Grosse Maräne (Felchen): zusammen 10. Aal ab 55 cm, Wels ab 70 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Angelregeln 2026', qf: 'Angelregeln 2026 der Müritzfischer, Binnenfischereiverordnung § 4 und 5',
+  heute: [[null, 'Beim Schleppen nur 1 Rute mit 1 Köder pro Person', 'Mit der Zusatzerlaubnis der Müritzfischer 2 Ruten mehr. Angelregeln 2026'],
+    [['04-01', '06-01'], 'Kleine Müritz: keine Kunstköder bis 1. Juni', 'Südlich vom Leuchtfeuer Zielow. Angelregeln 2026, Punkt 6', 'In der Kleinen Müritz sind Kunstköder jetzt erlaubt, Schleppen nie']],
+  teile: [
+    ['Schleppen', 'Angelregeln 2026, Schlepp- und Driftangeln', [
+      'Pro Person höchstens 1 Rute mit 1 Köder.',
+      'Mit der Zusatzerlaubnis «Drift- und Schleppangeln» der Müritzfischer sind 2 weitere Ruten erlaubt.',
+      'Ohne Zusatzerlaubnis: Die Rute bleibt im Rutenhalter, aktiv auswerfen ist verboten. Ist das Boot über 7 m lang, gilt das nicht.',
+      'Nur mit der Jahreskarte des Landesanglerverbands darf man nicht schleppen, sondern nur vom verankerten Boot angeln.']],
+    ['Wo Schleppen oder Fahren verboten ist', 'Angelregeln 2026, Punkte 2, 4, 5 und 6, Naturschutzgebietsbefahrensverordnung § 2 Absatz 6', [
+      'Kleine Müritz, südlich vom Leuchtfeuer Zielow: Schleppen ist das ganze Jahr verboten. Auf der Karte eingezeichnet, Grenze ungefähr.',
+      'Müritzarm, Thürensee, Tralower See und Langer Ort: ebenfalls verboten.',
+      'Naturschutzgebiete «Grosser Schwerin mit Steinhorn» (Westteil, mit der Bucht Zähnerlank) und «Müritzsteilufer bei Rechlin»: Fahren mit dem Boot ist verboten. Auf der Karte eingezeichnet, Grenze ungefähr.',
+      'Wünnow bei Röbel: vom 15. Februar bis 15. Juli ist jedes Angeln verboten. Nicht eingezeichnet.',
+      'Strassenbrücke Vipperow: 200 m Abstand.',
+      'Stadthafen Röbel: vom 1. März bis 31. Oktober kein Raubfischangeln bei den Schiffsanlegern.']],
+    ['Nationalpark am Ostufer', 'Verordnung Müritz-Nationalpark § 2 und 6', [
+      'Die Grenze liegt 500 m vom Ufer entfernt, von Boek bis Waren.',
+      'Motorboote und Angeln sind dort verboten, ausser an freigegebenen Stellen.',
+      'Auf der Karte eingezeichnet. Im Zweifel gelten die Tonnen auf dem Wasser.']],
+    ['Haken und Köder', 'Angelregeln 2026, Allgemein', [
+      'Höchstens 3 Haken pro Kunstköder.',
+      'Köder ab 14 cm: Widerhaken andrücken oder Haken ohne Widerhaken.',
+      'Köderfische nur aus diesem Gewässer.']],
+    ['In der Nacht', 'Angelregeln 2026, Allgemein', [
+      'Von 1 Stunde nach Sonnenuntergang bis 1 Stunde vor Sonnenaufgang nur vom Ufer oder vom verankerten Boot. Also nicht schleppen.']],
+    ['Gefangene Fische', 'Angelregeln 2026, Allgemein', [
+      'Zu klein oder in der Schonzeit: sofort und schonend zurücksetzen.',
+      'Nur für den eigenen Gebrauch, kein Verkauf.']],
+    ['Immer dabei', 'Broschüre Touristenfischereischein, Landesamt LALLF, Mai 2026', [
+      'Fischereischein und Angelkarte, jede Person ab 14 Jahren.',
+      'Ohne Prüfung gibt es den zeitlich befristeten Touristenfischereischein.',
+      'Die Regeln für Boote auf der Müritz haben wir nicht geprüft. Frage beim Hafen oder beim Vermieter.']]
+  ],
+  quellen: [
+    ['Angelregeln 2026', 'Fischerei Müritz-Plau GmbH', 'https://www.mueritzfischer.de/wp-content/uploads/2025/11/Angelregeln2026.pdf'],
+    ['Binnenfischereiverordnung', 'Mecklenburg-Vorpommern, Arbeitskopie Stand 2011', 'https://www.lallf.de/fileadmin/media/PDF/fischer/3_Gesetze/MV_2005_BiFO_kdf2011.pdf'],
+    ['Verordnung Müritz-Nationalpark', 'Grenze und Verbote', 'https://www.gesetze-im-internet.de/natpm_ritzv/__6.html'],
+    ['Naturschutzgebietsbefahrensverordnung', 'Gesperrte Wasserflächen, § 2 Absatz 6', 'https://www.gesetze-im-internet.de/nsgbefv/__2.html'],
+    ['Touristenfischereischein', 'Broschüre vom Mai 2026, Deutsch und Englisch', 'https://www.lallf.de/fileadmin/media/PDF/fischer/9_sonstiges/Broschuere-zbFS-MV_20260526.pdf']]
+}, {
+  id: 'vaenern', name: 'Vänern', stand: '2. Januar 2027', ab: '2026-06-12', jahr: 2026,
+  wo: 'Gelten für den Vänern in Schweden, für das Angeln auf öffentlichem Wasser.',
+  hin: 'Auf dem Vänern nur mehr als 300 m vom Ufer und von Inseln schleppen, näher ist meist privates Wasser.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 }, Forelle: { m: 60, s: null, n: 3, x: 'Nur mit abgeschnittener Fettflosse.' }, Barsch: { m: 0, s: null, n: 0 }, Zander: { m: 45, s: null, n: 0 }
+  },
+  nie: 'Lachs: ab 60 cm. Lachs und Forelle zusammen höchstens 3 pro Tag und Person, und nur Fische mit abgeschnittener Fettflosse. Alle anderen sofort zurücksetzen. Aal ist verboten.',
+  zeit: null, rolle: false, bach: null, qs: 'FIFS 2004:37', qf: 'FIFS 2004:37, Kapitel 2, § 15, 17 und 23, Broschüre der Länsstyrelsen',
+  heute: [[null, 'Lachs und Forelle: nur mit abgeschnittener Fettflosse', 'Die anderen sofort ins Wasser zurück. FIFS 2004:37, Kapitel 2, § 17'],
+    [null, 'Höchstens 10 Köder pro Boot', 'Beim Schleppen auf öffentlichem Wasser. FIFS 2004:37, Kapitel 2, § 10'],
+    [['05-20', '09-15'], 'Vor dem Klarälven: kein Schleppen bis 15. September', 'FIFS 2004:37, Kapitel 2, § 18', 'Vor dem Klarälven ist jetzt keine Schonzeit'],
+    [['08-15', '10-31'], 'Mariestadsfjärden: kein Schleppen bis 31. Oktober', 'FIFS 2004:37, Kapitel 2, § 18', null],
+    [['04-25', '05-25'], 'Zandergebiete: kein Schleppen bis 25. Mai', '14 Buchten, FIFS 2004:37, Kapitel 2, § 19', null]],
+  teile: [
+    ['Schleppen', 'FIFS 2004:37, Kapitel 2, § 10, und Broschüre der Länsstyrelsen', [
+      'Höchstens 10 Köder pro Boot, für alle zusammen.',
+      'Auf der gleichen Fahrt darf man keine Netze leeren.',
+      'Privates Wasser: meist bis 300 m vom Festland und von Inseln ab 100 m Länge, bei flachem Wasser weiter. Dort sind nur Methoden erlaubt, für die es kein Boot braucht. Schleppen also nur mit Erlaubnis.',
+      '100 m Abstand zu festen Netzen und Fischzuchten.']],
+    ['Lachs und Forelle', 'FIFS 2004:37, Kapitel 2, § 15, 17 und 23', [
+      'Nur Fische aus der Zucht behalten. Ihnen fehlt die Fettflosse, die kleine Flosse zwischen Rückenflosse und Schwanz.',
+      'Hat der Fisch eine Fettflosse, sofort zurücksetzen.',
+      'Ab 60 cm, zusammen höchstens 3 pro Tag und Person.']],
+    ['Schongebiete', 'FIFS 2004:37, Kapitel 2, § 18, 18 a und 19', [
+      'Vor dem Gullspångsälven: Fischen vom Boot ist das ganze Jahr verboten. Auf der Karte eingezeichnet.',
+      'Vor dem Klarälven bei Karlstad: vom 20. Mai bis 15. September nicht vom Boot. Nicht eingezeichnet.',
+      'Mariestadsfjärden, vor der Tidan: vom 15. August bis 31. Oktober nicht vom Boot. Nicht eingezeichnet.',
+      '14 Zandergebiete in den Buchten: vom 25. April bis 25. Mai nicht vom Boot. Nicht eingezeichnet, Karte im Original.']],
+    ['Gefangene Fische', 'FIFS 2004:37, Kapitel 2, § 15 bis 17', [
+      'Zu klein: sofort ins Wasser zurück.',
+      'Fische mit Mindestmass nicht zerteilt an Land bringen.']],
+    ['Immer dabei', 'Broschüre der Länsstyrelsen, Oktober 2021', [
+      'Auch wer nicht in Schweden wohnt, darf mit der Rute fischen.',
+      'In Naturreservaten und Vogelschutzgebieten gelten weitere Verbote. Sie sind nicht eingezeichnet.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['FIFS 2004:37', 'Das gilt rechtlich, Havs- och vattenmyndigheten, Stand 12. Juni 2026, Schwedisch', 'https://www.havochvatten.se/download/18.4cae583b19e984866166e392/1781258119883/HVMFS-FIFS-2004-37-keu-260612.pdf'],
+    ['Fiskeregler i Vänern', 'Broschüre mit Karte der Schongebiete, Länsstyrelsen, Oktober 2021, Schwedisch', 'https://www.lansstyrelsen.se/download/18.63dca67817dc1ece7efe5/1639648394237/fiskeregler-vanern.pdf']]
+}, {
+  id: 'plauersee', name: 'Plauer See', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für den Plauer See mit der Angelkarte der Müritzfischer (Fischerei Müritz-Plau).',
+  hin: 'Im Norden vom Plauer See liegt ein Naturschutzgebiet: dort nicht fahren.',
+  arten: {
+    Hecht: { m: 60, s: null, n: 2, x: 'Über 90 cm muss er zurück.' }, Forelle: { m: 35, s: ['10-01', '02-28'], n: 0 }, Barsch: { m: 17, s: null, n: 15 },
+    Felchen: { m: 30, s: ['10-01', '12-31'], n: 10, x: 'Hier heisst er Grosse Maräne.' }, Zander: { m: 55, s: ['04-01', '06-01'], n: 2 }
+  },
+  nie: 'Hecht nur von 60 bis 90 cm behalten. Hecht, Zander, Aal und Karpfen: zusammen höchstens 2 pro Tag. Kleine und Grosse Maräne (Felchen): zusammen 10. Aal ab 55 cm, Wels ab 70 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Angelregeln 2026', qf: 'Angelregeln 2026 der Müritzfischer, Binnenfischereiverordnung § 4 und 5',
+  heute: [[null, 'Beim Schleppen nur 1 Rute mit 1 Köder pro Person', 'Mit der Zusatzerlaubnis der Müritzfischer 2 Ruten mehr. Angelregeln 2026']],
+  teile: [
+    ['Schleppen', 'Angelregeln 2026, Schlepp- und Driftangeln', [
+      'Pro Person höchstens 1 Rute mit 1 Köder.',
+      'Mit der Zusatzerlaubnis «Drift- und Schleppangeln» der Müritzfischer sind 2 weitere Ruten erlaubt.',
+      'Ohne Zusatzerlaubnis: Die Rute bleibt im Rutenhalter, aktiv auswerfen ist verboten. Ist das Boot über 7 m lang, gilt das nicht.',
+      'Nur mit der Jahreskarte des Landesanglerverbands darf man nicht schleppen, sondern nur vom verankerten Boot angeln.']],
+    ['Wo Fahren verboten ist', 'Naturschutzgebietsbefahrensverordnung § 2 Absatz 6', [
+      'Naturschutzgebiet «Nordufer Plauer See»: Mit dem Boot darf man dort nicht fahren.',
+      'Auf der Karte eingezeichnet, Grenze ungefähr. Im Zweifel gelten die Tonnen auf dem Wasser.']],
+    ['Besondere Stellen', 'Angelregeln 2026, Schonbezirke und Einschränkungen', [
+      'Elde vom Auslauf des Plauer Sees bis zur Schleuse Plau: vom 15. Oktober bis 31. März nur mit Einzelhaken bis 10 mm.']],
+    ['Haken und Köder', 'Angelregeln 2026, Allgemein', [
+      'Höchstens 3 Haken pro Kunstköder.',
+      'Köder ab 14 cm: Widerhaken andrücken oder Haken ohne Widerhaken.',
+      'Köderfische nur aus diesem Gewässer.']],
+    ['In der Nacht', 'Angelregeln 2026, Allgemein', [
+      'Von 1 Stunde nach Sonnenuntergang bis 1 Stunde vor Sonnenaufgang nur vom Ufer oder vom verankerten Boot. Also nicht schleppen.']],
+    ['Gefangene Fische', 'Angelregeln 2026, Allgemein', [
+      'Zu klein oder in der Schonzeit: sofort und schonend zurücksetzen.',
+      'Nur für den eigenen Gebrauch, kein Verkauf.']],
+    ['Immer dabei', 'Broschüre Touristenfischereischein, Landesamt LALLF, Mai 2026', [
+      'Fischereischein und Angelkarte, jede Person ab 14 Jahren.',
+      'Ohne Prüfung gibt es den zeitlich befristeten Touristenfischereischein.',
+      'Die Regeln für Boote auf diesem See haben wir nicht geprüft. Frage beim Hafen oder beim Vermieter.']]
+  ],
+  quellen: [
+    ['Angelregeln 2026', 'Fischerei Müritz-Plau GmbH', 'https://www.mueritzfischer.de/wp-content/uploads/2025/11/Angelregeln2026.pdf'],
+    ['Binnenfischereiverordnung', 'Mecklenburg-Vorpommern, Arbeitskopie Stand 2011', 'https://www.lallf.de/fileadmin/media/PDF/fischer/3_Gesetze/MV_2005_BiFO_kdf2011.pdf'],
+    ['Naturschutzgebietsbefahrensverordnung', 'Gesperrte Wasserflächen, § 2 Absatz 6', 'https://www.gesetze-im-internet.de/nsgbefv/__2.html'],
+    ['Touristenfischereischein', 'Broschüre vom Mai 2026, Deutsch und Englisch', 'https://www.lallf.de/fileadmin/media/PDF/fischer/9_sonstiges/Broschuere-zbFS-MV_20260526.pdf']]
+}, {
+  id: 'koelpinsee', name: 'Kölpinsee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für den Kölpinsee mit der Angelkarte der Müritzfischer (Fischerei Müritz-Plau).',
+  hin: 'Zwei Naturschutzgebiete im Kölpinsee sind für Boote gesperrt: Damerower Werder und Blüchersches Bruch.',
+  arten: {
+    Hecht: { m: 60, s: null, n: 2, x: 'Über 90 cm muss er zurück.' }, Forelle: { m: 35, s: ['10-01', '02-28'], n: 0 }, Barsch: { m: 17, s: null, n: 15 },
+    Felchen: { m: 30, s: ['10-01', '12-31'], n: 10, x: 'Hier heisst er Grosse Maräne.' }, Zander: { m: 55, s: ['04-01', '06-01'], n: 2 }
+  },
+  nie: 'Hecht nur von 60 bis 90 cm behalten. Hecht, Zander, Aal und Karpfen: zusammen höchstens 2 pro Tag. Kleine und Grosse Maräne (Felchen): zusammen 10. Aal ab 55 cm, Wels ab 70 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Angelregeln 2026', qf: 'Angelregeln 2026 der Müritzfischer, Binnenfischereiverordnung § 4 und 5',
+  heute: [[null, 'Beim Schleppen nur 1 Rute mit 1 Köder pro Person', 'Mit der Zusatzerlaubnis der Müritzfischer 2 Ruten mehr. Angelregeln 2026']],
+  teile: [
+    ['Schleppen', 'Angelregeln 2026, Schlepp- und Driftangeln', [
+      'Pro Person höchstens 1 Rute mit 1 Köder.',
+      'Mit der Zusatzerlaubnis «Drift- und Schleppangeln» der Müritzfischer sind 2 weitere Ruten erlaubt.',
+      'Ohne Zusatzerlaubnis: Die Rute bleibt im Rutenhalter, aktiv auswerfen ist verboten. Ist das Boot über 7 m lang, gilt das nicht.',
+      'Nur mit der Jahreskarte des Landesanglerverbands darf man nicht schleppen, sondern nur vom verankerten Boot angeln.']],
+    ['Wo Fahren verboten ist', 'Naturschutzgebietsbefahrensverordnung § 2 Absatz 6', [
+      'Naturschutzgebiete «Damerower Werder» und «Blüchersches Bruch und Mittelplan»: Mit dem Boot darf man dort nicht fahren. Erlaubt ist nur die Durchfahrt zum Fleesensee und die Ausfahrt zum Jabelschen See.',
+      'Auf der Karte eingezeichnet, Grenze ungefähr. Im Zweifel gelten die Tonnen auf dem Wasser.']],
+    ['Haken und Köder', 'Angelregeln 2026, Allgemein', [
+      'Höchstens 3 Haken pro Kunstköder.',
+      'Köder ab 14 cm: Widerhaken andrücken oder Haken ohne Widerhaken.',
+      'Köderfische nur aus diesem Gewässer.']],
+    ['In der Nacht', 'Angelregeln 2026, Allgemein', [
+      'Von 1 Stunde nach Sonnenuntergang bis 1 Stunde vor Sonnenaufgang nur vom Ufer oder vom verankerten Boot. Also nicht schleppen.']],
+    ['Gefangene Fische', 'Angelregeln 2026, Allgemein', [
+      'Zu klein oder in der Schonzeit: sofort und schonend zurücksetzen.',
+      'Nur für den eigenen Gebrauch, kein Verkauf.']],
+    ['Immer dabei', 'Broschüre Touristenfischereischein, Landesamt LALLF, Mai 2026', [
+      'Fischereischein und Angelkarte, jede Person ab 14 Jahren.',
+      'Ohne Prüfung gibt es den zeitlich befristeten Touristenfischereischein.',
+      'Die Regeln für Boote auf diesem See haben wir nicht geprüft. Frage beim Hafen oder beim Vermieter.']]
+  ],
+  quellen: [
+    ['Angelregeln 2026', 'Fischerei Müritz-Plau GmbH', 'https://www.mueritzfischer.de/wp-content/uploads/2025/11/Angelregeln2026.pdf'],
+    ['Binnenfischereiverordnung', 'Mecklenburg-Vorpommern, Arbeitskopie Stand 2011', 'https://www.lallf.de/fileadmin/media/PDF/fischer/3_Gesetze/MV_2005_BiFO_kdf2011.pdf'],
+    ['Naturschutzgebietsbefahrensverordnung', 'Gesperrte Wasserflächen, § 2 Absatz 6', 'https://www.gesetze-im-internet.de/nsgbefv/__2.html'],
+    ['Touristenfischereischein', 'Broschüre vom Mai 2026, Deutsch und Englisch', 'https://www.lallf.de/fileadmin/media/PDF/fischer/9_sonstiges/Broschuere-zbFS-MV_20260526.pdf']]
+}, {
+  id: 'fleesensee', name: 'Fleesensee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für den Fleesensee mit der Angelkarte der Müritzfischer (Fischerei Müritz-Plau).',
+  hin: 'Auf dem Fleesensee nur am Tag schleppen, in der Nacht ist es verboten.',
+  arten: {
+    Hecht: { m: 60, s: null, n: 2, x: 'Über 90 cm muss er zurück.' }, Forelle: { m: 35, s: ['10-01', '02-28'], n: 0 }, Barsch: { m: 17, s: null, n: 15 },
+    Felchen: { m: 30, s: ['10-01', '12-31'], n: 10, x: 'Hier heisst er Grosse Maräne.' }, Zander: { m: 55, s: ['04-01', '06-01'], n: 2 }
+  },
+  nie: 'Hecht nur von 60 bis 90 cm behalten. Hecht, Zander, Aal und Karpfen: zusammen höchstens 2 pro Tag. Kleine und Grosse Maräne (Felchen): zusammen 10. Aal ab 55 cm, Wels ab 70 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Angelregeln 2026', qf: 'Angelregeln 2026 der Müritzfischer, Binnenfischereiverordnung § 4 und 5',
+  heute: [[null, 'Beim Schleppen nur 1 Rute mit 1 Köder pro Person', 'Mit der Zusatzerlaubnis der Müritzfischer 2 Ruten mehr. Angelregeln 2026']],
+  teile: [
+    ['Schleppen', 'Angelregeln 2026, Schlepp- und Driftangeln', [
+      'Pro Person höchstens 1 Rute mit 1 Köder.',
+      'Mit der Zusatzerlaubnis «Drift- und Schleppangeln» der Müritzfischer sind 2 weitere Ruten erlaubt.',
+      'Ohne Zusatzerlaubnis: Die Rute bleibt im Rutenhalter, aktiv auswerfen ist verboten. Ist das Boot über 7 m lang, gilt das nicht.',
+      'Nur mit der Jahreskarte des Landesanglerverbands darf man nicht schleppen, sondern nur vom verankerten Boot angeln.']],
+    ['Besondere Stellen', 'Angelregeln 2026, Schonbezirke und Einschränkungen', [
+      'Drehbrücke Malchow: 20 m Abstand, von 22 bis 7 Uhr. Vom 15. Oktober bis 31. März im Umkreis von 200 m nur mit Einzelhaken bis 10 mm.']],
+    ['Haken und Köder', 'Angelregeln 2026, Allgemein', [
+      'Höchstens 3 Haken pro Kunstköder.',
+      'Köder ab 14 cm: Widerhaken andrücken oder Haken ohne Widerhaken.',
+      'Köderfische nur aus diesem Gewässer.']],
+    ['In der Nacht', 'Angelregeln 2026, Allgemein', [
+      'Von 1 Stunde nach Sonnenuntergang bis 1 Stunde vor Sonnenaufgang nur vom Ufer oder vom verankerten Boot. Also nicht schleppen.']],
+    ['Gefangene Fische', 'Angelregeln 2026, Allgemein', [
+      'Zu klein oder in der Schonzeit: sofort und schonend zurücksetzen.',
+      'Nur für den eigenen Gebrauch, kein Verkauf.']],
+    ['Immer dabei', 'Broschüre Touristenfischereischein, Landesamt LALLF, Mai 2026', [
+      'Fischereischein und Angelkarte, jede Person ab 14 Jahren.',
+      'Ohne Prüfung gibt es den zeitlich befristeten Touristenfischereischein.',
+      'Die Regeln für Boote auf diesem See haben wir nicht geprüft. Frage beim Hafen oder beim Vermieter.']]
+  ],
+  quellen: [
+    ['Angelregeln 2026', 'Fischerei Müritz-Plau GmbH', 'https://www.mueritzfischer.de/wp-content/uploads/2025/11/Angelregeln2026.pdf'],
+    ['Binnenfischereiverordnung', 'Mecklenburg-Vorpommern, Arbeitskopie Stand 2011', 'https://www.lallf.de/fileadmin/media/PDF/fischer/3_Gesetze/MV_2005_BiFO_kdf2011.pdf'],
+    ['Touristenfischereischein', 'Broschüre vom Mai 2026, Deutsch und Englisch', 'https://www.lallf.de/fileadmin/media/PDF/fischer/9_sonstiges/Broschuere-zbFS-MV_20260526.pdf']]
 }
 ];

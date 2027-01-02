@@ -28,7 +28,7 @@ button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#031
 <div id="setz" hidden><p id="stx" role="status"></p><div><button id="sok" disabled>Hier speichern</button><button id="sab"></button></div></div>
 <div id="info" hidden><span id="tiefe"></span><span id="text" aria-live="polite"></span><button id="zu" aria-label="Schliessen">×</button><button id="mk" hidden></button><button id="fauf" hidden></button></div>
 <div id="fz"><div id="skala" aria-label="Farben der Wassertiefe in Metern"><i></i><div></div></div><button id="ich" aria-label="Mein Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
-<div id="fuss">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <span id="fsee"></span> Nicht zum Navigieren.</div></div>
+<div id="fuss"><span id="fst">© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>, </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <span id="fsee"></span> Nicht zum Navigieren.</div></div>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script src="nativ.js"></script><script src="gewaesser.js"></script><script src="messung.js"></script><script>SEEWAHL.lad('tiefen.js','zonen.js','seetiefen.js')</script>
 <script>
@@ -80,21 +80,30 @@ function feinBlock(S,bi,bj){const w=TF.nx,h=TF.ny,G=bildG(),u=S===1?3:2,n=FB*u+1
 linienBau();
 /* ---------- Kartenbilder von swisstopo, direkt in Schweizer Koordinaten (LV95) ---------- */
 const RES={17:100,18:50,19:20,20:10,21:5,22:2.5,23:2,24:1.5,25:1,26:.5,27:.25},LAY={tief:'pixelkarte-grau',land:'pixelkarte-farbe',luft:'swissimage'},bild=new Map();let netzFehler=false;
-function kachel(lay,z,x,y){const u=`https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.${lay}/default/current/2056/${z}/${x}/${y}.jpeg`;let b=bild.get(u);
- if(b){bild.delete(u);bild.set(u,b);if(b.f&&Date.now()-b.f>15000){b.f=0;b.im.src=u+'?'+Date.now()}return b}
+const kachel=(lay,z,x,y)=>holBild(`https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.${lay}/default/current/2056/${z}/${x}/${y}.jpeg`);
+function holBild(u){let b=bild.get(u);
+ if(b){bild.delete(u);bild.set(u,b);if(b.f&&Date.now()-b.f>15000){b.f=0;b.im.src=u+(u.includes('?')?'&t=':'?')+Date.now()}return b}
  b={im:new Image,ok:false,f:0};b.im.onload=()=>{b.ok=true;b.f=0;if(netzFehler){netzFehler=false;melde()}neu()};b.im.onerror=()=>{b.f=Date.now();netzFehler=true;melde()};b.im.src=u;bild.set(u,b);
  if(bild.size>260)bild.delete(bild.keys().next().value);return b}
-function kacheln(lay){const px=1/V.s;let z=17;for(const k in RES)if(RES[k]>=px*.62)z=+k;
+// Seen ausserhalb der Schweiz: Kartenkacheln im Netz der Webkarten, jede Kachel an ihren Ort gedreht. Quellen in gewaesser.js (KARTEN)
+const KT=SEE.kart?KARTEN[SEE.kart]:null,ecke=new Map();if(KT){document.querySelector('[data-a=land]').textContent='Karte';document.querySelector('[data-a=luft]').hidden=!KT.luft;$('fst').textContent=KT.text}
+const eckeM=(z,x,y)=>{const k=z+'/'+x+'/'+y;let p=ecke.get(k);if(!p){if(ecke.size>4000)ecke.clear();ecke.set(k,p=SEEWAHL.lv95(Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI,x/2**z*360-180))}return p};
+function webKacheln(a){const[u,mx,ob=0]=KT[a]||KT.land,P=[[0,0],[W,0],[0,HH],[W,HH]].map(([x,y])=>SEEWAHL.wgs(E(x),N(y))),br=P.map(p=>p[0]*Math.PI/180),la=P.map(p=>p[1]),gr=156543*Math.cos(br[0]),z=Math.max(4,Math.min(mx,Math.ceil(Math.log2(gr*V.s/1.6))));
+ for(const zz of[z-2,z]){const n=2**zz,my=b=>(1-Math.asinh(Math.tan(b))/Math.PI)/2*n,x0=Math.floor((Math.min(...la)+180)/360*n),x1=Math.floor((Math.max(...la)+180)/360*n),y0=Math.floor(my(Math.max(...br))),y1=Math.floor(my(Math.min(...br)));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const b=holBild(typeof u==='function'?u(zz,x,y):u.replace('{z}',zz).replace('{x}',x).replace('{y}',y));if(!b.ok)continue;const o=eckeM(zz,x,y),r=eckeM(zz,x+1,y),t=eckeM(zz,x,y+1),k=dpr*V.s/256;
+   c.setTransform((r[0]-o[0])*k,-(r[1]-o[1])*k,(t[0]-o[0])*k,-(t[1]-o[1])*k,X(o[0])*dpr,Y(o[1])*dpr);c.drawImage(b.im,0,ob,b.im.width,b.im.height-ob,-1.2,-1.2,258.4,258.4)}}
+ c.setTransform(dpr,0,0,dpr,0,0)}
+function kacheln(lay){if(KT)return webKacheln(V.a);const px=1/V.s;let z=17;for(const k in RES)if(RES[k]>=px*.62)z=+k;
  const sued=SEE.kartN&&lay[0]==="p"?SEE.kartN:0;for(const zz of sued&&z>21?[21,z]:[z-2,z]){if(!RES[zz])continue;const g=RES[zz]*256,x0=Math.floor((E(0)-2420000)/g),x1=Math.floor((E(W)-2420000)/g),y0=Math.floor((1350000-N(0))/g),y1=Math.floor((1350000-N(HH))/g);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(zz>21&&1350000-(y+1)*g<sued)continue;const b=kachel(lay,zz,x,y);if(!b.ok)continue;const l=X(2420000+x*g),t=Y(1350000-y*g);c.drawImage(b.im,l,t,g*V.s+.6,g*V.s+.6)}}}
 /* ---------- Ansicht ---------- */
 const kv=$('k'),c=kv.getContext('2d'),off=document.createElement('canvas'),oc=off.getContext('2d');let W=0,HH=0,dpr=1,plan=0,V={e:SEE.blick[0],n:SEE.blick[1],s:.03,a:'tief',l:true},ort=null,punkt=null,folgen=false,meldung='';
 const KEY='greenape-karte'+(SEE.pfad?'-'+SEE.id:'');let GAST=false;try{GAST=sessionStorage.getItem('greenape-gast')==='1'}catch(e){} // Gast: nichts lesen, nichts speichern
-let gemerkt=false;if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&[o.e,o.n,o.s].every(Number.isFinite)&&LAY[o.a]){V={...V,...o};gemerkt=true}}catch(e){}
+let gemerkt=false;if(!GAST)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&[o.e,o.n,o.s].every(Number.isFinite)&&LAY[o.a]&&!(KT&&!KT.luft&&o.a==='luft')){V={...V,...o};gemerkt=true}}catch(e){}
 const X=e=>W/2+(e-V.e)*V.s,Y=n=>HH/2-(n-V.n)*V.s,E=x=>V.e+(x-W/2)/V.s,N=y=>V.n-(y-HH/2)/V.s;
 let st=0;const neu=()=>{if(!plan)plan=requestAnimationFrame(mal)},merk=()=>{if(GAST)return;clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}},400)};
 new MutationObserver(neu).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); // Hell oder dunkel kommt von der Hülle
-function grenzen(){V.s=clamp(V.s,.008,3);V.e=clamp(V.e,BOX[0],BOX[2]);V.n=clamp(V.n,BOX[1],BOX[3]);merk();neu()}
+function grenzen(){V.s=clamp(V.s,Math.min(.008,300/SEE.ganz[2]),3);V.e=clamp(V.e,BOX[0],BOX[2]);V.n=clamp(V.n,BOX[1],BOX[3]);merk();neu()}
 function see(ganz){const[e,n,b,h]=ganz?SEE.ganz:SEE.blick;Object.assign(V,{e,n,s:Math.min(W/b,HH/h)});grenzen()}
 function mal(){plan=0;if(!W)return;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#1b2326';c.fillRect(0,0,W,HH);kacheln(LAY[V.a]);
  if(V.a==='tief'){c.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(243,246,244,.45)':'rgba(7,9,9,.5)';c.fillRect(0,0,W,HH);if(eig!=='diff')farbe()}
@@ -148,11 +157,11 @@ function massstab(){const m=[50,100,200,500,1000,2000,5000,10000].find(m=>m*V.s>
 /* ---------- Angaben ---------- */
 const weg=m=>m<1000?Math.round(m/10)*10+' m':fm(m/1000)+' km';
 function zeig(){tempo();const p=punkt||(infoZu?null:ort);$('info').hidden=!p;$('mk').hidden=!punkt||!!setz||!!punkt.id&&!punkt.o;{const f=!setz&&punkt?.id&&!punkt.o&&!punkt.b;$('fauf').hidden=!f;$('fauf').textContent=punkt?.p?'Fang mit Foto ansehen':'Fang ansehen'}$('mk').textContent=punkt?.o?'Ändern oder löschen':'Stelle merken';if(!p)return;const d=tiefe(p.e,p.n,bildG()),mg=d>0&&mess(p.e,p.n),im=mg&&eig!=='ohne',ob=SEEWAHL.grob(p.e,p.n)&&!im,t=[];$('tiefe').textContent=d>0?(ob?'≈ '+Math.round(d):fm(d))+' m':'–';
- t.push(d>0?im?GAST?'von der Crew gemessen':'von euch gemessen':(ob?'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');if(mg){const u=tiefe(p.e,p.n)-tiefe(p.e,p.n,gd0),w=Math.abs(u)<.25?'':`${fm(Math.abs(u))} m ${u>0?'tiefer':'flacher'}`;t.push(im?w?w+' als auf der gewöhnlichen Karte':'gleich wie auf der gewöhnlichen Karte':w?'eure Messung ist '+w:'eure Messung ist gleich')}const zo=V.z!==false&&zoneBei(p.e,p.n);const zw=V.z!==false&&zoneBei(p.e,p.n,true);if(zw)t.unshift(window.ZONEN.t?.[zw.a]||'Schongebiet laut Fischereireglement, hier nicht fischen, Grenze nur ungefähr');if(zo)t.unshift(`Sperrzone (${window.ZONEN.t?.[zo.a+'z']||ZA[zo.a]}), nicht befahren`);{const s=d>0&&SEEWAHL.seite(p.e,p.n);if(s)t.unshift(`${LAND[s.l][0]}, ${SEE.patent[SEE.land.indexOf(s.l)]}`+(s.m<1000?', Grenze in '+weg(s.m):''))}if(punkt?.t)t.unshift(punkt.t);
+ t.push(d>0?im?GAST?'von der Crew gemessen':'von euch gemessen':(ob?SEE.grobText||'grob aus der Landeskarte':'laut Tiefenkarte'):'keine Tiefe an dieser Stelle');if(mg){const u=tiefe(p.e,p.n)-tiefe(p.e,p.n,gd0),w=Math.abs(u)<.25?'':`${fm(Math.abs(u))} m ${u>0?'tiefer':'flacher'}`;t.push(im?w?w+' als auf der gewöhnlichen Karte':'gleich wie auf der gewöhnlichen Karte':w?'eure Messung ist '+w:'eure Messung ist gleich')}const zo=V.z!==false&&zoneBei(p.e,p.n);const zw=V.z!==false&&zoneBei(p.e,p.n,true);if(zw)t.unshift(window.ZONEN.t?.[zw.a]||'Schongebiet laut Fischereireglement, hier nicht fischen, Grenze nur ungefähr');if(zo)t.unshift(`Sperrzone (${window.ZONEN.t?.[zo.a+'z']||ZA[zo.a]}), nicht befahren`);{const s=d>0&&SEEWAHL.seite(p.e,p.n);if(s)t.unshift(`${LAND[s.l][0]}, ${SEE.patent[SEE.land.indexOf(s.l)]}`+(s.m<1000?', Grenze in '+weg(s.m):''))}if(punkt?.t)t.unshift(punkt.t);
  if(punkt&&ort)t.push(weg(Math.hypot(punkt.e-ort.e,punkt.n-ort.n))+' von dir entfernt');if(!punkt)t.push('dein Standort, auf '+Math.round(ort.g)+' m genau');$('text').textContent=t.join(', ')}
 function melde(t){if(t!==undefined)meldung=t;const s=meldung||(!tiefOk?'Die Seetiefen konnten nicht geladen werden. Öffne die App einmal mit Empfang.':netzFehler?(V.a==='tief'?'Kein Empfang: Das Land fehlt, die Seetiefen sind da.':'Kein Empfang: Landeskarte und Luftbild brauchen Internet. Die Karte «Tiefen» geht auch ohne.'):'');$('meld').textContent=s;$('meld').hidden=!s}
 /* ---------- Standort ---------- */
-function lv95(la,lo){const p=(la*3600-169028.66)/1e4,l=(lo*3600-26782.5)/1e4;return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l**3,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p**3]}
+const lv95=(la,lo)=>SEEWAHL.lv95(la,lo);
 let hellB=false,wid=null,erst=false,gpsAn=false,offen=true,spurAn=false,amWasser=false,landSeit=0,infoZu=false,zentriert=false,letzt=null;
 function aufSee(e,n){return e>BOX[0]&&e<BOX[2]&&n>BOX[1]&&n<BOX[3]}
 const nahe=(e,n,m)=>{for(const r of[0,m/2,m])for(let w=0;w<8;w++)if(tiefe(e+r*Math.sin(w*Math.PI/4),n+r*Math.cos(w*Math.PI/4))>0)return true;return false};
@@ -236,7 +245,7 @@ kv.onkeydown=e=>{const d=70/V.s,m={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,
 $('fauf').onclick=()=>{if(punkt?.id)parent.postMessage({app:'greenape',k:'fangauf',id:punkt.id},'*')};
 $('zu').onclick=()=>{if(punkt)punkt=null;else infoZu=true;setzText();zeig();neu()};
 /* ---------- Fang auf der Karte setzen ---------- */
-function wgs(e,n){const y=(e-26e5)/1e6,x=(n-12e5)/1e6;return[(16.9023892+3.238272*x-.270978*y*y-.002528*x*x-.0447*y*y*x-.014*x**3)/.36,(2.6779094+4.728982*y+.791484*y*x+.1306*y*x*x-.0436*y**3)/.36]}
+const wgs=(e,n)=>SEEWAHL.wgs(e,n);
 function setzText(){$('setz').hidden=!setz;$('skala').hidden=V.a!=='tief'&&eig!=='diff'||!!setz;if(!setz)return;const im=punkt&&tiefOk?tiefe(punkt.e,punkt.n)>0:!!punkt;$('sok').disabled=!im;$('sab').textContent=setz.alt?'Ort lassen':'Später eintragen';$('stx').textContent=!punkt?`Wo war der Fang (${setz.n})? Tippe die Stelle auf dem See an.`:im?`${setz.n}: Stimmt die Stelle? Du kannst nochmals tippen.`:'Das ist nicht im See. Tippe aufs Wasser.'}
 $('mk').onclick=()=>{if(!punkt)return;const[la,lo]=wgs(punkt.e,punkt.n);parent.postMessage({app:'greenape',k:'ort',id:punkt.o?punkt.id:null,la,lo},'*')};
 $('sok').onclick=()=>{if(!setz||!punkt)return;const[la,lo]=wgs(punkt.e,punkt.n);parent.postMessage({app:'greenape',k:'fangort',id:setz.id,la,lo,wd:tiefe(punkt.e,punkt.n)},'*');setz=null;setzText()};
