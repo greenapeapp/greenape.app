@@ -419,4 +419,676 @@ const REGELN = [{
     ['Masse, Schonzeiten und Fangzahl', 'Gemeinde Mergozzo, Beschluss 77/2013, auf Italienisch', 'https://www.comune.mergozzo.vb.it/it-it/download/n-77-pdf-10950-5-215-a7d7b25754e2f553f4b5323a76a09416'],
     ['Fischereireglement Mergozzo', 'Gemeinde Mergozzo, 2008, auf Italienisch', 'https://www.comune.mergozzo.vb.it/it-it/download/delibera-c-c-n-22-del-11-luglio-2008-pdf-10949-5-215-383727805a3da1cfce9e8debc2911043'],
     ['Fischerei in der Provinz', 'Provinz Verbano-Cusio-Ossola', 'https://www.provincia.verbano-cusio-ossola.it/approfondimenti/pesca/informazioni-e-regolamenti-pesca/']]
-}];
+}, {
+  id: 'hallwilersee', name: 'Hallwilersee', stand: '2. Januar 2027', ab: '2022-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Hallwilersee in den Kantonen Aargau und Luzern.',
+  arten: {
+    Hecht: { m: 50, s: ['02-01', '04-30'], n: 3 }, Forelle: { m: 50, s: ['09-16', '12-25'], n: 1 }, Barsch: { m: 15, s: null, n: 30 },
+    Felchen: { m: 25, s: ['12-01', '02-10'], n: 25 }, Seesaibling: { m: 0, s: null, n: 0 }, Zander: { m: 50, s: ['04-01', '05-31'], n: 0 }
+  },
+  nie: 'Karpfen: ab 35 cm. Für den Seesaibling steht in der Übereinkunft nichts.',
+  zeit: null, rolle: false, bach: null, qs: 'Übereinkunft § 15', qf: 'Übereinkunft § 15 und 16',
+  heute: [[null, 'Höchstens 2 Ruten oder 2 Schnüre, je höchstens 5 Köder', 'Gilt auch beim Schleppen, Übereinkunft § 8'],
+    [['12-26', '05-01'], 'Beim Schleppen mindestens 150 m vom Ufer weg bis 1. Mai', 'Gilt auch beim Spinnfischen vom Boot, Übereinkunft § 7', 'Kein Mindestabstand zum Ufer beim Schleppen']],
+  teile: [
+    ['Schleppen', 'Übereinkunft § 7 bis 9', [
+      'Das ganze Jahr erlaubt.',
+      'Höchstens 2 Ruten oder 2 Schnüre mit je höchstens 5 Ködern, Einfachhaken oder Drillinge.',
+      'Vom 26. Dezember bis 1. Mai mindestens 150 m vom Ufer weg.',
+      'Mit Patent darf man auch in der Nacht fischen.']],
+    ['Sperrgebiete', 'Übereinkunft § 14, Schutzverordnung Luzern SRL 711 § 7', [
+      'In den markierten Sperrgebieten ist im Luzerner Teil jeder Sport verboten, auch das Fischen. Sie sind auf unserer Karte nicht eingezeichnet.',
+      'Im Aargauer Teil gelten die Schutzgebiete des Kantons und der Gemeinden. Auch sie fehlen auf unserer Karte.']],
+    ['Haken und Köder', 'Übereinkunft § 6', [
+      'Keine lebenden Köderfische.',
+      'Tote Köderfische nur aus dem Hallwilersee und nur, wenn sie das Mindestmass haben.']],
+    ['Immer dabei', 'Übereinkunft § 2 und 4', [
+      'Fischereikarte des Kantons Aargau oder Patent des Kantons Luzern. Ohne Foto darauf auch ein amtlicher Ausweis.',
+      'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.']]
+  ],
+  quellen: [
+    ['Übereinkunft über den Fischfang im Hallwilersee', 'Das gilt rechtlich, SAR 935.040, Fassung seit 1. Januar 2022', 'https://gesetzessammlungen.ag.ch/app/de/texts_of_law/935.040'],
+    ['Schutzverordnung Baldegger- und Hallwilersee', 'Kanton Luzern, SRL 711', 'https://srl.lu.ch/app/de/texts_of_law/711']]
+}, {
+  id: 'sempachersee', name: 'Sempachersee', stand: '2. Januar 2027', ab: '2021-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Sempachersee im Kanton Luzern.',
+  arten: {
+    Hecht: { m: 45, s: ['03-15', '04-30'], n: 0 }, Forelle: { m: 35, s: ['10-01', '12-25'], n: 0 }, Barsch: { m: 15, s: null, n: 0 },
+    Felchen: { m: 25, s: ['11-15', '12-25'], n: 15, x: 'Felchen heissen hier Balchen.' }, Seesaibling: { m: 22, s: ['10-01', '12-25'], n: 0 }, Zander: { m: 40, s: ['04-01', '05-31'], n: 0 }
+  },
+  nie: 'Aal: ab 50 cm. Die Nase ist das ganze Jahr geschützt, die Äsche hat vom 1. Januar bis 30. September Schonzeit. Krebse nur mit Bewilligung.',
+  zeit: { sonne: 60 }, rolle: false, bach: null, qs: 'Fischereiverordnung § 12', qf: 'Fischereiverordnung § 12, 13 und 16',
+  heute: [[null, 'Höchstens 6 Köder pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also fünf weglassen. Fischereiverordnung § 18'],
+    [null, 'Schleppen nur bei Tageslicht', 'Fischereiverordnung § 14'],
+    [null, 'Boote aus anderen Seen darf man nicht einwassern', 'Schutz vor der Quaggamuschel, Regierungsrat Luzern, 10. Dezember 2024'],
+    [['11-15', '01-15'], 'Über dem Balchenberg nicht fischen bis 15. Januar', 'Fischereiverordnung § 16', 'Balchenberg jetzt offen'],
+    [['04-01', '08-15'], 'Ruhezonen B gesperrt bis 15. August', 'Brutzeit der Wasservögel, Schutzverordnung § 8', 'Ruhezonen B jetzt offen']],
+  teile: [
+    ['Schleppen', 'Fischereiverordnung § 14 und 18', [
+      'Höchstens 6 Anbissstellen pro Boot, egal wie viele Leute an Bord sind.',
+      'Ruten und Seehunde darf man zusammen brauchen.',
+      'Nur bei Tageslicht.']],
+    ['Boot einwassern', 'Allgemeinverfügung des Regierungsrats vom 10. Dezember 2024', [
+      'Immatrikulierte Boote, die nicht für den Sempachersee zugelassen sind oder vorher in einem anderen Gewässer lagen: verboten.',
+      'Ruderboote ohne Nummer vor dem Einwassern reinigen.',
+      'Gilt bis auf Widerruf, darum vorher beim Kanton nachfragen.']],
+    ['Sperrgebiete', 'Schutzverordnung SRL 711c § 5 bis 8, Fischereiverordnung § 15 und 16', [
+      'Ruhezone A für Wasservögel: das ganze Jahr gesperrt. Ausnahme: Angeln vom ruhig liegenden Boot vom 15. August bis 15. November.',
+      'Ruhezone B: vom 1. April bis 15. August gesperrt.',
+      'Die Zonen sind auf dem See mit Tafeln angeschrieben. Auf unserer Karte fehlen sie, nur die gelben Bojen sind eingezeichnet.',
+      'Balchenberg: vom 15. November bis 15. Januar nicht fischen. Wo er genau liegt, steht nicht in der Verordnung.',
+      'Während des Badebetriebs mindestens 100 m weg von Badeanlagen.',
+      'Schilf, Binsen und Seerosen nicht befahren.']],
+    ['Vom stehenden Boot', 'Fischereiverordnung § 18', [
+      'Höchstens 2 Ruten.',
+      'Hegene: 2 Ruten mit je einer Hegene, höchstens 6 Seitenschnüre mit je einem Einfachhaken.']],
+    ['Haken und Köder', 'Fischereiverordnung § 18, 19 und 24', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische. Tote nur aus dem Sempachersee.',
+      'Zum Landen der Feumer. Echolot ist erlaubt.']],
+    ['Gefangene Fische', 'Fischereiverordnung § 26', [
+      'Zu klein, geschützt oder in der Schonzeit: sofort und sorgfältig zurücksetzen, wenn der Fisch überleben kann.',
+      'Fischen, nur um die Fische wieder freizulassen, ist verboten.']],
+    ['Immer dabei', 'Fischereiverordnung § 22 und 27', [
+      'Patent des Kantons Luzern für den Sempachersee.',
+      'Fangstatistik führen und bis 15. Januar abgeben. Das Fangbuch dieser App ersetzt sie nicht.',
+      'Die Angelgeräte überwachen.']]
+  ],
+  quellen: [
+    ['Fischereiverordnung Luzern', 'Das gilt rechtlich, SRL 721, Fassung seit 1. Januar 2021', 'https://srl.lu.ch/app/de/texts_of_law/721'],
+    ['Schutzverordnung Sempachersee', 'SRL 711c, Fassung seit 1. September 2026', 'https://srl.lu.ch/app/de/texts_of_law/711c'],
+    ['Einwasserungsverbot', 'Allgemeinverfügung des Regierungsrats Luzern', 'https://lawa.lu.ch/-/media/LAWA/Dokumente/njf/lebensraeume/neobiota/Allgemeinverfuegung_Einwasserungsverbot.pdf']]
+}, {
+  id: 'sarnersee', name: 'Sarnersee', stand: '2. Januar 2027', ab: '2027-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Sarnersee im Kanton Obwalden.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 }, Forelle: { m: 45, s: ['10-01', '12-25'], n: 5, x: 'Forellen und Seesaiblinge zusammen höchstens 5 pro Tag.' }, Barsch: { m: 15, s: null, n: 0 },
+    Felchen: { m: 25, s: ['11-01', '01-15'], n: 15 }, Seesaibling: { m: 22, s: ['10-01', '12-31'], n: 5, x: 'Forellen und Seesaiblinge zusammen höchstens 5 pro Tag.' }, Zander: { m: 45, s: ['03-15', '06-15'], n: 0 }
+  },
+  nie: 'Der Seesaibling heisst hier Rötel. Felchen: höchstens 300 pro Jahr. Äsche: ab 38 cm, Schonzeit 1. November bis 31. Mai, höchstens 5 pro Jahr. Einheimische Krebse sind das ganze Jahr geschützt.',
+  zeit: { s: ['03-01', '10-31'], sommer: [4, 22], winter: [6, 20] }, rolle: false, bach: null, qs: 'Schonvorschriften Art. 1', qf: 'Schonvorschriften Art. 1 und 2, AB Art. 15',
+  heute: [[null, 'Höchstens 6 Köder pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also fünf weglassen. AB Art. 12'],
+    [null, 'Seehunde verboten, über und unter Wasser', 'Sideplaner und Rutenhunde höchstens 20 m vom Boot weg, AB Art. 12'],
+    [null, 'Schleppen nur bei Tageslicht', 'AB Art. 17'],
+    [null, 'Live-Sonar nicht einmal mitführen', 'Gemeint sind Echolote, die Fische in Echtzeit zeigen. Ein gewöhnliches Echolot ist damit nicht gemeint, AB Art. 12']],
+  teile: [
+    ['Schleppen', 'AB Art. 12 und 17', [
+      'Höchstens 6 Anbissstellen pro Boot, Ruten und Tiefseerolle zusammen.',
+      'Seehunde sind verboten, über und unter Wasser.',
+      'Sideplaner und Rutenhunde sind erlaubt, höchstens 20 m vom Boot weg.',
+      'Nur bei Tageslicht, mit weissem Ball.']],
+    ['Vom stehenden Boot', 'Fischereiverordnung Art. 20, AB Art. 12', [
+      'Höchstens 2 Ruten.',
+      'Hegene: höchstens 6 Seitenschnüre mit je einem Einfachhaken.']],
+    ['Haken und Köder', 'AB Art. 10 und 12, Fischereiverordnung Art. 23', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische.',
+      'Zum Landen der Feumer, das Gaff ist verboten.']],
+    ['Gefangene Fische', 'AB Art. 8', [
+      'Zu klein, geschützt oder in der Schonzeit: sofort mit nassen Händen zurücksetzen. Kann der Fisch nicht überleben: töten und zurück ins Wasser.']],
+    ['Immer dabei', 'AB Art. 2a, 7, 16 und 19a, Fischereiverordnung Art. 22', [
+      'Patent des Kantons Obwalden, als Karte oder in der Patent-App Obwalden.',
+      'Jeden behaltenen Fisch sofort eintragen, auch Tage ohne Fang. Das Fangbuch dieser App ersetzt die Statistik nicht.',
+      'Die Angelgeräte dauernd beaufsichtigen.',
+      'Seerosen, Schilf und Binsen nicht befahren.',
+      'Netze der Berufsfischer haben Vorrang.']]
+  ],
+  quellen: [
+    ['Ausführungsbestimmungen über die Fischerei (AB)', 'Das gilt rechtlich, GDB 651.211, Fassung seit 1. Januar 2027', 'https://gdb.ow.ch/app/de/texts_of_law/651.211'],
+    ['Schonvorschriften über die Fischerei', 'GDB 651.214, Schonzeiten und Mindestmasse', 'https://gdb.ow.ch/app/de/texts_of_law/651.214'],
+    ['Fischereiverordnung Obwalden', 'GDB 651.21', 'https://gdb.ow.ch/app/de/texts_of_law/651.21']]
+}, {
+  id: 'lungerersee', name: 'Lungerersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Lungerersee im Kanton Obwalden. Es braucht ein eigenes Patent der Gemeinde Lungern, das Patent des Kantons gilt hier nicht.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 }, Forelle: { m: 35, s: ['10-01', '12-25'], n: 0, x: 'Gilt für Bach- und Seeforelle. Regenbogenforellen muss man behalten und sofort töten.' }, Barsch: { m: 15, s: null, n: 0 },
+    Felchen: { m: 25, s: ['11-01', '01-15'], n: 0 }, Seesaibling: { m: 22, s: ['10-01', '12-31'], n: 0 }, Zander: { m: 45, s: ['03-15', '06-15'], n: 0 }
+  },
+  nie: 'Wie viele Fische pro Tag erlaubt sind, legt die Gemeinde Lungern fest, es steht auf dem Patent. Äsche: ab 38 cm, Schonzeit 1. November bis 31. Mai. Einheimische Krebse sind das ganze Jahr geschützt.',
+  zeit: { s: ['03-01', '10-31'], sommer: [4, 22], winter: [6, 20] }, rolle: false, bach: null, qs: 'Schonvorschriften Art. 1', qf: 'Schonvorschriften Art. 1 und 2, AB Lungerersee Art. 8 und 10',
+  heute: [[['12-01', '12-25'], 'Jede Fischerei verboten bis 25. Dezember', 'AB Lungerersee Art. 11', 'Der See ist offen, gesperrt nur vom 1. bis 25. Dezember'],
+    [null, 'Höchstens 6 Köder pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also fünf weglassen. AB Lungerersee Art. 8'],
+    [null, 'Seehunde verboten, über und unter Wasser', 'Sideplaner und Rutenhunde höchstens 10 m vom Boot weg, AB Lungerersee Art. 8'],
+    [null, 'Schleppen nur bei Tageslicht', 'AB Lungerersee Art. 11']],
+  teile: [
+    ['Schleppen', 'AB Lungerersee Art. 8 und 11', [
+      'Höchstens 6 Anbissstellen pro Boot, Ruten und Tiefseerolle zusammen.',
+      'Seehunde sind verboten, über und unter Wasser.',
+      'Sideplaner und Rutenhunde sind erlaubt, höchstens 10 m vom Boot weg.',
+      'Nur bei Tageslicht, mit weissem Ball.']],
+    ['Vom stehenden Boot', 'Fischereiverordnung Art. 20, AB Lungerersee Art. 8', [
+      'Höchstens 2 Ruten, Gäste nur eine.',
+      'Hegene: höchstens 6 Seitenschnüre mit je einem Einfachhaken.']],
+    ['Haken und Köder', 'AB Lungerersee Art. 5, 7 und 8', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Tote Köderfische sind erlaubt.',
+      'Zum Landen muss man einen Feumer brauchen.']],
+    ['Gefangene Fische', 'AB Lungerersee Art. 5 und 8', [
+      'Regenbogenforellen: alle behalten und sofort töten.',
+      'Zu klein, geschützt oder in der Schonzeit: sofort mit nassen Händen zurücksetzen. Kann der Fisch nicht überleben: töten und zurück ins Wasser.',
+      'Fischen, nur um die Fische wieder freizulassen, ist verboten. Fische nicht lebend aufbewahren und nicht austauschen.']],
+    ['Immer dabei', 'AB Lungerersee Art. 2, 11 und 13', [
+      'Patent für den Lungerersee, auch zum Fischen vom Ufer.',
+      'Jeden behaltenen Fisch sofort eintragen, bevor man weiterfischt. Das Fangbuch dieser App ersetzt die Statistik nicht.',
+      'Seerosen, Schilf und Binsen nicht befahren.']]
+  ],
+  quellen: [
+    ['Ausführungsbestimmungen Lungerersee (AB)', 'Das gilt rechtlich, GDB 651.215, Fassung seit 1. Januar 2026', 'https://gdb.ow.ch/app/de/texts_of_law/651.215'],
+    ['Schonvorschriften über die Fischerei', 'GDB 651.214, Schonzeiten und Mindestmasse', 'https://gdb.ow.ch/app/de/texts_of_law/651.214']]
+}
+, {
+  id: 'thunersee', name: 'Thunersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Thunersee im Kanton Bern.',
+  arten: {
+    Hecht: { m: 45, s: ['03-01', '04-30'], n: 5 }, Forelle: { m: 45, s: ['09-01', '01-31'], n: 3, x: 'Höchstens 30 pro Jahr aus Brienzer-, Thuner- und Bielersee zusammen.' }, Barsch: { m: 15, s: null, n: 100 },
+    Felchen: { m: 25, s: ['10-01', '12-31'], n: 15 }, Seesaibling: { m: 22, s: ['10-01', '12-31'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag.' }, Zander: { m: 0, s: ['04-01', '05-31'], n: 5 }
+  },
+  nie: 'Die Felchenschonzeit ab 1. Oktober gilt höchstens bis Ende 2028. Kanadische Seeforelle: ab 22 cm, Schonzeit 1. November bis 31. Dezember. Das ganze Jahr geschützt: Äsche, Aal, Nase und weitere seltene Arten.',
+  zeit: { sommer: [5, 24], winter: [6, 20] }, rolle: false, bach: null, qs: 'Direktionsverordnung, Anhang 1', qf: 'Direktionsverordnung Art. 14 und Anhang 1, Stand 1. Januar 2026',
+  heute: [[null, 'Höchstens 6 Köder pro Patent und 10 pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also einen weglassen. Direktionsverordnung Art. 20'],
+    [['09-01', '12-31'], 'Flussmündungen gesperrt bis 31. Dezember', 'Je 200 m um Aare und Schifffahrtskanal, Kander und Kraftwerk Spiez. Auf der Karte orange, Anhang 2', 'Flussmündungen jetzt offen']],
+  teile: [
+    ['Schleppen', 'Direktionsverordnung Art. 13 und 20', [
+      'Höchstens 6 Köder pro Person mit Patent, höchstens 10 pro Boot.',
+      'Pro Köder höchstens 3 Haken, auch Drillinge.']],
+    ['Schongebiete', 'Direktionsverordnung Art. 9 und Anhang 2', [
+      'Vom 1. September bis 31. Dezember nicht fischen: 200 m um die Mündungen von Aare und Schifffahrtskanal, um die Kandermündung und um den Kanal des Kraftwerks Spiez. Auf unserer Karte orange.',
+      'Weissenau: vom Ende des rechten Aaredamms dem Fahrverbot entlang bis zur Sturmwarnung Neuhaus das ganze Jahr nicht fischen. Auf unserer Karte rot.',
+      'Gwattlischenmoos: das ganze Jahr nicht fischen. Auf unserer Karte rot.',
+      'An der Kandermündung darf man Trüschen das ganze Jahr fischen.',
+      'Bei Anlegestellen nicht fischen, während ein Kursschiff ankommt oder abfährt.']],
+    ['Vom stehenden Boot', 'Direktionsverordnung Art. 20', [
+      'Höchstens 2 Ruten mit je höchstens 2 Ködern.',
+      'Hegene: je Rute höchstens 5 Köder mit je einem Einfachhaken.',
+      'Oder 6 Schäubli und eine Rute.']],
+    ['Haken und Köder', 'Direktionsverordnung Art. 5, 13 und 18', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische.',
+      'Fische nicht anfüttern.']],
+    ['Gefangene Fische', 'Direktionsverordnung Art. 4 und 4a', [
+      'Behaltene Fische sofort betäuben und töten, bevor man den Haken löst. Nicht austauschen.',
+      'Zu klein, geschützt oder in der Schonzeit: sofort zurücksetzen, möglichst ohne anzufassen. Sitzt der Haken tief: Schnur direkt vor dem Maul abschneiden.']],
+    ['Immer dabei', 'Direktionsverordnung Art. 5, 10 und 10b, Anhang 3', [
+      'Patent des Kantons Bern und ein amtlicher Ausweis mit Foto.',
+      'Jeden behaltenen Fisch ab 15 cm sofort eintragen, bevor man weiterfischt. Das Fangbuch dieser App ersetzt die Statistik nicht.',
+      'Die Angelgeräte nie unbeaufsichtigt lassen.']]
+  ],
+  quellen: [
+    ['Direktionsverordnung über die Fischerei', 'Das gilt rechtlich, BSG 923.111.1, mit Anhängen, Fassung seit 1. Januar 2026', 'https://www.belex.sites.be.ch/app/de/texts_of_law/923.111.1'],
+    ['Verordnung über die Fischerei', 'BSG 923.111, erlaubte Zeiten in Art. 13', 'https://www.belex.sites.be.ch/app/de/texts_of_law/923.111']]
+}, {
+  id: 'brienzersee', name: 'Brienzersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Brienzersee im Kanton Bern.',
+  arten: {
+    Hecht: { m: 45, s: ['03-01', '04-30'], n: 5 }, Forelle: { m: 45, s: ['09-01', '01-31'], n: 3, x: 'Höchstens 30 pro Jahr aus Brienzer-, Thuner- und Bielersee zusammen.' }, Barsch: { m: 15, s: null, n: 100 },
+    Felchen: { m: 18, s: ['11-01', '12-31'], n: 25 }, Seesaibling: { m: 22, s: ['11-01', '12-31'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag.' }, Zander: { m: 0, s: ['04-01', '05-31'], n: 5 }
+  },
+  nie: 'Kanadische Seeforelle: ab 22 cm, Schonzeit 1. November bis 31. Dezember. Das ganze Jahr geschützt: Äsche, Aal, Nase und weitere seltene Arten.',
+  zeit: { sommer: [5, 24], winter: [6, 20] }, rolle: false, bach: null, qs: 'Direktionsverordnung, Anhang 1', qf: 'Direktionsverordnung Art. 14 und Anhang 1, Stand 1. Januar 2026',
+  heute: [[null, 'Höchstens 6 Köder pro Patent und 10 pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also einen weglassen. Direktionsverordnung Art. 20'],
+    [['09-01', '12-31'], 'Flussmündungen gesperrt bis 31. Dezember', 'Je 200 m um Aare und Lütschine, Trüschen sind erlaubt. Auf der Karte orange, Anhang 2', 'Flussmündungen jetzt offen']],
+  teile: [
+    ['Schleppen', 'Direktionsverordnung Art. 13 und 20', [
+      'Höchstens 6 Köder pro Person mit Patent, höchstens 10 pro Boot.',
+      'Pro Köder höchstens 3 Haken, auch Drillinge.']],
+    ['Schongebiete', 'Direktionsverordnung Art. 9 und Anhang 2', [
+      'Vom 1. September bis 31. Dezember nicht fischen: 200 m um die Mündungen von Aare und Lütschine. Auf unserer Karte orange.',
+      'Trüschen darf man dort das ganze Jahr fischen.',
+      'Bei Anlegestellen nicht fischen, während ein Kursschiff ankommt oder abfährt.']],
+    ['Vom stehenden Boot', 'Direktionsverordnung Art. 20', [
+      'Höchstens 2 Ruten mit je höchstens 2 Ködern.',
+      'Hegene: je Rute höchstens 5 Köder mit je einem Einfachhaken.',
+      'Oder 6 Schäubli und eine Rute.']],
+    ['Haken und Köder', 'Direktionsverordnung Art. 5, 13 und 18', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische.',
+      'Fische nicht anfüttern.']],
+    ['Gefangene Fische', 'Direktionsverordnung Art. 4 und 4a', [
+      'Behaltene Fische sofort betäuben und töten, bevor man den Haken löst. Nicht austauschen.',
+      'Zu klein, geschützt oder in der Schonzeit: sofort zurücksetzen, möglichst ohne anzufassen. Sitzt der Haken tief: Schnur direkt vor dem Maul abschneiden.']],
+    ['Immer dabei', 'Direktionsverordnung Art. 5, 10 und 10b, Anhang 3', [
+      'Patent des Kantons Bern und ein amtlicher Ausweis mit Foto.',
+      'Jeden behaltenen Fisch ab 15 cm sofort eintragen, bevor man weiterfischt. Das Fangbuch dieser App ersetzt die Statistik nicht.',
+      'Die Angelgeräte nie unbeaufsichtigt lassen.']]
+  ],
+  quellen: [
+    ['Direktionsverordnung über die Fischerei', 'Das gilt rechtlich, BSG 923.111.1, mit Anhängen, Fassung seit 1. Januar 2026', 'https://www.belex.sites.be.ch/app/de/texts_of_law/923.111.1'],
+    ['Verordnung über die Fischerei', 'BSG 923.111, erlaubte Zeiten in Art. 13', 'https://www.belex.sites.be.ch/app/de/texts_of_law/923.111']]
+}, {
+  id: 'bielersee', name: 'Bielersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Bielersee im Kanton Bern.',
+  arten: {
+    Hecht: { m: 45, s: ['03-01', '04-30'], n: 5 }, Forelle: { m: 45, s: ['09-01', '01-31'], n: 3, x: 'Höchstens 30 pro Jahr aus Brienzer-, Thuner- und Bielersee zusammen.' }, Barsch: { m: 15, s: null, n: 100 },
+    Felchen: { m: 23, s: ['11-01', '12-31'], n: 20 }, Seesaibling: { m: 22, s: ['11-01', '12-31'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag.' }, Zander: { m: 0, s: ['04-01', '05-31'], n: 5 }
+  },
+  nie: 'Das Felchenmass von 23 cm gilt höchstens bis Ende 2028. Kanadische Seeforelle: ab 22 cm, Schonzeit 1. November bis 31. Dezember. Das ganze Jahr geschützt: Äsche, Aal, Nase und weitere seltene Arten.',
+  zeit: { sommer: [5, 24], winter: [6, 20] }, rolle: false, bach: null, qs: 'Direktionsverordnung, Anhang 1', qf: 'Direktionsverordnung Art. 14 und Anhang 1, Stand 1. Januar 2026',
+  heute: [[null, 'Höchstens 6 Köder pro Patent und 10 pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also einen weglassen. Direktionsverordnung Art. 20']],
+  teile: [
+    ['Schleppen', 'Direktionsverordnung Art. 13 und 20', [
+      'Höchstens 6 Köder pro Person mit Patent, höchstens 10 pro Boot.',
+      'Pro Köder höchstens 3 Haken, auch Drillinge.']],
+    ['Schongebiete', 'Direktionsverordnung Art. 9 und Anhang 2', [
+      'Mündung des Twannbachs: im Umkreis, den die Tafeln zeigen, das ganze Jahr nicht fischen. Auf unserer Karte rot, ungefähr.',
+      'Hagneck: bis zu den Tafeln bei den zwei Mündungen der Aare das ganze Jahr nicht fischen. Auf unserer Karte rot, ungefähr.',
+      'Naturschutzgebiete wie bei der St. Petersinsel sind auf unserer Karte nicht eingezeichnet, es gelten die Bojen und Tafeln.',
+      'Bei Anlegestellen nicht fischen, während ein Kursschiff ankommt oder abfährt.']],
+    ['Vom stehenden Boot', 'Direktionsverordnung Art. 20', [
+      'Höchstens 2 Ruten mit je höchstens 2 Ködern.',
+      'Hegene: je Rute höchstens 5 Köder mit je einem Einfachhaken.',
+      'Oder 6 Schäubli und eine Rute.']],
+    ['Haken und Köder', 'Direktionsverordnung Art. 5, 13 und 18', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische.',
+      'Fische nicht anfüttern.']],
+    ['Gefangene Fische', 'Direktionsverordnung Art. 4 und 4a', [
+      'Behaltene Fische sofort betäuben und töten, bevor man den Haken löst. Nicht austauschen.',
+      'Zu klein, geschützt oder in der Schonzeit: sofort zurücksetzen, möglichst ohne anzufassen. Sitzt der Haken tief: Schnur direkt vor dem Maul abschneiden.']],
+    ['Immer dabei', 'Direktionsverordnung Art. 5, 10 und 10b, Anhang 3', [
+      'Patent des Kantons Bern und ein amtlicher Ausweis mit Foto.',
+      'Jeden behaltenen Fisch ab 15 cm sofort eintragen, bevor man weiterfischt. Das Fangbuch dieser App ersetzt die Statistik nicht.',
+      'Die Angelgeräte nie unbeaufsichtigt lassen.']]
+  ],
+  quellen: [
+    ['Direktionsverordnung über die Fischerei', 'Das gilt rechtlich, BSG 923.111.1, mit Anhängen, Fassung seit 1. Januar 2026', 'https://www.belex.sites.be.ch/app/de/texts_of_law/923.111.1'],
+    ['Verordnung über die Fischerei', 'BSG 923.111, erlaubte Zeiten in Art. 13', 'https://www.belex.sites.be.ch/app/de/texts_of_law/923.111']]
+}, {
+  id: 'neuenburgersee', name: 'Neuenburgersee', stand: '2. Januar 2027', ab: '2025-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Neuenburgersee in den Kantonen Neuenburg, Waadt und Freiburg.',
+  arten: {
+    Hecht: { m: 45, s: ['04-01', '04-20'], n: 7, x: 'Höchstens 100 pro Jahr.' }, Forelle: { m: 40, s: ['10-25', '01-16'], n: 3, x: 'Höchstens 30 pro Jahr.' }, Barsch: { m: 0, s: ['04-15', '05-31'], n: 80, x: 'Jeden gefangenen Egli muss man behalten.' },
+    Felchen: { m: 25, s: ['10-15', '02-29'], n: 8 }, Seesaibling: { m: 0, s: ['01-01', '12-31'], n: 0, x: 'Das ganze Jahr geschützt.' }, Zander: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Wels: ab 50 cm, Schonzeit 15. Mai bis 15. Juni. Das ganze Jahr geschützt: Seesaibling, Äsche, Aal, Nase und Bitterling. Krebse fangen ist verboten.',
+  zeit: { sommer: [5, 22], winter: [7, 19] }, rolle: false, bach: null, schlepp: ['11-01', '01-16'], qs: 'Auszug aus der Gesetzgebung 2027', qf: 'Auszug aus der Gesetzgebung, Ausgabe 2027',
+  heute: [[['11-01', '01-16'], 'Schleppen verboten bis 16. Januar', 'Auszug aus der Gesetzgebung 2027', 'Schleppen erlaubt, verboten nur vom 1. November bis 16. Januar'],
+    [null, 'Höchstens 12 Köder beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, das passt. Auszug aus der Gesetzgebung 2027'],
+    [['10-01', '01-31'], 'Bei Bachmündungen 300 m Abstand bis 31. Januar', 'Auf der Karte orange', 'Beim Schleppen 100 m Abstand von Bachmündungen']],
+  teile: [
+    ['Schleppen', 'Auszug aus der Gesetzgebung 2027', [
+      'Verboten vom 1. November bis zum Tag vor der Eröffnung der Forellenfischerei. Sie geht 2027 am 17. Januar auf.',
+      'Höchstens 12 Köder mit je höchstens 3 Haken direkt am Köder.',
+      'Abstand zu Netzen und Reusen halten.']],
+    ['Sperrgebiete', 'Auszug aus der Gesetzgebung 2027', [
+      'Vogelschutzgebiete am Südufer, im Fanel und bei Grandson: weder vom Ufer noch vom Boot fischen. In einem Teil davon ist auch das Befahren verboten, auf unserer Karte steht es beim Antippen.',
+      'Bach- und Flussmündungen und Zihlkanal: vom 1. Oktober bis 31. Januar 300 m Abstand, sonst beim Schleppen 100 m. Auf unserer Karte ist der grosse Abstand orange.',
+      'Kleine Bäche ohne Namen fehlen auf unserer Karte.',
+      'Mindestens 30 m weg von markierten Badeplätzen. In Häfen und bei ihrer Einfahrt nicht auswerfen.',
+      'Bei Landestegen nicht fischen, während ein Kursschiff ankommt oder abfährt.']],
+    ['Zeiten', 'Auszug aus der Gesetzgebung 2027', [
+      'Vom Boot: Winterzeit 7 bis 19 Uhr, Sommerzeit 5 bis 22 Uhr.',
+      'Eine Stunde nach Schluss darf man mit Fischereigeräten oder Fischen nicht mehr auf dem See sein.']],
+    ['Vom stehenden Boot', 'Auszug aus der Gesetzgebung 2027', [
+      'Höchstens 3 Schwebangeln, 2 Setzangeln und 1 Wurfangel.',
+      'Hegene, hier Gambe genannt: nur eine, höchstens 6 Einfachhaken. Für Egli verboten vom 15. April bis 31. Mai, für Felchen vom 15. Oktober bis Ende Februar.',
+      'Mit der Hegene auf Felchen nur, wo es mindestens 20 m tief ist.']],
+    ['Haken und Köder', 'Auszug aus der Gesetzgebung 2027', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische. Tote nur aus dem Neuenburgersee.']],
+    ['Gefangene Fische', 'Auszug aus der Gesetzgebung 2027', [
+      'Sofort töten. Mit Sachkundenachweis darf man sie bis zum Ende des Fischertags lebend halten, aber nicht wieder freilassen.']]
+  ],
+  quellen: [
+    ['Auszug aus der Gesetzgebung, Ausgabe 2027', 'Kanton Freiburg, deutsch und französisch', 'https://www.fr.ch/de/document/581056'],
+    ['Wasser- und Zugvogelreservate', 'Bundesinventar, Bundesamt für Umwelt', 'https://map.geo.admin.ch/?layers=ch.bafu.bundesinventare-vogelreservate']]
+}, {
+  id: 'murtensee', name: 'Murtensee', stand: '2. Januar 2027', ab: '2025-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Murtensee in den Kantonen Freiburg und Waadt.',
+  arten: {
+    Hecht: { m: 45, s: ['03-15', '04-15'], n: 5, x: 'Höchstens 100 pro Jahr.' }, Forelle: { m: 45, s: ['10-25', '01-16'], n: 2, x: 'Höchstens 20 pro Jahr.' }, Barsch: { m: 0, s: ['04-15', '05-31'], n: 70, x: 'Jeden gefangenen Egli muss man behalten.' },
+    Felchen: { m: 30, s: ['10-15', '12-31'], n: 8, x: 'Höchstens 100 pro Jahr.' }, Seesaibling: { m: 0, s: null, n: 0 }, Zander: { m: 0, s: null, n: 5, x: 'Höchstens 50 pro Jahr.' }
+  },
+  nie: 'Wels: ab 50 cm, Schonzeit 15. Mai bis 15. Juni. Das ganze Jahr geschützt: Äsche, Aal, Nase und Bitterling. Krebse fangen ist verboten.',
+  zeit: { sommer: [4, 22], winter: [6, 19] }, rolle: false, bach: null, schlepp: ['11-01', '01-16'], qs: 'Auszug aus der Gesetzgebung 2027', qf: 'Auszug aus der Gesetzgebung, Ausgabe 2027',
+  heute: [[['11-01', '01-16'], 'Schleppen verboten bis 16. Januar', 'Auszug aus der Gesetzgebung 2027', 'Schleppen erlaubt, verboten nur vom 1. November bis 16. Januar'],
+    [null, 'Höchstens 8 Köder pro Person und 16 pro Boot beim Schleppen', 'Auszug aus der Gesetzgebung 2027'],
+    [['10-25', '01-16'], 'Bei drei Mündungen 300 m Abstand bis 16. Januar', 'Broye, Chandon und Löwenbergbach, auf der Karte orange', 'Mündungen von Broye, Chandon und Löwenbergbach offen, ausser in abgegrenzten Bereichen']],
+  teile: [
+    ['Schleppen', 'Auszug aus der Gesetzgebung 2027', [
+      'Verboten vom 1. November bis zum Tag vor der Eröffnung der Forellenfischerei. Sie geht 2027 am 17. Januar auf.',
+      'Höchstens 8 Köder pro Person, höchstens 16 pro Boot, je höchstens 3 Haken direkt am Köder.']],
+    ['Sperrgebiete', 'Auszug aus der Gesetzgebung 2027', [
+      'Mündungen von Broye, Chandon und Löwenbergbach: 300 m Abstand, solange die Forelle Schonzeit hat. Auf unserer Karte orange.',
+      'Bei der Mündung der Broye ist das Fischen in den abgegrenzten Bereichen das ganze Jahr verboten. Sie fehlen auf unserer Karte, es gelten die Bojen und Tafeln.',
+      'Mindestens 30 m weg von markierten Badeplätzen. In Häfen und bei ihrer Einfahrt nicht auswerfen.',
+      'Bei Landestegen nicht fischen, während ein Kursschiff ankommt oder abfährt.']],
+    ['Zeiten', 'Auszug aus der Gesetzgebung 2027', [
+      'Winterzeit 6 bis 19 Uhr, Sommerzeit 4 bis 22 Uhr.',
+      'Eine halbe Stunde nach Schluss darf man mit Fischereigeräten oder Fischen nicht mehr auf dem See sein.']],
+    ['Vom stehenden Boot', 'Auszug aus der Gesetzgebung 2027', [
+      'Höchstens 3 Schwebangeln, 3 Senkangeln, 3 Setzangeln oder 1 Wurfangel.',
+      'Hegene, hier Gambe genannt: nur eine, höchstens 5 Einfachhaken. Für Egli verboten vom 15. April bis 31. Mai, für Felchen vom 15. Oktober bis 31. Dezember.']],
+    ['Haken und Köder', 'Auszug aus der Gesetzgebung 2027', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Keine lebenden Köderfische. Tote nur aus dem Murtensee.']],
+    ['Gefangene Fische', 'Auszug aus der Gesetzgebung 2027', [
+      'Sofort töten. Mit Sachkundenachweis darf man sie bis zum Ende des Fischertags lebend halten, aber nicht wieder freilassen.']]
+  ],
+  quellen: [
+    ['Auszug aus der Gesetzgebung, Ausgabe 2027', 'Kanton Freiburg, deutsch und französisch', 'https://www.fr.ch/de/document/581006']]
+}, {
+  id: 'lacdejoux', name: 'Lac de Joux', stand: '2. Januar 2027', ab: '2023-11-08', jahr: 2027,
+  wo: 'Gelten für den Lac de Joux im Kanton Waadt. Für Lac Brenet und Lac Ter gibt es zum Teil andere Regeln.',
+  arten: {
+    Hecht: { m: 50, s: ['04-10', '05-10'], n: 3, x: 'Höchstens 50 pro Jahr.' }, Forelle: { m: 45, s: ['10-15', '01-15'], n: 2, x: 'Höchstens 5 pro Jahr.' }, Barsch: { m: 15, s: ['04-15', '05-31'], n: 50, x: 'Höchstens 600 pro Jahr.' },
+    Felchen: { m: 30, s: ['11-01', '12-15'], n: 8, x: 'Höchstens 50 pro Jahr.' }, Seesaibling: { m: 0, s: null, n: 0 }, Zander: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Die Äsche ist das ganze Jahr geschützt. Krebse nur mit Bewilligung. Zu Seesaibling und Zander steht in den Weisungen kein Mass.',
+  zeit: { sommer: [5, 22], winter: [7, 19] }, rolle: false, bach: null, qs: 'Weisungen Art. 5', qf: 'Weisungen Art. 5 und 27',
+  heute: [[['10-15', '01-15'], 'Schleppen nur auf Hecht mit Ködern ab 18 cm bis 15. Januar', 'Schonzeit der Forelle, Weisungen Art. 17', 'Keine Mindestgrösse für Köder beim Schleppen'],
+    [null, 'Höchstens 5 Schnüre und 5 Köder pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also sechs weglassen. Weisungen Art. 17'],
+    [null, 'Schnüre höchstens 100 m lang und 25 m neben dem Boot', 'Gilt für Seehunde und Sideplaner, Weisungen Art. 17']],
+  teile: [
+    ['Schleppen', 'Weisungen Art. 10 und 17', [
+      'Es braucht das Patent C, es schliesst das Schleppen ein.',
+      'Höchstens 5 Schnüre pro Boot mit zusammen höchstens 5 Ködern, je höchstens 3 Haken.',
+      'Höchstens 100 m hinter dem Boot und 25 m auf jeder Seite.',
+      'Während der Schonzeit der Forelle nur auf Hecht, mit Ködern ab 18 cm. Haken und Tauchschaufel zählen nicht mit.',
+      'Mit weissem Ball darf man in der inneren Uferzone dem Ufer entlang fahren, höchstens 10 km/h.']],
+    ['Sperrgebiete', 'Weisungen Art. 8', [
+      'Mündung der Orbe bis zur Linie Chez le Poisson bis Rocheray: nicht fischen. Auf unserer Karte rot.',
+      'Mündung der Lionne in L’Abbaye, 45 m um den Steg: nicht fischen. Auf unserer Karte rot.',
+      'Von der Schleuse aus nicht fischen.',
+      'Mindestens 20 m weg von Bojen mit Fischereigeräten, wenn man ankert.']],
+    ['Vom stehenden Boot', 'Weisungen Art. 18 und 19', [
+      'Höchstens 3 Angeln mit je einem Köder.',
+      'Hegene, hier Gambe genannt: nur eine, höchstens 6 Einfachhaken. Für Egli verboten vom 15. April bis 31. Mai, für Felchen vom 1. November bis 15. Dezember.']],
+    ['Haken und Köder', 'Weisungen Art. 23 und 24', [
+      'Widerhaken nur mit Sachkundenachweis.',
+      'Köderfische nur aus dem Vallée de Joux. Lebende sind beim Schleppen verboten.']],
+    ['Gefangene Fische', 'Weisungen Art. 5 und 25', [
+      'Zu klein oder in der Schonzeit: sofort und sorgfältig zurücksetzen. Kann der Fisch nicht überleben: töten und zurück ins Wasser.']],
+    ['Immer dabei', 'Weisungen Art. 14 und 28', [
+      'Patent und ein amtlicher Ausweis mit Foto.',
+      'Kontrollheft: Tag und See zu Beginn eintragen, jeden Fang sofort. Das Fangbuch dieser App ersetzt es nicht.']]
+  ],
+  quellen: [
+    ['Weisungen Lac de Joux, Brenet und Ter', 'Das gilt rechtlich, Kanton Waadt, 8. November 2023, auf Französisch', 'https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/L%C3%A9gislation/DIRECTIVES_JOUX_2023.pdf']]
+}
+, {
+  id: 'silsersee', name: 'Silsersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Silsersee, Lej da Segl, im Kanton Graubünden. Fischen vom Boot ist hier ein privates Recht, das Patent des Kantons allein reicht dafür nicht.',
+  arten: {
+    Hecht: { m: 0, s: ['10-01', '04-30'], n: 0 }, Forelle: { m: 26, s: ['10-01', '04-30'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag.' }, Barsch: { m: 0, s: ['10-01', '04-30'], n: 0 },
+    Felchen: { m: 0, s: ['10-01', '04-30'], n: 0 }, Seesaibling: { m: 24, s: ['10-01', '04-30'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag. Kanadischer Seesaibling, Namaycush: kein Mass und keine Höchstzahl.' }, Zander: { m: 0, s: ['10-01', '04-30'], n: 0 }
+  },
+  nie: 'Ausserhalb der Saison vom 1. Mai bis 30. September ist das Fischen verboten. Kanadischer Seesaibling, Namaycush: kein Mass und keine Höchstzahl.',
+  zeit: { sommer: [5, 23], winter: [5, 23] }, rolle: false, bach: null, qs: 'Betriebsvorschriften Art. 11', qf: 'Betriebsvorschriften Art. 11, 19 bis 23 und Anhang 1 und 2',
+  heute: [[['10-01', '04-30'], 'Saison geschlossen, offen ab 1. Mai', 'Betriebsvorschriften Art. 11 und Anhang 2', 'Saison offen bis 30. September'],
+    [null, 'Vom Boot nur mit Erlaubnis der Inhaber des Bootsfischereirechts', 'Vorher fragen, Betriebsvorschriften Art. 28'],
+    [null, 'Nur eine Angel pro Person, höchstens 3 Hakenspitzen', 'Betriebsvorschriften Art. 26 und 27'],
+    [null, 'Keine Widerhaken, nicht einmal mitführen', 'Betriebsvorschriften Art. 27']],
+  teile: [
+    ['Vom Boot fischen', 'Betriebsvorschriften Art. 28', [
+      'In Graubünden ist Fischen vom Boot verboten. Dieser See ist eine Ausnahme, aber das Recht dazu ist privat.',
+      'Wer ein Boot brauchen darf und wie man schleppen darf, steht im Reglement des Sees. Wir haben es nicht gefunden, darum vorher bei der Gemeinde fragen.']],
+    ['Angeln', 'Betriebsvorschriften Art. 26 und 27', [
+      'Pro Person gleichzeitig nur ein Angelgerät.',
+      'An einer Schnur oder an einem Köder höchstens 3 Hakenspitzen, also ein Drilling.',
+      'Widerhaken sind verboten, auch in der Köderkiste.']],
+    ['Sperrgebiete', 'Betriebsvorschriften Anhang 2 und 3', [
+      'Inn beim Auslauf des Silsersees bis zum Lej Giazöl: das ganze Jahr nicht fischen.']],
+    ['Gefangene Fische', 'Betriebsvorschriften Art. 30 bis 32', [
+      'Mit nasser Hand landen, betäuben, töten und erst dann vom Haken lösen.',
+      'Zu klein oder geschützt: sofort zurücksetzen. Sitzt der Haken tief: Vorfach abschneiden.',
+      'Fischen, nur um die Fische wieder freizulassen, ist verboten.']],
+    ['Immer dabei', 'Betriebsvorschriften', [
+      'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.']]
+  ],
+  quellen: [
+    ['Fischereibetriebsvorschriften Graubünden', 'Das gilt rechtlich, BR 760.155, Fassung seit 1. Januar 2026', 'https://www.gr.ch/DE/institutionen/verwaltung/diem/ajf/recht/Documents/Vorschriften%20und%20Karten/FBV%202026%20DE.pdf']]
+}, {
+  id: 'silvaplanersee', name: 'Silvaplanersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Silvaplanersee, Lej da Silvaplauna, im Kanton Graubünden. Fischen vom Boot ist hier ein privates Recht, das Patent des Kantons allein reicht dafür nicht.',
+  arten: {
+    Hecht: { m: 0, s: ['10-01', '04-30'], n: 0 }, Forelle: { m: 26, s: ['10-01', '04-30'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag.' }, Barsch: { m: 0, s: ['10-01', '04-30'], n: 0 },
+    Felchen: { m: 0, s: ['10-01', '04-30'], n: 0 }, Seesaibling: { m: 24, s: ['10-01', '04-30'], n: 6, x: 'Forellen und Saiblinge zusammen höchstens 6 pro Tag. Kanadischer Seesaibling, Namaycush: kein Mass und keine Höchstzahl.' }, Zander: { m: 0, s: ['10-01', '04-30'], n: 0 }
+  },
+  nie: 'Ausserhalb der Saison vom 1. Mai bis 30. September ist das Fischen verboten. Kanadischer Seesaibling, Namaycush: kein Mass und keine Höchstzahl.',
+  zeit: { sommer: [5, 23], winter: [5, 23] }, rolle: false, bach: null, qs: 'Betriebsvorschriften Art. 11', qf: 'Betriebsvorschriften Art. 11, 19 bis 23 und Anhang 1 und 2',
+  heute: [[['10-01', '04-30'], 'Saison geschlossen, offen ab 1. Mai', 'Betriebsvorschriften Art. 11 und Anhang 2', 'Saison offen bis 30. September'],
+    [null, 'Vom Boot nur mit Erlaubnis der Inhaber des Bootsfischereirechts', 'Vorher fragen, Betriebsvorschriften Art. 28'],
+    [null, 'Nur eine Angel pro Person, höchstens 3 Hakenspitzen', 'Betriebsvorschriften Art. 26 und 27'],
+    [null, 'Keine Widerhaken, nicht einmal mitführen', 'Betriebsvorschriften Art. 27']],
+  teile: [
+    ['Vom Boot fischen', 'Betriebsvorschriften Art. 28', [
+      'In Graubünden ist Fischen vom Boot verboten. Dieser See ist eine Ausnahme, aber das Recht dazu ist privat.',
+      'Wer ein Boot brauchen darf und wie man schleppen darf, steht im Reglement des Sees. Wir haben es nicht gefunden, darum vorher bei der Gemeinde fragen.']],
+    ['Angeln', 'Betriebsvorschriften Art. 26 und 27', [
+      'Pro Person gleichzeitig nur ein Angelgerät.',
+      'An einer Schnur oder an einem Köder höchstens 3 Hakenspitzen, also ein Drilling.',
+      'Widerhaken sind verboten, auch in der Köderkiste.']],
+    ['Sperrgebiete', 'Betriebsvorschriften Anhang 2 und 3', [
+      'Rechte Seite bei der Mündung der Fedacla: das ganze Jahr nicht fischen. Auf unserer Karte nicht eingezeichnet.',
+      'Inn zwischen Silser- und Silvaplanersee: nur vom 15. Juni bis 30. September.']],
+    ['Gefangene Fische', 'Betriebsvorschriften Art. 30 bis 32', [
+      'Mit nasser Hand landen, betäuben, töten und erst dann vom Haken lösen.',
+      'Zu klein oder geschützt: sofort zurücksetzen. Sitzt der Haken tief: Vorfach abschneiden.',
+      'Fischen, nur um die Fische wieder freizulassen, ist verboten.']],
+    ['Immer dabei', 'Betriebsvorschriften', [
+      'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.']]
+  ],
+  quellen: [
+    ['Fischereibetriebsvorschriften Graubünden', 'Das gilt rechtlich, BR 760.155, Fassung seit 1. Januar 2026', 'https://www.gr.ch/DE/institutionen/verwaltung/diem/ajf/recht/Documents/Vorschriften%20und%20Karten/FBV%202026%20DE.pdf']]
+}, {
+  id: 'genfersee', name: 'Genfersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den ganzen Genfersee in der Schweiz und in Frankreich. Einzelne Kantone und Frankreich dürfen zusätzliche Verbote festlegen.',
+  arten: {
+    Hecht: { m: 50, s: ['03-20', '04-20'], n: 5 }, Forelle: { m: 0, s: ['10-04', '01-16'], n: 4, x: 'Mass 35 cm. Trotzdem muss man jede gefangene Forelle behalten, auch zu kleine zählen zur Höchstzahl. Höchstens 100 pro Jahr.' }, Barsch: { m: 0, s: ['05-01', '05-25'], n: 100, x: 'Mass 15 cm. Trotzdem muss man jeden gefangenen Egli behalten.' },
+    Felchen: { m: 37, s: ['10-04', '01-16'], n: 10, x: 'Höchstens 200 pro Jahr.' }, Seesaibling: { m: 0, s: ['10-04', '01-16'], n: 8, x: 'Mass 30 cm. Trotzdem muss man jeden gefangenen Seesaibling behalten, auch zu kleine zählen zur Höchstzahl. Höchstens 200 pro Jahr.' }, Zander: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Forelle 35 cm, Seesaibling 30 cm und Egli 15 cm: Das Mass gilt, aber Hobbyfischer dürfen diese Arten nie zurücksetzen, auch wenn sie zu klein sind. In der Schonzeit gefangene Fische muss man sofort zurücksetzen. Die Äsche ist das ganze Jahr geschützt.',
+  zeit: { sonne: 30 }, rolle: false, bach: null, hin: 'Patent und Fangplatz müssen zum gleichen Land gehören: Im Wasser des anderen Landes darf man keine Fanggeräte auslegen.', qs: 'Reglement Art. 39', qf: 'Reglement Art. 38 bis 40',
+  heute: [[['10-04', '01-16'], 'Schleppen nur auf Hecht mit Ködern ab 18 cm bis 16. Januar', 'Höchstens 10 Köder pro Boot, 500 m weg von den genannten Mündungen, Reglement Art. 32 und 44', 'Keine Mindestgrösse für Köder beim Schleppen'],
+    [null, 'Höchstens 20 Köder pro Person und 30 pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, das passt. Reglement Art. 32'],
+    [null, 'Schnüre höchstens 200 m lang und 50 m neben dem Boot', 'Gilt für Seehunde und Sideplaner, Reglement Art. 32']],
+  teile: [
+    ['Schleppen', 'Reglement Art. 32', [
+      'Höchstens 20 Köder pro Person und 30 pro Boot, je höchstens 3 Haken.',
+      'Höchstens 200 m hinter dem Boot und 50 m auf jeder Seite.',
+      'Während der Schonzeit von Forelle, Seesaibling und Felchen nur auf Hecht: höchstens 10 Köder pro Boot, jeder ab 18 cm. Haken und Tauchschaufel zählen nicht mit.']],
+    ['Sperrgebiete', 'Reglement Art. 43 bis 45', [
+      'An mehreren Mündungen in der Schweiz ist Schleppen das ganze Jahr verboten, auf unserer Karte rot.',
+      'An weiteren Mündungen gilt das nur während der Schonzeit, auf unserer Karte orange.',
+      'Laichplätze des Seesaiblings bei Saint-Gingolph, Chillon, Montreux, Meillerie, Dranse und Ripaille: nach der Schonzeit noch 15 Tage gesperrt. Auf unserer Karte nicht eingezeichnet.',
+      'In Schilf und Naturschutzgebieten nicht fischen.']],
+    ['Zeiten', 'Reglement Art. 47', [
+      'Von einer halben Stunde vor Sonnenaufgang bis eine halbe Stunde nach Sonnenuntergang.']],
+    ['Vom stehenden Boot', 'Reglement Art. 33', [
+      'Höchstens 3 Angeln und zusammen 18 Haken.',
+      'Hegene, hier Gambe genannt: vom 1. bis 25. Mai verboten.',
+      'Nicht an Bojen von Berufsfischern festmachen.']],
+    ['Haken und Köder', 'Reglement Art. 32 und 42', [
+      'Widerhaken sind beim Schleppen erlaubt.',
+      'Lebende Köderfische sind beim Schleppen verboten.',
+      'Forelle, Seesaibling, Felchen, Hecht, Egli und Äsche nicht als Köder brauchen.']],
+    ['Zwei Länder', 'Reglement Art. 2 und 4', [
+      'Man darf nur ein Patent für den Genfersee haben, aus der Schweiz oder aus Frankreich.',
+      'Im Wasser des anderen Landes darf man keine Fanggeräte auslegen. Ob das auch fürs Schleppen gilt, steht nicht ausdrücklich da: bleib auf deiner Seite der Grenze.']],
+    ['Immer dabei', 'Reglement Art. 50', [
+      'Patent und Kontrollheft. Jeden Fang sofort eintragen. Das Fangbuch dieser App ersetzt es nicht.']]
+  ],
+  quellen: [
+    ['Reglement zum Abkommen Schweiz und Frankreich', 'Das gilt rechtlich, AS 2025 738, seit 1. Januar 2026, auf Französisch', 'https://www.ge.ch/document/1316/annexe/file/541890']]
+}, {
+  id: 'bodensee', name: 'Bodensee', stand: '2. Januar 2027', ab: '2026-02-01', jahr: 2027,
+  wo: 'Das sind die Schweizer Regeln für den Obersee. In Deutschland und Österreich gelten eigene Verordnungen mit ähnlichen Regeln. Das Patent muss zum Ufer passen, an dem du fischst. Für den Untersee gelten sie nicht.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 }, Forelle: { m: 60, s: ['11-01', '01-10'], n: 0, x: 'Für Regenbogenforellen gibt es kein Mass und keine Schonzeit.' }, Barsch: { m: 0, s: ['04-20', '05-10'], n: 30, x: 'Vom 10. Mai bis 15. September muss man Egli über 13 cm behalten, sonst alle.' },
+    Felchen: { m: 0, s: ['01-01', '12-31'], n: 0, x: 'In der Schweiz das ganze Jahr geschützt, Stand der Verordnung 1. Februar 2026.' }, Seesaibling: { m: 0, s: ['11-01', '12-31'], n: 5, x: 'Jeden gefangenen Seesaibling muss man behalten.' }, Zander: { m: 40, s: ['04-01', '05-31'], n: 0 }
+  },
+  nie: 'Deutschland erlaubt Felchen ab 1. Mai 2027 wieder, 3 pro Tag. In der Schweizer Verordnung haben wir das am 2. Januar 2027 noch nicht gefunden, darum vorher beim Kanton nachschauen. Karpfen ab 25 cm, Schleie ab 20 cm, Aal ab 50 cm, Äsche ab 35 cm mit Schonzeit vom 1. Februar bis 30. April. Schonzeiten beginnen und enden um 12 Uhr.',
+  zeit: { sonne: 60 }, rolle: false, bach: null, schlepp: ['11-01', '01-10'], qs: 'Verordnung Art. 27', qf: 'Verordnung Art. 27, Stand 1. Februar 2026',
+  heute: [[['11-01', '01-10'], 'Schleppen verboten bis 10. Januar, 12 Uhr', 'Verordnung Art. 18', 'Schleppen erlaubt, verboten nur vom 1. November bis 10. Januar'],
+    [null, 'Höchstens 8 Köder pro Boot beim Schleppen', '6 Ruten und 5 Köder an der Tiefseerolle sind 11, also drei weglassen. Verordnung Art. 18'],
+    [null, 'Drillinge und Zweierhaken nur ohne Widerhaken', 'Einfache Haken dürfen Widerhaken haben, Verordnung Art. 18'],
+    [['11-01', '01-31'], 'Schutzgebiete der Seeforelle gesperrt bis 31. Januar', 'Mündungen von Goldach und Steinach, Luxburger Bucht und Güttingen, Bestimmungen Thurgau', 'Schutzgebiete der Seeforelle jetzt offen']],
+  teile: [
+    ['Schleppen', 'Verordnung Art. 18, Bestimmungen Thurgau', [
+      'Verboten vom 1. November, 12 Uhr, bis 10. Januar, 12 Uhr. Unter Segeln immer verboten.',
+      'Höchstens 8 Anbissstellen pro Patent und pro Boot.',
+      'Zweierhaken und Drillinge nur ohne Widerhaken.',
+      'Eine weisse Flagge setzen, kein weisser Ball.',
+      'Wo es weniger als 5 m tief ist, nicht mit Motor fischen.',
+      'Mindestens 25 m Abstand zu Netzen, Reusen und Legschnüren.']],
+    ['Sperrgebiete', 'Bestimmungen Thurgau 2024', [
+      'Vom 1. November bis 31. Januar gesperrt: Mündungen von Goldach und Steinach, Luxburger Bucht und Güttingen.',
+      'Vor Horn ist Fischen und Ankern in einem bezeichneten Gebiet immer verboten.',
+      'Diese Gebiete sind auf unserer Karte nicht eingezeichnet, es gelten die Tafeln und Bojen.']],
+    ['Zeiten', 'Verordnung Art. 8, Bestimmungen Thurgau 2024', [
+      'Von einer Stunde vor Sonnenaufgang bis eine Stunde nach Sonnenuntergang.',
+      'Vom 1. Mai bis 30. September an Sonn- und Feiertagen ab 17 Uhr nicht mehr fischen, wo der See höchstens 25 m tief ist. Gilt im Kanton Thurgau.']],
+    ['Vom stehenden Boot', 'Verordnung Art. 18', [
+      'Höchstens 2 Angeln mit je höchstens 2 Haken.',
+      'Hegene: nur eine und keine andere Angel daneben, höchstens 5 Haken.',
+      'Angeln mit mehreren Haken: Hakenweite vom Boot aus mindestens 6 mm.']],
+    ['Haken und Köder', 'Verordnung Art. 9 und 29', [
+      'Keine lebenden Köderfische. Tote nur Kaulbarsche und Weissfische aus dem Bodensee.',
+      'Kein Licht, um Fische anzulocken.']],
+    ['Gefangene Fische', 'Verordnung Art. 27, Bestimmungen Thurgau', [
+      'Zu klein oder in der Schonzeit: sofort und sorgfältig zurücksetzen.',
+      'Alle anderen sofort töten, nicht lebend halten. Auf dem See nicht filetieren.']],
+    ['Immer dabei', 'Bestimmungen Thurgau 2024', [
+      'Patent, Sachkundenachweis und ein amtlicher Ausweis.',
+      'Massstab zum Messen der Fische.',
+      'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.']]
+  ],
+  quellen: [
+    ['Verordnung über die Fischerei im Bodensee-Obersee', 'Das gilt rechtlich, SR 923.31, Stand 1. Februar 2026', 'https://www.fedlex.admin.ch/eli/cc/1997/2417_2417_2417/de'],
+    ['Bestimmungen Sportfischerei', 'Kanton Thurgau, Ausgabe 2024', 'https://jfv.tg.ch/public/upload/assets/158511/Bestimmungen_Sportfischerei_Bodensee-Obersee_2024.pdf'],
+    ['Deutsche Seite', 'Regierungspräsidium Tübingen, Anordnung für 2027', 'https://rp.baden-wuerttemberg.de/fileadmin/RP-Internet/Themenportal/Landwirtschaft_und_Fischerei/Fischerei/Documents/Einzelanordnung_Bodenseefischerei.pdf']]
+}, {
+  id: 'luganersee', name: 'Luganersee', stand: '2. Januar 2027', ab: '2025-10-03', jahr: 2027,
+  wo: 'Das sind die Tessiner Regeln für die Schweizer Seite des Luganersees, auch Ceresio genannt. Die Arme nach Porlezza und Porto Ceresio und die Bucht von Lavena gehören ganz oder teilweise zu Italien.',
+  hin: 'Achtung Grenze: Diese Regeln und das Tessiner Patent gelten nur auf der Schweizer Seite. In Italien braucht es eine italienische Lizenz.',
+  arten: {
+    Hecht: { m: 45, s: ['03-15', '04-30'], n: 2 }, Forelle: { m: 40, s: ['09-26', '12-20'], n: 5, x: 'Forellen und Seesaiblinge zusammen höchstens 5.' }, Barsch: { m: 18, s: ['04-01', '05-31'], n: 50 },
+    Felchen: { m: 30, s: ['11-15', '01-24'], n: 15, x: 'Forellen, Saiblinge und Felchen zusammen höchstens 15.' }, Seesaibling: { m: 25, s: ['11-15', '01-24'], n: 5, x: 'Forellen und Seesaiblinge zusammen höchstens 5.' }, Zander: { m: 40, s: ['04-01', '05-31'], n: 5 }
+  },
+  nie: 'Die Schonzeiten beginnen und enden am Mittag um 12 Uhr. Agone ab 20 cm, Schonzeit 15. Mai bis 15. Juni. Karpfen ab 30 cm und Schleie ab 25 cm, Schonzeit Juni. Das ganze Jahr geschützt: Aal, Alborella, Pigo und einheimische Krebse.',
+  // Feste Zeiten pro Monat, während der Sommerzeit eine Stunde später
+  zeit: { monat: [[7, 18], [6, 19], [6, 20], [5, 20.5], [4, 21], [4, 21.25], [4, 21.25], [4, 21.25], [5, 20.5], [6, 19], [6, 18], [7, 18]] },
+  rolle: false, bach: null, qs: 'Reglement RALCSP, Anhang 2, Art. 1', qf: 'Reglement RALCSP (923.110), Anhang 2, Art. 1',
+  heute: [
+    [null, 'Live-Sonar nicht einmal mitführen', 'Gemeint sind Echolote, die Fische in Echtzeit zeigen. Anhang 2, Art. 6'],
+    [['09-26', '12-20'], 'Keine Köder unter 18 cm beim Schleppen', 'Solange die Forelle Schonzeit hat. Seehund und Molagna sind dann ganz verboten'],
+    [['03-15', '04-30'], 'Keine Köder über 18 cm beim Schleppen', 'Solange der Hecht Schonzeit hat'],
+    [['04-01', '05-31'], 'Drei Uferstreifen gesperrt bis 31. Mai', 'Golf von Lugano, Golf von Agno und Capolago, Dekret 923.250, Art. 4', 'Uferstreifen jetzt offen']],
+  teile: [
+    ['Schleppen', 'Reglement RALCSP, Anhang 2, Tabelle 4', [
+      'Höchstens 6 Ruten pro Boot, jede mit einem Köder und höchstens einem Sideplaner.',
+      'Downrigger sind erlaubt.',
+      'Nur ein Seehund, höchstens 8 Köder. Nicht zusammen mit Sideplanern an den Ruten.',
+      'Tiefe Schleppschnur (Tirlindana): höchstens 8 Köder, nicht vom 1. April bis 31. Mai.',
+      'Alle Geräte zusammen: höchstens 25 Köder pro Boot.',
+      'Während der Forellenschonzeit: kein Seehund und keine Molagna, keine Köder unter 18 cm.',
+      'Während der Hechtschonzeit: keine Köder über 18 cm.']],
+    ['Sperrgebiete', 'Dekret 923.250, gültig 2025 bis 2030, Art. 3, 4 und 6', [
+      'Mündungen von Cassarate, Laveggio, Magliasina und Vedeggio: das ganze Jahr verboten.',
+      'Bögen des Damms von Melide, Fischkäfige beim Hafen Lugano Loreto und Zollanlagen von Ponte Tresa: das ganze Jahr verboten, es gelten die Tafeln.',
+      'Vom 1. April bis 31. Mai verboten: Golf von Lugano zwischen Cassarate und dem Springbrunnen in Paradiso, 80 m ab Ufer. Golf von Agno von Cosliva bis zum alten Vedeggio, 100 m ab Ufer. Capolago zwischen dem Lido Riva San Vitale und der Schiffstation.',
+      'Nur die vier Mündungen sind auf unserer Karte eingezeichnet, ungefähr. Das Dekret nennt keine Masse, es gelten die Tafeln und Bojen.']],
+    ['Vom stehenden Boot', 'Reglement RALCSP, Anhang 2, Tabelle 4', [
+      'Höchstens 2 Ruten pro Person, zusammen höchstens 10 Köder.']],
+    ['Haken und Köder', 'Reglement RALCSP, Anhang 2, Art. 3 und 6', [
+      'Widerhaken sind beim Schleppen und mit der Rute erlaubt.',
+      'Lebende Köderfische sind beim Schleppen und mit der Rute erlaubt, wenn sie sich frei bewegen können.']],
+    ['Gefangene Fische', 'Reglement RALCSP, Anhang 2, Art. 1 und 6', [
+      'Wels, Schwarzbarsch, Sonnenbarsch, Katzenwels und andere fremde Arten: sofort töten.',
+      'Unterwegs weder Kopf noch Schwanz abschneiden.',
+      'Keine zu kleinen Fische an Bord haben.']],
+    ['Patent im Tessin', 'Fischereigesetz und Reglement Tessin', [
+      'Fürs Boot: Jahrespatent D1 oder Ferienpatent T1 für 2 oder 7 Tage.',
+      'Beim Schleppen darf eine Person ohne Patent helfen.',
+      'Die Rute nie unbeaufsichtigt lassen.']]
+  ],
+  quellen: [
+    ['Reglement zum Fischereigesetz, Anhang 2', 'Das gilt rechtlich, Tessin 923.110, auf Italienisch', 'https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581'],
+    ['Sperrgebiete 2025 bis 2030', 'Dekret 923.250, auf Italienisch', 'https://www.lexfind.ch/tolv/249458/it']]
+}, {
+  id: 'pfaeffikersee', name: 'Pfäffikersee', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2027,
+  wo: 'Gelten für den Pfäffikersee im Kanton Zürich.',
+  hin: 'Auf dem Pfäffikersee sind Schiffe mit Motor verboten, ausser mit Bewilligung des Kantons.',
+  arten: {
+    Hecht: { m: 45, s: ['03-01', '04-30'], n: 5 }, Forelle: { m: 40, s: ['10-01', '12-25'], n: 2 }, Barsch: { m: 0, s: null, n: 50 },
+    Felchen: { m: 25, s: ['11-20', '12-31'], n: 10 }, Zander: { m: 40, s: ['04-01', '05-31'], n: 0 }
+  },
+  nie: 'Aal, Nase und weitere vom Aussterben bedrohte Arten sind das ganze Jahr geschützt.',
+  zeit: null, rolle: false, bach: null, qs: 'Fischereireglement § 21', qf: 'Fischereireglement § 14, 20 und 21',
+  heute: [[null, 'Motor verboten, auch beim Schleppen', 'Ausser mit Bewilligung des Kantons. Rudern ist erlaubt. Bundesinventar der Vogelreservate Nr. 120'],
+    [null, 'Höchstens 6 Köder pro Person beim Schleppen', 'Fischereireglement § 18'],
+    [['04-01', '08-15'], 'Schutzgebiet gesperrt bis 15. August', 'Auf der Karte rot. Bundesinventar Nr. 120, Teilgebiet IIb', 'Sommer-Schutzgebiet jetzt offen'],
+    [['11-20', '03-31'], 'Winter-Schutzgebiete gesperrt bis 31. März', 'Auf der Karte rot. Bundesinventar Nr. 120, Teilgebiet IIb*', 'Winter-Schutzgebiete jetzt offen']],
+  teile: [
+    ['Boot auf den Pfäffikersee bringen', 'Kanton Zürich, Bundesinventar der Vogelreservate Nr. 120', [
+      'Nur Schiffe ohne Motor. Ausnahmen brauchen eine Bewilligung des Kantons.',
+      'Höchstens 7,5 m lang und 2,5 m breit, Aufbauten höchstens 1,5 m über dem Wasser.',
+      'Seit 2025 nur mit Freigabe einwassern, wegen der Quaggamuschel. Frage vorher beim Kanton nach.']],
+    ['Schutzzonen auf dem See', 'Bundesinventar der Wasser- und Zugvogelreservate, Objekt 120', [
+      'Teilgebiet I: das ganze Jahr nicht befahren und nicht baden.',
+      'Teilgebiet IIb: vom 1. April bis 15. August nicht befahren.',
+      'Teilgebiet IIb*: vom 20. November bis 31. März nicht befahren.',
+      'Überall 25 m Abstand zu Schilf und anderen Uferpflanzen.']],
+    ['Schleppen', 'Fischereireglement § 18', [
+      'Höchstens 6 Köder pro Person mit Patent.']],
+    ['Vom stehenden Boot', 'Fischereireglement § 17', [
+      'Höchstens 3 Ruten oder Handschnüre pro Person mit Patent.']],
+    ['Haken und Köder', 'Fischereireglement § 12 und 19', [
+      'Einfachhaken mit Widerhaken nur mit Sachkundenachweis.',
+      'Nur tote Köderfische, und nur solche aus dem Pfäffikersee.']],
+    ['Gefangene Fische', 'Fischereireglement § 11', [
+      'Zu klein oder in der Schonzeit: sofort und sorgfältig mit nassen Händen zurücksetzen.',
+      'Alle anderen sofort töten. Lebend aufbewahren ist verboten.']],
+    ['Immer dabei', 'Fischereireglement § 1, 10 und 13', [
+      'Seenpatent oder Patent für den Pfäffikersee, fürs Boot mit dem «Zusatz Boot».',
+      'Fangstatistik führen. Das Fangbuch dieser App ersetzt sie nicht.',
+      '50 m Abstand zu Netzen der Berufsfischer, sie haben Vorrang.']]
+  ],
+  quellen: [
+    ['Fischereireglement', 'Das gilt rechtlich, Kanton Zürich 923.12, Fassung 2026', 'https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/48A4C553CF678D4AC1258D9500465B88/$File/923.12.pdf'],
+    ['Vogelreservat Pfäffikersee', 'Schutzzonen und Bestimmungen, Bund', 'https://api3.geo.admin.ch/featureattachments/ch.bafu.bundesinventare-vogelreservate/objectsheets/2023revision/nr120.pdf'],
+    ['Regeln für Schiffe', 'Kanton Zürich, Schiffsprüfung', 'https://www.zh.ch/de/mobilitaet/schifffahrt/schiffspruefung.html']]
+}, {
+  id: 'kloentalersee', name: 'Klöntalersee', stand: '2. Januar 2027', ab: '2019-01-15', jahr: 2027,
+  wo: 'Gelten für den Klöntalersee im Kanton Glarus.',
+  hin: 'Der Klöntalersee ist ein Stausee. Die Tiefen gelten für den vollen See, im Frühling kann das Wasser viel tiefer liegen.',
+  arten: {
+    Hecht: { m: 45, s: ['03-01', '04-30'], n: 25 }, Forelle: { m: 30, s: ['10-01', '03-31'], n: 6 }, Seesaibling: { m: 30, s: ['10-01', '03-31'], n: 6 },
+    Felchen: { m: 25, s: ['11-20', '12-31'], n: 15 }, Barsch: { m: 0, s: null, n: 25 }
+  },
+  nie: 'Alle Krebse sind das ganze Jahr geschützt.',
+  zeit: { sommer: [4, 23], winter: [6, 20] }, rolle: false, bach: null, schlepp: ['01-01', '03-31'], qs: 'Verordnung Art. 15 und 16', qf: 'Verordnung Art. 16, 17 und 18',
+  heute: [[['01-01', '03-31'], 'Der See ist bis 31. März für jede Fischerei geschlossen', 'Offen vom 1. April bis 31. Dezember. Verordnung Art. 15', 'Der See ist zum Fischen offen bis 31. Dezember'],
+    [null, 'Beim Schleppen nur 2 Köderstellen, mit Zusatzpatent 5', 'Verordnung Art. 8']],
+  teile: [
+    ['Schleppen', 'Verordnung Art. 8', [
+      'Mit dem Zusatzpatent «Schleppangelfischerei» höchstens 5 Anbissstellen, Haken mit oder ohne Widerhaken.',
+      'Ohne Zusatzpatent höchstens 2 Anbissstellen, nur ohne Widerhaken.',
+      'Weisser Ball von mindestens 30 cm Durchmesser, von allen Seiten sichtbar.',
+      'Ausleger auf einer Seite höchstens 25 m vom Boot weg. Auf beiden Seiten zusammen höchstens 25 m auseinander.']],
+    ['Mit dem Boot', 'Schifffahrtsgesetz Art. 3 und 4, Verordnung dazu Art. 3a', [
+      'Motoren sind erlaubt, höchstens 15 km/h.',
+      'Sonst gelten die Schifffahrtsregeln vom Zürichsee und Walensee.',
+      'Boote nur an bewilligten Liegeplätzen stationieren.',
+      'Für Boote aus anderen Kantonen: frage vor dem Einwassern beim Kanton Glarus nach.']],
+    ['Vom stehenden Boot oder Ufer', 'Verordnung Art. 6 und 7', [
+      'Höchstens 2 Ruten pro Patent, dann ohne zusätzliche Freiangel.',
+      'Die Hegene ist vom Boot aus erlaubt.']],
+    ['Haken und Köder', 'Verordnung Art. 6 und 10', [
+      'Widerhaken nur mit Sachkundenachweis, und nur für Hegene und Schleppen.',
+      'Nur tote Köderfische, und nur Arten, die im See natürlich vorkommen.',
+      'Anfüttern ist verboten.']],
+    ['Gefangene Fische', 'Verordnung Art. 4, 17 und 18', [
+      'Forelle, Saibling und Äsche: zusammen höchstens 6 pro Tag.',
+      'Zu klein oder in der Schonzeit: sofort und sorgfältig mit nassen Händen zurücksetzen.',
+      'Zum Landen in der Regel den Feumer brauchen.']],
+    ['Immer dabei', 'Verordnung Art. 19', [
+      'Fangstatistik mittragen und jeden Fang sofort eintragen. Das Fangbuch dieser App ersetzt sie nicht.',
+      'Statistik bis 15. Januar des nächsten Jahres abgeben.']]
+  ],
+  quellen: [
+    ['Fischereiverordnung', 'Das gilt rechtlich, Kanton Glarus VI E/31/3, Stand 15. Januar 2019', 'https://gl.lexwork.naz.ch/de/dta/VI-E.31.3.pdf'],
+    ['Schifffahrtsgesetz', 'Kanton Glarus VII D/4/1', 'https://gl.lexwork.naz.ch/de/dta/VII-D.4.1.pdf'],
+    ['Höchstgeschwindigkeit', 'Kanton Glarus VII D/4/2', 'https://gl.lexwork.naz.ch/de/dta/VII-D.4.2.pdf']]
+}
+];
