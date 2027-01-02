@@ -73,11 +73,15 @@ if($('fisch')){// Werte aus wissen.js der App, gleich wie in der Tabelle: Tempo 
   $('fw').innerHTML=[0,5,10,15].map((t,q)=>`<div class="ba" style="top:${Y(t)}px;--q:${q}"><span>${t} m</span></div>`).join('')+`<div class="zo" style="top:${Y(c)}px;height:${(d-c)*12}px"></div><svg class="li" viewBox="0 0 100 292" preserveAspectRatio="none" aria-hidden="true"><path d="M84 44Q58 50 46 ${y-3}"/></svg>${BOOT}<div class="ru fix" style="left:46%;top:${y}px">${bild('w')}</div>`}
  for(const[id,g]of[['fi',x=>f=x],['ja',x=>j=+x],['te',x=>k=+x]])$(id).onclick=e=>{const b=e.target.closest('button');if(b){g(b.dataset.w);drin(id,b);neu()}};neu()}
 
+// Gäste-Crew wie in der App (index.html, FGAST)
+const CREW=[{kopf:5,haar:3,bart:1,mund:1,top:2,hand:4,haut:"#f0bd95",auge:"#6f93a8",haarc:"#96522a",hutc:"#3a3d45",jacke:"#17191d",weste:"#15181b",hose:"#2b586e"},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,hand:5,haut:"#f0bd95",haarc:"#5a3a22",hutc:"#3a3d45",jacke:"#20242e",weste:"#15181b",hose:"#15181b"},{kopf:4,bart:3,brille:2,ohr:1,top:1,hand:3,haut:"#f0bd95",haarc:"#33241b",hutc:"#6b6845",jacke:"#1c2438",weste:"#15181b",hose:"#776d5b"}];
+// Gastschlüssel: nur gesetzt, bis der Simulator geladen ist, sonst wäre die App danach auch Gast. Zwei Simulatoren können sich überschneiden, darum gezählt
+const GAST={n:0,alt:null,an(){const k='greenape-gast';if(!this.n)this.alt=sessionStorage.getItem(k);sessionStorage.setItem(k,'1');this.n++;let w=true;return()=>{if(!w)return;w=false;if(!--this.n)this.alt===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,this.alt)}}};
+// Kein Markenname am Motor
+const marke=s=>s.crewG.parent.traverse(o=>{const t=o.material?.map,c=t?.image;if(c?.width===512&&c.height===160){c.getContext('2d').clearRect(0,0,512,118);t.needsUpdate=true}});
 // Echter Simulator aus der App (/start/sim.html), lädt erst auf Klick (gut 3 MB). Läuft als Gast: liest und speichert nichts.
 // Bedienfeld mit Ködernamen, GPS und Warnungen sind hier ausgeblendet. Ausser Sicht wird nicht gezeichnet
-if($('sim3')){const B=$('sim3'),G='greenape-gast';let F=null,uhr,sicht=null;
- // Gäste-Crew wie in der App (index.html, FGAST)
- const CREW=[{kopf:5,haar:3,bart:1,mund:1,top:2,hand:4,haut:"#f0bd95",auge:"#6f93a8",haarc:"#96522a",hutc:"#3a3d45",jacke:"#17191d",weste:"#15181b",hose:"#2b586e"},{kopf:6,haar:3,bart:4,brille:3,top:3,zip:1,hand:5,haut:"#f0bd95",haarc:"#5a3a22",hutc:"#3a3d45",jacke:"#20242e",weste:"#15181b",hose:"#15181b"},{kopf:4,bart:3,brille:2,ohr:1,top:1,hand:3,haut:"#f0bd95",haarc:"#33241b",hutc:"#6b6845",jacke:"#1c2438",weste:"#15181b",hose:"#776d5b"}];
+if($('sim3')){const B=$('sim3');let F=null,uhr,sicht=null;
  // Neutrale Beispielköder für die Ruten 1 bis 6 und T1 bis T5: Nase bei x = 1, Schwanz bei 0. Farben Rücken, Seite, Bauch, Streifen. Form wie koTeile() in der App sie übergibt
  const K3=[['f','#2f5d2a','#9fae3c','#f4efcf','#16240f'],['f','#23486b','#9fb6c4','#f6f7f3',''],['f','#8d2f12','#f08a1c','#ffe08a','#2a120a'],['f','#3a4f66','#c9d3da','#ffffff','#26333f'],['l','#f0c94a','#d99a2b'],['f','#2c62b8','#8fb4de','#eef3f7',''],['l','#d9dee3','#9aa7b2'],['l','#e7a35a','#b8642a'],['l','#f0c94a','#c8502a'],['l','#e8dfe6','#9fc9c4'],['l','#d9dee3','#3b73c4']],
   rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -91,13 +95,12 @@ if($('sim3')){const B=$('sim3'),G='greenape-gast';let F=null,uhr,sicht=null;
   if(art==='f')for(const[P,f]of[[[[.06,.01,0],[-.2,.17,0],[-.12,.01,0],[-.2,-.15,0]],A],[[[.62,.13,0],[.4,.25,0],[.36,.14,0]],A],[[[.56,-.12,0],[.42,-.23,0],[.38,-.12,0]],X||Q]]){const g=dazu(P,P.map(()=>[0,0,1]),P.map(()=>f));for(let i=2;i<P.length;i++)ix.push(g,g+i-1,g+i)}
   return{p,n,c:col,i:ix,u:[],bild:null,o:1}};
  const fertig=s=>{K3.forEach((k,i)=>s.koeder(i<6?i:i+2,[teil(k)],i<6?.16:.09));
-  s.crewG.parent.traverse(o=>{const t=o.material?.map,c=t?.image;if(c?.width===512&&c.height===160){c.getContext('2d').clearRect(0,0,512,118);t.needsUpdate=true}}); // kein Markenname am Motor
+  marke(s);
   const o=s.orb,hoch=()=>{const m=-.6*(s.depth(s.pos.e,s.pos.n)||25),c=o.object;if(c.position.y<m){c.position.y=m;c.lookAt(o.target)}};if(o){o.maxDistance=250;o.addEventListener('change',hoch)}}; // Kamera nie unter den Seegrund
  B.insertAdjacentHTML('beforeend','<button class="cta"></button><p role="status"></p><button class="zu3">×</button>');const[start,zu]=B.querySelectorAll('button'),p=B.querySelector('p');
  const text=()=>{start.textContent=t('s1');zu.setAttribute('aria-label',t('s4'));p.textContent=t(B.classList.contains('feh')?'s3':'s2');try{F?.contentDocument.querySelectorAll('#views [data-v]').forEach(b=>TXT[b.dataset.v]&&(b.textContent=t(b.dataset.v)));F?.contentDocument.querySelectorAll(".lb b").forEach(b=>{if(TXT.bw.includes(b.textContent))b.textContent=t("bw")})}catch(e){}};
  const aus=feh=>{clearTimeout(uhr);sicht?.disconnect();F?.remove();F=null;B.className=feh?'feh':'';text()};
- start.onclick=()=>{let alt=null;try{alt=sessionStorage.getItem(G);sessionStorage.setItem(G,'1')}catch(e){return aus(true)}
-  const zurueck=()=>{try{alt===null?sessionStorage.removeItem(G):sessionStorage.setItem(G,alt)}catch(e){}};
+ start.onclick=()=>{let zurueck;try{zurueck=GAST.an()}catch(e){return aus(true)}
   B.className='an';F=document.createElement('iframe');F.title='Simulator';F.allow="geolocation 'none'";F.src='/start/sim.html';
   F.onload=()=>{zurueck();const d=F?.contentDocument;if(!d?.getElementById('views'))return aus(true);const s=d.createElement('style');s.textContent='#panel,#modus,#top,#kw,#mh,#vb,#vz,[data-c]{display:none!important}html,body,main{height:100%!important;overflow:hidden}main{display:block!important}#stage{position:fixed!important;inset:0;height:100%!important;min-height:0!important}';d.head.append(s);
    try{fertig(F.contentWindow.__sim)}catch(e){console.warn('Simulator',e.message)}
@@ -107,15 +110,35 @@ if($('sim3')){const B=$('sim3'),G='greenape-gast';let F=null,uhr,sicht=null;
  addEventListener('message',e=>{if(F&&e.source===F.contentWindow&&e.data?.app==='greenape'&&e.data.k==='bereit'){clearTimeout(uhr);B.classList.add('da')}});
  zu.onclick=()=>{aus();start.focus({preventScroll:true})};text();beiSprache(text)}
 
-// Film in AV1 (scharf), für Geräte ohne AV1 in H.264 (avc)
-// Titelbild: Kamerafahrt ums Boot wie auf der Startseite der App (bilder/titel-*.mp4, aufgenommen mit titelfahrt.ps1). Kommt erst nach dem Bild und der Seite dazu.
-// Nicht bei Datensparmodus, langsamem Netz oder wenn das Gerät weniger Bewegung wünscht
-if($('tb')){const H=matchMedia($('tb').previousElementSibling.media),netz=navigator.connection,held=document.querySelector('.held');let V=null,K=null,halt=false,da=true;
- const los=()=>{if(V&&!halt&&da&&!document.hidden)V.play().catch(()=>{});else V?.pause()},
+// Startbild: echtes 3D aus der App (/start/sim.html, gut 3 MB), die Kamera fährt langsam ums Boot. So ist es auf jedem Bildschirm so scharf wie die App.
+// Zuerst steht das Standbild da (bilder/titel-*.webp, mit startbild.ps1 aus genau dieser Ansicht gemacht), dann blendet das 3D ein.
+// Geht 3D nicht oder ruckelt es stark, kommt der Film (bilder/titel-*.mp4, aufgenommen mit titelfahrt.ps1), in AV1 oder für ältere Geräte in H.264 (avc).
+// Nichts davon bei Datensparmodus, langsamem Netz oder wenn das Gerät weniger Bewegung wünscht
+if($('tb')){const H=matchMedia($('tb').previousElementSibling.media),netz=navigator.connection,held=document.querySelector('.held');let V=null,K=null,F=null,halt=false,da=true;
+ const los=()=>{if(F)F.style.display=da?'':'none';if(V&&!halt&&da&&!document.hidden)V.play().catch(()=>{});else V?.pause()},
  knopf=()=>{K.setAttribute('aria-label',t(halt?'p2':'p1'));K.innerHTML=`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${halt?'M4 2l12 7-12 7z':'M3 2h4v14H3zM11 2h4v14h-4z'}"/></svg>`},
  film=async()=>{const hoch=H.matches,[w,h]=hoch?[1080,1920]:[2560,1440];let art="avc";try{const q=await navigator.mediaCapabilities.decodingInfo({type:"file",video:{contentType:"video/mp4; codecs=\"av01.0.12M.08\"",width:w,height:h,bitrate:5e6,framerate:30}});if(q.supported&&q.smooth)art="av1"}catch(e){}
   V?.remove();V=document.createElement('video');V.className='tb';V.muted=V.loop=V.playsInline=true;V.setAttribute('aria-hidden','true');V.addEventListener('playing',()=>{V.classList.add('an');K.hidden=false},{once:true});V.src=`/bilder/titel-${hoch?"hoch":"breit"}-${art}.mp4`;$('tb').parentNode.after(V);los()},
- start=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||netz?.saveData||/2g|3g/.test(netz?.effectiveType))return;K=document.createElement('button');K.className='pau';K.hidden=true;K.onclick=()=>{halt=!halt;knopf();los()};knopf();held.append(K);beiSprache(knopf);film();H.addEventListener('change',film);
+ // Kamera wie im Film. Der Blickwinkel muss bleiben (der ferne Hintergrund der App hat denselben fest). Auf sehr breiten Bildschirmen ist das 3D darum höher als das Startbild (index.html, iframe.tb), und die Kamera geht entsprechend weiter weg
+ kamera=(s,R)=>{const o=s.orb,c=o.object;let w=2.45+Math.PI/16,zt=0,q=1;o.enabled=false;
+  o.update=()=>{const n=performance.now(),d=zt?Math.min(.1,(n-zt)/1000):0;zt=n;if(!halt&&held.classList.contains('live'))w+=d*Math.PI/16;
+   const h=c.aspect<1;q=h||!R.clientHeight?1:R.clientHeight/held.clientHeight;const r=(h?21:13.5)*q,y=h?3.5:1.1;
+   o.target.set(-.2,y,0);c.position.set(-.2+Math.cos(w)*r,h?4.4:y+2*q,Math.sin(w)*r);c.lookAt(o.target)}},
+ live=()=>{let weg,uhr;const ende=()=>{weg?.();clearTimeout(uhr);removeEventListener('message',bereit);document.removeEventListener('click',klick,true);removeEventListener('pagehide',fort)},
+   zumFilm=()=>{ende();F?.remove();F=null;held.classList.remove('live');film()},
+   // Geht jemand in die App, bevor das 3D geladen ist, darf die App nicht als Gast starten
+   fort=()=>{ende();if(!held.classList.contains('live')){F?.remove();F=null}},klick=e=>{if(e.target.closest?.('a[href*="/start"]'))fort()},
+   bereit=e=>{if(!F||e.source!==F.contentWindow||e.data?.app!=='greenape'||e.data.k!=='bereit')return;ende();held.classList.add('live');K.hidden=false;
+    // Handys zeichnet die App mit höchstens 1,5 Bildpunkten, hier 2. Wird es dem Gerät zu viel, schaltet sie selber zurück
+    const W=F.contentWindow,g=W.__sim.gl,z=Math.min(2,devicePixelRatio);if(!W.__stufe?.[0]&&g.getPixelRatio()<z){g.setPixelRatio(z);g.setSize(F.clientWidth,F.clientHeight,false)}
+    setTimeout(()=>{if(F&&(F.contentWindow.__stufe?.[0]||0)>1)zumFilm()},9000)};
+  try{const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});if(!g)return film();g.getExtension('WEBGL_lose_context')?.loseContext();weg=GAST.an()}catch(e){return film()}
+  F=document.createElement('iframe');F.className='tb';F.tabIndex=-1;F.setAttribute('aria-hidden','true');F.allow="geolocation 'none'";F.src='/start/sim.html';
+  F.onload=()=>{weg();try{const w=F.contentWindow,d=F.contentDocument,s=d.createElement('style');s.textContent='#stage>:not(canvas),#panel{display:none!important}html,body,main{height:100%!important;overflow:hidden}main{display:block!important}#stage{position:fixed!important;inset:0;height:100%!important;min-height:0!important}';d.head.append(s);
+   if(!w.__sim.gl)throw 0;marke(w.__sim);kamera(w.__sim,F);w.postMessage({app:'greenape',k:'crew',f:CREW},location.origin);w.dispatchEvent(new Event('resize'))}catch(e){zumFilm()}};
+  addEventListener('message',bereit);addEventListener('pagehide',fort);document.addEventListener('click',klick,true);uhr=setTimeout(zumFilm,30000);$('tb').parentNode.after(F)},
+
+ start=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||netz?.saveData||/2g|3g/.test(netz?.effectiveType))return;K=document.createElement('button');K.className='pau';K.hidden=true;K.onclick=()=>{halt=!halt;knopf();los()};knopf();held.append(K);beiSprache(knopf);live();H.addEventListener('change',()=>{if(V)film()});
   new IntersectionObserver(([e])=>{da=e.isIntersecting;los()}).observe(held);document.addEventListener('visibilitychange',los)};
  document.readyState==='complete'?start():addEventListener('load',()=>setTimeout(start,300))}
 }
