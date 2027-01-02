@@ -1296,5 +1296,837 @@ const REGELN = [{
     ['Angelregeln 2026', 'Fischerei Müritz-Plau GmbH', 'https://www.mueritzfischer.de/wp-content/uploads/2025/11/Angelregeln2026.pdf'],
     ['Binnenfischereiverordnung', 'Mecklenburg-Vorpommern, Arbeitskopie Stand 2011', 'https://www.lallf.de/fileadmin/media/PDF/fischer/3_Gesetze/MV_2005_BiFO_kdf2011.pdf'],
     ['Touristenfischereischein', 'Broschüre vom Mai 2026, Deutsch und Englisch', 'https://www.lallf.de/fileadmin/media/PDF/fischer/9_sonstiges/Broschuere-zbFS-MV_20260526.pdf']]
+}, {
+  id: 'unden', name: 'Unden', stand: '2. Januar 2027', ab: '2026-06-14', jahr: 2026,
+  wo: 'Gelten für den Unden in Schweden mit der Schleppkarte (Trollingkort) von Undens FVO.',
+  hin: 'Auf dem Unden nur mit der Schleppkarte und 300 m vom Ufer weg schleppen. Pro Tag gibt es nur 2 Karten.',
+  arten: {
+    Hecht: { m: 0, s: ['10-01', '11-30'], n: 0, x: 'Über 110 cm muss er zurück.' }, Forelle: { m: 50, s: ['10-01', '11-30'], n: 2, x: 'Über 80 cm muss sie zurück. Forelle und Seesaibling zusammen höchstens 2.' }, Barsch: { m: 0, s: ['10-01', '11-30'], n: 0, x: 'Über 45 cm muss er zurück.' },
+    Felchen: { m: 0, s: ['10-01', '11-30'], n: 0 }, Seesaibling: { m: 50, s: ['10-01', '11-30'], n: 2, x: 'Über 80 cm muss er zurück. Forelle und Seesaibling zusammen höchstens 2.' }
+  },
+  nie: 'Forelle und Seesaibling nur von 50 bis 80 cm behalten, zusammen höchstens 2 pro Tag und Karte. Hecht über 110 cm und Barsch über 45 cm zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Undens FVO', qf: 'Regeln für die Schleppkarte, Undens FVO, 14. Juni 2026',
+  heute: [[['10-01', '11-30'], 'Unden: Fischen ganz verboten bis 30. November', 'Gilt für alle Arten, vom 1. Oktober bis 30. November. Undens FVO', 'Unden ist offen'],
+    [null, 'Beim Schleppen mindestens 300 m vom Ufer weg', 'Auch von Inseln. Ausnahmen stehen auf der Karte zur Schleppkarte. Undens FVO'],
+    [null, 'Höchstens 10 Köder pro Boot', 'Mit der Schleppkarte. Undens FVO']],
+  teile: [
+    ['Schleppen', 'Undens FVO, Trolling, 14. Juni 2026', [
+      'Es braucht die Schleppkarte (Trollingkort). Sie gilt für ein Boot, pro Tag gibt es nur 2.',
+      'Höchstens 10 Köder pro Boot.',
+      'Mindestens 300 m vom Ufer weg, Inseln zählen als Ufer.',
+      'Bis ans Ufer darf man nur an zwei Stellen im Norden: östlich vom Tivedsbadet und rund um die Halbinsel bei Ramsnäs. Genau zeigt es die Karte zur Schleppkarte.',
+      'Mit der normalen Angelkarte sind es höchstens 2 Köder, auch 300 m vom Ufer weg, und ab der Insel Hallön nach Norden nicht mit Motor.']],
+    ['Gefangene Fische', 'Undens FVO, Trolling, 14. Juni 2026', [
+      'Jeden Fang auf iFiske melden, auch zurückgesetzte Fische.',
+      'Forelle und Seesaibling unter 50 oder über 80 cm sofort zurück.']],
+    ['Immer dabei', 'Undens FVO', [
+      'Die Karte gibt es auf ifiske.se. Jugendliche bis 15 Jahre fischen gratis, mit den gleichen Regeln.',
+      'Bei einem Verstoss kostet es 2000 schwedische Kronen.',
+      'Wassermotorräder sind auf dem Unden verboten. Andere Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln zur Schleppkarte', 'Undens FVO auf iFiske, 14. Juni 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/431'],
+    ['Karte zur Schleppkarte', 'Wo man bis ans Ufer schleppen darf, Schwedisch', 'https://www.ifiske.se/pdf/166/TrollingFkort_Unden.pdf'],
+    ['Regeln zur Angelkarte', 'Undens FVO auf iFiske, 2. Mai 2022, Englisch', 'https://www.ifiske.se/en/rule/121']]
+}, {
+  id: 'hjaelmaren', name: 'Hjälmaren', stand: '2. Januar 2027', ab: '2026-06-12', jahr: 2026,
+  wo: 'Gelten für den Hjälmaren in Schweden, für das Angeln auf öffentlichem Wasser.',
+  hin: 'Auf dem Hjälmaren nur im grossen Becken und mehr als 300 m vom Ufer schleppen. Näher und in den Buchten ist privates Wasser.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 }, Barsch: { m: 0, s: null, n: 0 }, Zander: { m: 45, s: null, n: 0 }
+  },
+  nie: 'Zander erst ab 45 cm. Aal und Krebse sind verboten.',
+  zeit: null, rolle: false, bach: null, qs: 'FIFS 2004:37', qf: 'FIFS 2004:37, Kapitel 2, § 15, und Länsstyrelsen Örebro',
+  heute: [[null, 'Höchstens 10 Köder pro Boot', 'Beim Schleppen auf öffentlichem Wasser. FIFS 2004:37, Kapitel 2, § 10'],
+    [null, 'Mehr als 300 m vom Ufer bleiben', 'Näher ist das Wasser privat, dort ist Schleppen ohne Erlaubnis verboten. Gesetz 1950:595, § 2']],
+  teile: [
+    ['Schleppen', 'FIFS 2004:37, Kapitel 2, § 10, und Länsstyrelsen Örebro', [
+      'Auf öffentlichem Wasser braucht es keine Angelkarte.',
+      'Höchstens 10 Köder pro Boot, für alle zusammen.',
+      'Auf privatem Wasser ist Schleppen ohne Erlaubnis verboten.']],
+    ['Was ist privates Wasser?', 'Gesetz 1950:595, § 2, 3 und 6, Fischereigesetz 1993:787, Anhang', [
+      'Alles bis 300 m vom Festland und von Inseln ab 100 m Länge. Ist das Wasser weiter draussen noch nicht 3 m tief, geht es bis zur 3-m-Linie. Dieser Streifen ist auf der Karte nicht eingezeichnet.',
+      'Buchten, deren Eingang höchstens 1 km breit ist. Darum haben wir Hemfjärden und Östra Hjälmaren im Osten eingezeichnet.',
+      'Das Wasser westlich von Vinön bis Djursnäs. Eingezeichnet, Grenze ungefähr.',
+      'Mellanfjärden: frei ist nur die Mitte, mindestens 1 km vom Festland und von Inseln ab 100 m Länge.']],
+    ['Gefangene Fische', 'FIFS 2004:37, Kapitel 2, § 15 und 16', [
+      'Zu klein: sofort ins Wasser zurück.',
+      'Fische mit Mindestmass nicht zerteilt an Land bringen.']],
+    ['Immer dabei', 'Länsstyrelsen Örebro', [
+      'Auch wer nicht in Schweden wohnt, darf mit der Rute fischen.',
+      'In Naturreservaten und Vogelschutzgebieten gelten weitere Verbote. Sie sind nicht eingezeichnet.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['FIFS 2004:37', 'Das gilt rechtlich, Havs- och vattenmyndigheten, Stand 12. Juni 2026, Schwedisch', 'https://www.havochvatten.se/download/18.4cae583b19e984866166e392/1781258119883/HVMFS-FIFS-2004-37-keu-260612.pdf'],
+    ['Fischen in Örebro län', 'Länsstyrelsen Örebro, Schwedisch', 'https://www.lansstyrelsen.se/orebro/djur/fiske/fiskevatten.html'],
+    ['Gesetz 1950:595', 'Grenze zu privatem Wasser, Schwedisch', 'https://data.riksdagen.se/dokument/sfs-1950-595.text']]
+}, {
+  id: 'sottern', name: 'Sottern', stand: '2. Januar 2027', ab: '2025-03-03', jahr: 2025,
+  wo: 'Gelten für den Teil vom Sottern in Schweden, der zu Brevens Bruk gehört, mit der Schleppkarte (Trolling).',
+  hin: 'Auf dem Sottern braucht es die Schleppkarte von Brevens Bruk. Im Westen gilt sie nicht.',
+  arten: {
+    Hecht: { m: 45, s: null, n: 3, x: 'Über 90 cm muss er zurück.' }, Barsch: { m: 0, s: null, n: 0 }, Zander: { m: 45, s: null, n: 3 }
+  },
+  nie: 'Hecht nur von 45 bis 90 cm behalten, höchstens 3 pro Tag. Zander ab 45 cm, höchstens 3 pro Tag.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Brevens Bruk', qf: 'Regeln Sottern, Brevens Bruk AB, 3. März 2025',
+  heute: [[null, 'Höchstens 4 Ruten pro Karte und 6 pro Boot', 'Beim Schleppen, mit der Schleppkarte. Brevens Bruk'],
+    [['05-15', '06-20'], 'Ein Gebiet im Südosten ist gesperrt bis 20. Juni', 'Laichgebiet, auf der Karte von Brevens Bruk markiert', 'Das Laichgebiet im Südosten ist offen']],
+  teile: [
+    ['Schleppen', 'Brevens Bruk AB, 3. März 2025', [
+      'Es braucht die Schleppkarte (Trolling).',
+      'Höchstens 4 Ruten pro Karte und 6 Ruten pro Boot.']],
+    ['Besondere Stellen', 'Brevens Bruk AB, 3. März 2025', [
+      'Im Westen gilt die Karte nicht, das Wasser gehört anderen. Nach der Karte von Brevens Bruk eingezeichnet, Grenze ungefähr.',
+      'Vom 15. Mai bis 20. Juni ist ein Laichgebiet im Südosten gesperrt. Seine Grenze haben wir nicht gefunden, es ist nicht eingezeichnet.',
+      '200 m Abstand zu brütenden Fischadlern und 300 m zu brütenden Prachttauchern.',
+      'Im Naturreservat Sotterns skärgård gelten weitere Regeln. Nicht eingezeichnet.']],
+    ['Immer dabei', 'Brevens Bruk AB, 3. März 2025', [
+      'Die Karte ist persönlich und muss dabei sein. Es gibt sie auf ifiske.se.',
+      'Jugendliche bis 18 Jahre fischen gratis mit der Rute, mit Ausweis.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Sottern', 'Brevens Bruk AB auf iFiske, 3. März 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1045'],
+    ['Karte Sottern', 'Brevens Bruk, wo die Karte nicht gilt', 'https://brevens.se/wp-content/uploads/2018/07/sjokort.jpg']]
+}, {
+  id: 'vaeringen', name: 'Väringen', stand: '2. Januar 2027', ab: '2019-01-31', jahr: 2019,
+  wo: 'Gelten für den Väringen in Schweden mit der Schleppkarte von Väringens FVF. Die Regeln sind vom Januar 2019, neuere haben wir nicht gefunden.',
+  hin: 'Auf dem Väringen mindestens 75 m vom Ufer weg bleiben. Zum Schleppen mit Motor braucht es die Zusatzkarte.',
+  arten: {
+    Hecht: { m: 45, s: null, n: 0, x: 'Über 75 cm muss er zurück.' }, Barsch: { m: 0, s: null, n: 0, x: 'Über 38 cm muss er zurück.' }, Zander: { m: 45, s: null, n: 4, x: 'Über 75 cm muss er zurück.' }
+  },
+  nie: 'Hecht und Zander nur von 45 bis 75 cm behalten, Zander höchstens 4 pro Tag. Barsch über 38 cm zurück. Rapfen immer sofort zurück.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Väringens FVF', qf: 'Regeln 2019, Väringens FVF, 31. Januar 2019',
+  heute: [[null, 'Höchstens 4 Köder pro Karte', 'Beim Schleppen mit Motor, mit der Zusatzkarte. Väringens FVF'],
+    [null, 'Mindestens 75 m vom Ufer weg', 'Auch von Inseln, mit zwei Ausnahmen. Väringens FVF']],
+  teile: [
+    ['Schleppen', 'Väringens FVF, 31. Januar 2019', [
+      'Mit Motor braucht es die Zusatzkarte für Trolling, dann höchstens 4 Köder pro Karte.',
+      'Mit der normalen Karte nur rudernd, höchstens 2 Ruten.',
+      'Otterbretter mit eigener Leine (Flytutter) sind verboten. Scherbretter an der Angelschnur sind erlaubt.']],
+    ['Abstand zum Ufer', 'Väringens FVF, 31. Januar 2019', [
+      'Mindestens 75 m vom Festland und von Inseln. Der Streifen ist nicht eingezeichnet.',
+      'Im Sund südlich von Kägleholm reichen 30 m. In der Arrudviken bis zur Mündung der Dyltaån darf man bis ans Ufer.',
+      'Südlich der Oxholmarna ist eine Untiefe gesperrt. Nicht eingezeichnet.']],
+    ['Immer dabei', 'Väringens FVF, 31. Januar 2019', [
+      'Angelkarte und Ausweis. Die Karte gibt es auf ifiske.se.',
+      'Jugendliche unter 15 Jahren fischen gratis.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Väringen', 'Väringens FVF auf iFiske, 31. Januar 2019, Schwedisch', 'https://www.ifiske.se/sv/rule/768']]
+}, {
+  id: 'asunden', name: 'Åsunden', stand: '2. Januar 2027', ab: '2026-11-12', jahr: 2026,
+  wo: 'Gelten für den Åsunden bei Ulricehamn in Schweden mit der Schleppkarte von Åsundens FVO.',
+  hin: 'Auf dem Åsunden höchstens 6 Ruten pro Boot. Live-Echolote sind verboten.',
+  arten: {
+    Hecht: { m: 45, s: null, n: 2, x: 'Hecht und Zander zusammen höchstens 2.' }, Barsch: { m: 0, s: null, n: 0 }, Zander: { m: 45, s: ['05-15', '06-15'], n: 2, x: 'Über 75 cm muss er zurück. Hecht und Zander zusammen höchstens 2.' }
+  },
+  nie: 'Zander nur von 45 bis 75 cm behalten, Hecht ab 45 cm. Hecht und Zander zusammen höchstens 2 pro Tag und Karte.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Åsundens FVO', qf: 'Regeln Åsundens FVO, 12. November 2026',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Beim Schleppen, mit der Schleppkarte. Åsundens FVO'],
+    [null, 'Live-Echolot verboten', 'Auch montiert. Ein gewöhnliches Echolot ist erlaubt. Åsundens FVO'],
+    [['05-15', '06-15'], 'Nicht auf Zander fischen bis 15. Juni', 'Im ganzen See. Åsundens FVO', null]],
+  teile: [
+    ['Schleppen', 'Åsundens FVO, 12. November 2026', [
+      'Für mehr als 1 Rute pro Boot braucht es die Schleppkarte (Trollingkort), dazu die normale Angelkarte.',
+      'Höchstens 6 Ruten pro Boot.',
+      'Rücksicht auf Netze, Stege und Badeplätze.']],
+    ['Echolot', 'Åsundens FVO, 12. November 2026', [
+      'Live-Echolote, die Fische in Echtzeit zeigen, sind im ganzen See verboten, auch nur montiert.',
+      'Gewöhnliche Echolote sind erlaubt.']],
+    ['Immer dabei', 'Åsundens FVO, 12. November 2026', [
+      'Jede Person ab 18 Jahren braucht eine eigene Angelkarte. Es gibt sie auf ifiske.se.',
+      'Anfangen darf man erst 30 Minuten nach dem Kauf.',
+      'In der Dunkelheit mit Licht fahren.',
+      'Andere Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Åsunden', 'Åsundens FVO auf iFiske, 12. November 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/44']]
+}, {
+  id: 'fegen', name: 'Fegen', stand: '2. Januar 2027', ab: '2025-03-14', jahr: 2025,
+  wo: 'Gelten für den See Fegen in Schweden mit der Angelkarte.',
+  hin: 'Auf dem Fegen höchstens 2 Ruten pro Person. Live-Echolote sind verboten.',
+  arten: {
+    Hecht: { m: 40, s: null, n: 3, x: 'Über 75 cm muss er zurück.' }, Barsch: { m: 0, s: null, n: 0 }, Zander: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Hecht nur von 40 bis 75 cm behalten, höchstens 3 pro Tag.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Fegen', qf: 'Regeln Fegen auf iFiske, 14. März 2025',
+  heute: [[null, 'Live-Echolot verboten', 'Im ganzen See. Regeln Fegen'],
+    [null, 'Höchstens 2 Ruten pro Person', 'Regeln Fegen auf iFiske']],
+  teile: [
+    ['Schleppen', 'Regeln Fegen, 14. März 2025', [
+      'Nur mit der Rute, höchstens 2 pro Person.',
+      'Eine eigene Regel zum Schleppen steht nicht in den Vorschriften. Auf iFiske sind Fänge mit Trolling gemeldet. Frage im Zweifel beim Kauf der Karte.',
+      'Live-Echolote sind verboten.']],
+    ['Naturschutz', 'Nicht geprüft', [
+      'Teile vom Fegen sind Naturreservat. Dort können weitere Verbote gelten, auch zum Anlegen. Sie sind nicht eingezeichnet.']],
+    ['Immer dabei', 'Regeln Fegen, 14. März 2025', [
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Kinder unter 15 Jahren fischen gratis zusammen mit einer erwachsenen Person mit Karte.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Fegen', 'Fegen auf iFiske, 14. März 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/52']]
+}, {
+  id: 'oemmern', name: 'Ömmern', stand: '2. Januar 2027', ab: '2025-02-26', jahr: 2025,
+  wo: 'Gelten für den Ömmern in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Ömmern höchstens 6 Ruten pro Boot. Forelle ist vom 1. Oktober bis 31. März geschützt.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 45, s: ['10-01', '03-31'], n: 0 },
+    Barsch: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Forelle erst ab 45 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Ömmern', qf: 'Regeln Ömmern auf iFiske, 26. Februar 2025',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Beim Schleppen. Ömmern, Ören och Närens FVO']],
+  teile: [
+    ['Schleppen', 'Ömmern, Ören och Närens FVO, 26. Februar 2025', [
+      'Schleppen ist mit der Angelkarte erlaubt, höchstens 6 Ruten pro Boot.',
+      'Jede Person im Boot braucht eine Karte. Ausnahme: Jahreskarte mit Zusatz Bootskarte (Båtkort).']],
+    ['Besondere Stellen', 'Ömmern, Ören och Närens FVO, 26. Februar 2025', [
+      'In Bächen und Flüssen ist Fischen verboten.']],
+    ['Immer dabei', 'Ömmern, Ören och Närens FVO, 26. Februar 2025', [
+      'Jugendliche unter 15 Jahren fischen gratis.',
+      'Bei einem Verstoss kostet es 500 bis 2000 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Ömmern', 'Ömmern, Ören och Närens FVO auf iFiske, 26. Februar 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/769']]
+}, {
+  id: 'laxsjon', name: 'Laxsjön', stand: '2. Januar 2027', ab: '2025-06-01', jahr: 2025,
+  wo: 'Gelten für den Laxsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Laxsjön ab 3 Ruten nur mit der Schleppkarte, höchstens 8 Ruten pro Boot.',
+  arten: {
+    Hecht: { m: 50, s: null, n: 0, x: 'Über 80 cm muss er zurück.' },
+    Forelle: { m: 60, s: null, n: 1 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Hecht nur von 50 bis 80 cm behalten. Forelle ab 60 cm, höchstens 1 pro Tag und Karte.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Laxsjön', qf: 'Regeln Laxsjön auf iFiske, 1. Juni 2025',
+  heute: [[null, 'Höchstens 8 Ruten pro Boot', 'Mit der Schleppkarte. Ohne sie höchstens 2. Laxsjön-Långbroholjen']],
+  teile: [
+    ['Schleppen', 'Laxsjön-Långbroholjen, 1. Juni 2025', [
+      'Mit mehr als 2 Ruten braucht es die Schleppkarte (Trollingkort), und zwar für alle im Boot.',
+      'Höchstens 8 Ruten oder Köder pro Boot.']],
+    ['Immer dabei', 'Laxsjön-Långbroholjen, 1. Juni 2025', [
+      'Jugendliche unter 16 Jahren fischen gratis, zusammen mit einer erwachsenen Person mit Karte.',
+      'Bei einem Verstoss kostet es 1200 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Laxsjön', 'Laxsjön-Långbroholjen auf iFiske, 1. Juni 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/798']]
+}, {
+  id: 'svardlangen', name: 'Svärdlång', stand: '2. Januar 2027', ab: '2026-04-11', jahr: 2026,
+  wo: 'Gelten für den Svärdlång in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Svärdlång nur mit der Schleppkarte schleppen, höchstens 4 Ruten pro Boot.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 60, s: ['10-01', '01-01'], n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Forelle und Lachs erst ab 60 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Svärdlång', qf: 'Regeln Svärdlång auf iFiske, 11. April 2026',
+  heute: [[null, 'Höchstens 4 Ruten pro Boot', 'Mit der Schleppkarte. Svärdlångs FVO']],
+  teile: [
+    ['Schleppen', 'Svärdlångs FVO, 11. April 2026', [
+      'Die normale Angelkarte gilt nicht zum Schleppen.',
+      'Alle Erwachsenen im Boot brauchen die Schleppkarte. Sie gilt für einen Kalendertag.',
+      'Höchstens 4 Ruten pro Boot.']],
+    ['Immer dabei', 'Svärdlångs FVO, 11. April 2026', [
+      'Kinder bis 16 Jahre brauchen keine eigene Karte.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Svärdlång', 'Svärdlångs FVO auf iFiske, 11. April 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/808']]
+}, {
+  id: 'nedsjon', name: 'Östra Nedsjön', stand: '2. Januar 2027', ab: '2016-05-04', jahr: 2016,
+  wo: 'Gelten für den Östra Nedsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Östra Nedsjön höchstens 4 Ruten beim Schleppen. Seesaiblinge immer zurücksetzen.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Seesaibling: { m: 0, s: ['01-01', '12-31'], n: 0, x: 'Ganzes Jahr geschützt, jeden Fang dem Verein melden.' }
+  },
+  nie: 'Seesaiblinge immer zurücksetzen und dem Verein melden. Weitere Grenzen stehen auf ostranedsjon.se.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Östra Nedsjön', qf: 'Regeln Östra Nedsjön auf iFiske, 4. Mai 2016',
+  heute: [[null, 'Höchstens 4 Ruten', 'Beim Schleppen. Östra Nedsjöns FVO']],
+  teile: [
+    ['Schleppen', 'Östra Nedsjöns FVO, 4. Mai 2016', [
+      'Schleppen ist erlaubt, höchstens 4 Ruten.']],
+    ['Besondere Stellen', 'Östra Nedsjöns FVO, 4. Mai 2016', [
+      'Näher als 150 m an der Mündung vom Tubbaredsbäcken, südlich vom Badeplatz Tubbareds sand, ist Fischen verboten. Nicht eingezeichnet.']],
+    ['Immer dabei', 'Östra Nedsjöns FVO, 4. Mai 2016', [
+      'Die Regeln auf iFiske sind vom Mai 2016. Prüfe ostranedsjon.se, dort können neuere stehen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Östra Nedsjön', 'Östra Nedsjöns FVO auf iFiske, 4. Mai 2016, Schwedisch', 'https://www.ifiske.se/sv/rule/459']]
+}, {
+  id: 'oeresjon', name: 'Östra Öresjön', stand: '2. Januar 2027', ab: '2025-05-20', jahr: 2025,
+  wo: 'Gelten für den Östra Öresjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Östra Öresjön höchstens 3 Ruten pro Karte. Zander ist vom 15. Mai bis 15. Juni geschützt.',
+  arten: {
+    Hecht: { m: 40, s: null, n: 0, x: 'Über 75 cm muss er zurück.' },
+    Forelle: { m: 45, s: null, n: 0, x: 'Über 70 cm muss sie zurück.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Zander: { m: 45, s: ['05-15', '06-15'], n: 0, x: 'Über 70 cm muss er zurück.' }
+  },
+  nie: 'Hecht nur von 40 bis 75 cm, Zander und Forelle nur von 45 bis 70 cm behalten. Aal immer zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Östra Öresjön', qf: 'Regeln Östra Öresjön auf iFiske, 20. Mai 2025',
+  heute: [[null, 'Höchstens 3 Ruten pro Karte', 'Beim Schleppen. Öresjöarnas FVO']],
+  teile: [
+    ['Schleppen', 'Öresjöarnas FVO, 20. Mai 2025', [
+      'Schleppen ist mit der Angelkarte erlaubt, höchstens 3 Ruten pro Karte.']],
+    ['Besondere Stellen', 'Öresjöarnas FVO, 20. Mai 2025', [
+      'Die Karte gilt auch für den Kalven, der mit dem See verbunden ist.']],
+    ['Immer dabei', 'Öresjöarnas FVO, 20. Mai 2025', [
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Östra Öresjön', 'Öresjöarnas FVO auf iFiske, 20. Mai 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1456']]
+}, {
+  id: 'faergen', name: 'Stora Färgen', stand: '2. Januar 2027', ab: '2017-01-17', jahr: 2017,
+  wo: 'Gelten für den Stora Färgen in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Stora Färgen höchstens 6 Ruten pro Boot. Forellen immer zurücksetzen.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: ['01-01', '12-31'], n: 0, x: 'Ganzes Jahr geschützt.' },
+    Barsch: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Forellen immer zurücksetzen, möglichst ohne sie ins Boot zu heben.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Stora Färgen', qf: 'Regeln Stora Färgen auf iFiske, 17. Januar 2017',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Beim Schleppen. Färgensjöarnas FVO'],
+    [['05-01', '08-31'], 'Scherbretter verboten bis 31. August', 'Vom 1. Mai bis 31. August. Färgensjöarnas FVO', 'Scherbretter nur mit Schleppkarte']],
+  teile: [
+    ['Schleppen', 'Färgensjöarnas FVO, 17. Januar 2017', [
+      'Schleppen ist mit der Angelkarte erlaubt. Mit mehr als 1 Rute braucht jede Person eine Karte, höchstens 6 Ruten pro Boot.',
+      'Scherbretter nur vom 1. September bis 30. April, höchstens 6, mit der Schleppkarte und dazu einer Wochen- oder Jahreskarte.']],
+    ['Immer dabei', 'Färgensjöarnas FVO, 17. Januar 2017', [
+      'Die Regeln auf iFiske sind vom Januar 2017, neuere haben wir nicht gefunden.',
+      'Der See liefert das Trinkwasser für Alingsås.',
+      'Jugendliche bis 17 Jahre fischen gratis.',
+      'Bei einem Verstoss kostet es 1000 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Stora Färgen', 'Färgensjöarnas FVO auf iFiske, 17. Januar 2017, Schwedisch', 'https://www.ifiske.se/sv/rule/285']]
+}, {
+  id: 'kalvsjon', name: 'Kalvsjön', stand: '2. Januar 2027', ab: '2025-11-03', jahr: 2025,
+  wo: 'Gelten für den Kalvsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Kalvsjön ohne Scherbretter schleppen. Hecht, Zander und Barsch haben auch ein Höchstmass.',
+  arten: {
+    Hecht: { m: 40, s: null, n: 2, x: 'Über 75 cm muss er zurück.' },
+    Barsch: { m: 0, s: null, n: 10, x: 'Über 35 cm muss er zurück.' },
+    Zander: { m: 45, s: null, n: 2, x: 'Über 65 cm muss er zurück.' }
+  },
+  nie: 'Hecht nur von 40 bis 75 cm, Zander nur von 45 bis 65 cm behalten, je höchstens 2 pro Tag. Barsch über 35 cm zurück.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Kalvsjön', qf: 'Regeln Kalvsjön auf iFiske, 3. November 2025',
+  heute: [[null, 'Keine Scherbretter', 'Beim Schleppen sind sie verboten. Kalvs FVO']],
+  teile: [
+    ['Schleppen', 'Kalvs FVO, 3. November 2025', [
+      'Schleppen ist erlaubt, aber ohne Scherbretter und ohne Otterbretter.',
+      'Eine Höchstzahl an Ruten steht nicht in den Regeln.']],
+    ['Besondere Stellen', 'Kalvs FVO, 3. November 2025', [
+      'Der Verein bittet: nicht tiefer als 10 m fischen, sonst überleben zurückgesetzte Fische schlechter.']],
+    ['Immer dabei', 'Kalvs FVO, 3. November 2025', [
+      'Krebse fangen ist verboten.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Kalvsjön', 'Kalvs FVO auf iFiske, 3. November 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1562']]
+}, {
+  id: 'samsjon', name: 'Södra Sämsjön', stand: '2. Januar 2027', ab: '2026-06-07', jahr: 2026,
+  wo: 'Gelten für den Södra Sämsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Södra Sämsjön höchstens 2 Ruten beim Schleppen. Live-Echolote sind verboten.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 2, x: 'Über 80 cm muss er zurück.' },
+    Forelle: { m: 0, s: ['01-01', '12-31'], n: 0, x: 'Ganzes Jahr geschützt.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Zander: { m: 0, s: ['05-15', '06-15'], n: 2, x: 'Über 70 cm muss er zurück. Nicht tiefer als 8 m auf Zander fischen.' }
+  },
+  nie: 'Hecht über 80 cm und Zander über 70 cm zurücksetzen, je höchstens 2 pro Tag. Forellen immer zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Södra Sämsjön', qf: 'Regeln Södra Sämsjön auf iFiske, 7. Juni 2026',
+  heute: [[null, 'Höchstens 2 Ruten', 'Beim Schleppen. Södra Sämsjöns FVO'],
+    [null, 'Live-Echolot verboten', 'Seit 1. Juni 2026. Södra Sämsjöns FVO']],
+  teile: [
+    ['Schleppen', 'Södra Sämsjöns FVO, 7. Juni 2026', [
+      'Schleppen ist mit der Angelkarte erlaubt, höchstens 2 Ruten.',
+      'Scherbretter nur mit Jahreskarte und Zusatzkarte, höchstens 4, vom 1. September bis 15. Mai.']],
+    ['Besondere Stellen', 'Södra Sämsjöns FVO, 7. Juni 2026', [
+      'Nicht tiefer als 8 m auf Zander fischen.',
+      'In der Sämån ist Fischen verboten.']],
+    ['Immer dabei', 'Södra Sämsjöns FVO, 7. Juni 2026', [
+      'Der Verein bittet, jeden Fang zu melden.',
+      'Kinder unter 16 Jahren fischen gratis.',
+      'Bei einem Verstoss kostet es mindestens 1000 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Södra Sämsjön', 'Södra Sämsjöns FVO auf iFiske, 7. Juni 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/489']]
+}, {
+  id: 'toften', name: 'Toften', stand: '2. Januar 2027', ab: '2026-07-22', jahr: 2026,
+  wo: 'Gelten für den Toften in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Toften höchstens 2 Ruten pro Boot, mit der Premiumkarte 4.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 2, x: 'Über 65 cm muss er zurück.' },
+    Barsch: { m: 0, s: null, n: 0, x: 'Über 37 cm muss er zurück. Höchstens 5 kg pro Tag.' },
+    Zander: { m: 40, s: null, n: 3, x: 'Über 70 cm muss er zurück. Höchstens 1 davon über 55 cm. Mit der Premiumkarte 6, davon 2 über 55 cm.' }
+  },
+  nie: 'Zander nur von 40 bis 70 cm behalten. Hecht über 65 cm und Barsch über 37 cm zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Toften', qf: 'Regeln Toften auf iFiske, 22. Juli 2026',
+  heute: [[null, 'Höchstens 2 Ruten pro Boot', 'Mit der Premiumkarte 4. Hasselfors byalag'],
+    [['04-15', '06-15'], 'Schongebiete gesperrt bis 15. Juni', 'Auf der Karte von iFiske markiert, hier nicht eingezeichnet. Hasselfors byalag', 'Die Schongebiete sind offen']],
+  teile: [
+    ['Schleppen', 'Hasselfors byalag, 22. Juli 2026', [
+      'Mit der normalen Karte höchstens 2 Ruten pro Boot, ohne Scherbretter.',
+      'Mit der Premiumkarte höchstens 4 Ruten und 4 Scherbretter pro Boot, höchstens 12 m weit auf jeder Seite.']],
+    ['Besondere Stellen', 'Hasselfors byalag, 22. Juli 2026', [
+      'Vom 15. April bis 15. Juni ist in den markierten Schongebieten alles Fischen verboten. Ihre Lage steht auf iFiske, sie sind hier nicht eingezeichnet.']],
+    ['Immer dabei', 'Hasselfors byalag, 22. Juli 2026', [
+      'Jugendliche bis 14 Jahre fischen gratis, brauchen aber eine eigene Gratiskarte.',
+      'Krebse fangen ist verboten.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Toften', 'Hasselfors byalag auf iFiske, 22. Juli 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/1998']]
+}, {
+  id: 'fasjon', name: 'Fåsjön', stand: '2. Januar 2027', ab: '2025-01-20', jahr: 2025,
+  wo: 'Gelten für den Fåsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Fåsjön höchstens 10 Ruten. Hecht und Zander ab 50 cm, Zander bis 60 cm.',
+  arten: {
+    Hecht: { m: 50, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Zander: { m: 50, s: null, n: 0, x: 'Über 60 cm muss er zurück.' }
+  },
+  nie: 'Hecht und Zander erst ab 50 cm. Zander über 60 cm zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Fåsjön', qf: 'Regeln Fåsjön auf iFiske, 20. Januar 2025',
+  heute: [[null, 'Höchstens 10 Ruten', 'Beim Schleppen. Regeln Norasjön, Fåsjön, Vikern']],
+  teile: [
+    ['Schleppen', 'Norasjön, Fåsjön, Vikern, 20. Januar 2025', [
+      'Schleppen ist erlaubt, höchstens 10 Ruten.']],
+    ['Immer dabei', 'Norasjön, Fåsjön, Vikern, 20. Januar 2025', [
+      'Jugendliche unter 15 Jahren fischen gratis.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Fåsjön', 'Fåsjön auf iFiske, 20. Januar 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1830']]
+}, {
+  id: 'lelangen', name: 'Lelång', stand: '2. Januar 2027', ab: '2026-04-20', jahr: 2026,
+  wo: 'Gelten für den Lelång in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Lelång braucht jede Person die Schleppkarte. Höchstens 4 Ruten pro Karte und 8 pro Boot.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 60, s: ['10-01', '12-31'], n: 1, x: 'Forelle, Lachs und Seesaibling zusammen höchstens 1.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Seesaibling: { m: 60, s: null, n: 1, x: 'Forelle, Lachs und Seesaibling zusammen höchstens 1.' }
+  },
+  nie: 'Forelle, Lachs und Seesaibling erst ab 60 cm, zusammen höchstens 1 pro Tag und Karte.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Lelång', qf: 'Regeln Lelång auf iFiske, 20. April 2026',
+  heute: [[null, 'Höchstens 8 Ruten pro Boot', 'Mit der Schleppkarte, 4 pro Karte. Södra und Norra Lelång FVO']],
+  teile: [
+    ['Schleppen', 'Södra Lelång FVO, 20. April 2026', [
+      'Jede Person, die schleppt, braucht die Schleppkarte (Trollingkort).',
+      'Höchstens 4 Ruten pro Karte und 8 Ruten pro Boot.']],
+    ['Besondere Stellen', 'Södra Lelång FVO, 20. April 2026', [
+      'Zwei Karten: Südlich der Linie Gustavsfors–Torrskog gilt die von Södra Lelång, nördlich bis Lennartsfors die von Norra Lelång.',
+      'Båtviken gehört nicht zu Norra Lelång. Nicht eingezeichnet.',
+      'Bäche und Flüsse im Norden sind gesperrt.']],
+    ['Immer dabei', 'Södra Lelång FVO, 20. April 2026', [
+      'Kinder unter 16 Jahren fischen gratis, im Norden nur mit einem Elternteil mit Karte.',
+      'Bei einem Verstoss kostet es im Süden 1000 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Lelång', 'Södra Lelång FVO auf iFiske, 20. April 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/848'],
+    ['Regeln Norra Lelång, 20. Januar 2025', 'iFiske, Schwedisch', 'https://www.ifiske.se/sv/rule/311']]
+}, {
+  id: 'usken', name: 'Usken', stand: '2. Januar 2027', ab: '2024-03-25', jahr: 2024,
+  wo: 'Gelten für den Usken in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Usken höchstens 6 Ruten beim Schleppen. Forelle ab 50 cm.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 50, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Forelle erst ab 50 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Usken', qf: 'Regeln Usken auf iFiske, 25. März 2024',
+  heute: [[null, 'Höchstens 6 Ruten', 'Beim Schleppen. Regeln Usken']],
+  teile: [
+    ['Schleppen', 'Usken, Aspen och Södra Brunnsjön, 25. März 2024', [
+      'Schleppen ist erlaubt, höchstens 6 Ruten.']],
+    ['Besondere Stellen', 'Usken, Aspen och Södra Brunnsjön, 25. März 2024', [
+      'In den Bächen, die in den See fliessen, ist Fischen verboten.']],
+    ['Immer dabei', 'Usken, Aspen och Södra Brunnsjön, 25. März 2024', [
+      'Jugendliche unter 16 Jahren fischen gratis.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Usken', 'Usken auf iFiske, 25. März 2024, Schwedisch', 'https://www.ifiske.se/sv/rule/578']]
+}, {
+  id: 'haggen', name: 'Haggen', stand: '2. Januar 2027', ab: '2025-07-21', jahr: 2025,
+  wo: 'Gelten für den Haggen in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Haggen höchstens 4 Ruten pro Karte beim Schleppen.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: null, n: 3 },
+    Barsch: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Höchstens 3 Edelfische pro Tag, zum Beispiel Forellen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Haggen', qf: 'Regeln Haggen auf iFiske, 21. Juli 2025',
+  heute: [[null, 'Höchstens 4 Ruten pro Karte', 'Beim Schleppen. Ludvika södra FVO'],
+    [['09-01', '10-31'], 'Vor Bachmündungen gesperrt bis 31. Oktober', '200 m rund um Mündungen von Bächen und Flüssen. Ludvika södra FVO', 'Bachmündungen sind offen']],
+  teile: [
+    ['Schleppen', 'Ludvika södra FVO, 21. Juli 2025', [
+      'Schleppen ist erlaubt, höchstens 4 Ruten pro Karte.',
+      'Scherbretter sind erlaubt, Schleppschlitten (Pulka) nicht.']],
+    ['Besondere Stellen', 'Ludvika södra FVO, 21. Juli 2025', [
+      'Vom 1. September bis 31. Oktober 200 m Abstand zu Bachmündungen. Nicht eingezeichnet.']],
+    ['Immer dabei', 'Ludvika södra FVO, 21. Juli 2025', [
+      'Die Karte gilt auch für Partner und Kinder bis 18 Jahre.',
+      'Mit zu vielen Ruten kostet es 2500 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Haggen', 'Ludvika södra FVO auf iFiske, 21. Juli 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/718']]
+}, {
+  id: 'tisaren', name: 'Tisaren', stand: '2. Januar 2027', ab: '2024-10-08', jahr: 2024,
+  wo: 'Gelten für den Tisaren in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Tisaren 1 Rute pro Karte. Vom 1. August bis 15. September ist Fischen in der Nacht verboten.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Zander: { m: 50, s: null, n: 3 }
+  },
+  nie: 'Zander erst ab 50 cm, höchstens 3 pro Tag und Karte.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Tisaren', qf: 'Regeln Tisaren auf iFiske, 8. Oktober 2024',
+  heute: [[null, '1 Rute pro Karte', 'Auch beim Schleppen. Mehr Ruten brauchen mehr Karten. Tisarens FVO'],
+    [['08-01', '09-15'], 'Nachts verboten bis 15. September', 'Von 20 Uhr bis 8 Uhr. Tisarens FVO', 'Auch in der Nacht offen']],
+  teile: [
+    ['Schleppen', 'Tisarens FVO, 8. Oktober 2024', [
+      'Schleppen vom Boot ist erlaubt, 1 Rute pro Karte.',
+      'Für mehr Ruten kauft man mehr Karten.']],
+    ['Besondere Stellen', 'Tisarens FVO, 8. Oktober 2024', [
+      'Vom 1. August bis 15. September ist Fischen von 20 Uhr bis 8 Uhr verboten.']],
+    ['Immer dabei', 'Tisarens FVO, 8. Oktober 2024', [
+      'Kinder unter 15 Jahren fischen gratis.',
+      'Krebse fangen ist verboten.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Tisaren', 'Tisarens FVO auf iFiske, 8. Oktober 2024, Schwedisch', 'https://www.ifiske.se/sv/rule/1183']]
+}, {
+  id: 'vikern', name: 'Vikern', stand: '2. Januar 2027', ab: '2025-01-20', jahr: 2025,
+  wo: 'Gelten für den Vikern in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Vikern höchstens 10 Ruten. Hecht ab 45 cm, Zander bis 60 cm.',
+  arten: {
+    Hecht: { m: 45, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Zander: { m: 0, s: null, n: 0, x: 'Über 60 cm muss er zurück.' }
+  },
+  nie: 'Hecht erst ab 45 cm. Zander über 60 cm zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Vikern', qf: 'Regeln Vikern auf iFiske, 20. Januar 2025',
+  heute: [[null, 'Höchstens 10 Ruten', 'Beim Schleppen. Regeln Norasjön, Fåsjön, Vikern']],
+  teile: [
+    ['Schleppen', 'Norasjön, Fåsjön, Vikern, 20. Januar 2025', [
+      'Schleppen ist erlaubt, höchstens 10 Ruten.']],
+    ['Immer dabei', 'Norasjön, Fåsjön, Vikern, 20. Januar 2025', [
+      'Jugendliche unter 15 Jahren fischen gratis.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Vikern', 'Vikern auf iFiske, 20. Januar 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1830']]
+}, {
+  id: 'norasjon', name: 'Norasjön', stand: '2. Januar 2027', ab: '2025-01-20', jahr: 2025,
+  wo: 'Gelten für den Norasjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Norasjön höchstens 10 Ruten. Hecht ab 45 cm, Zander bis 60 cm.',
+  arten: {
+    Hecht: { m: 45, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Zander: { m: 0, s: null, n: 0, x: 'Über 60 cm muss er zurück.' }
+  },
+  nie: 'Hecht erst ab 45 cm. Zander über 60 cm zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Norasjön', qf: 'Regeln Norasjön auf iFiske, 20. Januar 2025',
+  heute: [[null, 'Höchstens 10 Ruten', 'Beim Schleppen. Regeln Norasjön, Fåsjön, Vikern']],
+  teile: [
+    ['Schleppen', 'Norasjön, Fåsjön, Vikern, 20. Januar 2025', [
+      'Schleppen ist erlaubt, höchstens 10 Ruten.']],
+    ['Immer dabei', 'Norasjön, Fåsjön, Vikern, 20. Januar 2025', [
+      'Jugendliche unter 15 Jahren fischen gratis.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Norasjön', 'Norasjön auf iFiske, 20. Januar 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1830']]
+}, {
+  id: 'norrmogen', name: 'Norrmogen', stand: '2. Januar 2027', ab: '2025-04-02', jahr: 2025,
+  wo: 'Gelten für den Norrmogen in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Norrmogen braucht jede Rute beim Schleppen eine eigene Karte.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 45, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Zander: { m: 45, s: null, n: 0 }
+  },
+  nie: 'Zander und Forelle erst ab 45 cm.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Norrmogen', qf: 'Regeln Norrmogen auf iFiske, 2. April 2025',
+  heute: [[null, 'Eine Karte pro Rute', 'Beim Schleppen. Norrmogens FVO']],
+  teile: [
+    ['Schleppen', 'Norrmogens FVO, 2. April 2025', [
+      'Beim Schleppen braucht jede Rute eine eigene Angelkarte.']],
+    ['Besondere Stellen', 'Norrmogens FVO, 2. April 2025', [
+      'In der Bucht bei Paltbolandet und Sandån ist Fischen das ganze Jahr verboten. Nicht eingezeichnet, siehe Karte auf iFiske.']],
+    ['Immer dabei', 'Norrmogens FVO, 2. April 2025', [
+      'Angelkarte und Ausweis.',
+      'Jugendliche bis 15 Jahre fischen gratis.',
+      'Bei einem Verstoss kostet es 1000 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Norrmogen', 'Norrmogens FVO auf iFiske, 2. April 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/1516']]
+}, {
+  id: 'multen', name: 'Multen', stand: '2. Januar 2027', ab: '2022-02-10', jahr: 2022,
+  wo: 'Gelten für den Multen in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Multen höchstens 2 Köder pro Boot beim Schleppen.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: null, n: 0 },
+    Barsch: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Höchstens 2 Regenbogenforellen pro Tag.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Multen', qf: 'Regeln Multen auf iFiske, 10. Februar 2022',
+  heute: [[null, 'Höchstens 2 Köder pro Boot', 'Beim Schleppen, auch rudernd. Regeln Multen']],
+  teile: [
+    ['Schleppen', 'Regeln Multen, 10. Februar 2022', [
+      'Schleppen ist erlaubt, mit Motor und rudernd, höchstens 2 Köder pro Boot.']],
+    ['Immer dabei', 'Regeln Multen, 10. Februar 2022', [
+      'Krebse fangen ist verboten.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Multen', 'Multen auf iFiske, 10. Februar 2022, Schwedisch', 'https://www.ifiske.se/sv/rule/1177']]
+}, {
+  id: 'balungen', name: 'Balungen', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für den Balungen in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Balungen nur mit der Schleppkarte schleppen, höchstens 6 Ruten pro Boot.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 45, s: null, n: 3, x: 'Gilt beim Schleppen, 3 pro Boot.' },
+    Barsch: { m: 0, s: null, n: 0 }
+  },
+  nie: 'Beim Schleppen: Forellen erst ab 45 cm, höchstens 3 pro Boot.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Balungen', qf: 'Regeln Balungen auf iFiske, ohne Datum',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Mit der Schleppkarte. Envikens FVO']],
+  teile: [
+    ['Schleppen', 'Envikens FVO, ohne Datum', [
+      'Es braucht die Schleppkarte (Trollingkort), höchstens 6 Ruten pro Boot.',
+      'Höchstens 3 Fische pro Boot, Mindestmass 45 cm. Gemeint sind wohl Forelle, Äsche und Regenbogenforelle, der Text nennt dort keine Arten.']],
+    ['Immer dabei', 'Envikens FVO, ohne Datum', [
+      'Die Regeln auf iFiske haben kein Datum. Gelesen am 2. Januar 2027.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Balungen', 'Envikens FVO auf iFiske, ohne Datum, Schwedisch', 'https://www.ifiske.se/sv/rule/568']]
+}, {
+  id: 'horrmunden', name: 'Horrmunden', stand: '2. Januar 2027', ab: '2026-09-05', jahr: 2026,
+  wo: 'Gelten für den Horrmunden in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Horrmunden muss beim Schleppen jeder Fisch zurück. Höchstens 10 Ruten.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0, x: 'Beim Schleppen immer zurück.' },
+    Forelle: { m: 25, s: null, n: 0, x: 'Beim Schleppen immer zurück.' },
+    Barsch: { m: 0, s: null, n: 0, x: 'Beim Schleppen immer zurück.' },
+    Felchen: { m: 0, s: null, n: 0, x: 'Beim Schleppen immer zurück.' },
+    Seesaibling: { m: 25, s: null, n: 0, x: 'Beim Schleppen immer zurück.' }
+  },
+  nie: 'Beim Schleppen jeden Fisch zurücksetzen. Ohne Schleppen gelten andere Regeln.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Horrmunden', qf: 'Regeln Horrmunden auf iFiske, 5. September 2026',
+  heute: [[null, 'Beim Schleppen jeden Fisch zurücksetzen', 'Gilt für alle Arten. Transtrands FVO'],
+    [null, 'Höchstens 10 Ruten', 'Pro Karte und Boot, beim Schleppen. Transtrands FVO']],
+  teile: [
+    ['Schleppen', 'Transtrands FVO, 5. September 2026', [
+      'Schleppen ist erlaubt, höchstens 10 Ruten pro Karte und Boot.',
+      'Jeder Fisch muss zurück.']],
+    ['Besondere Stellen', 'Transtrands FVO, 5. September 2026', [
+      'In Bächen und Flüssen gelten eigene Verbote.']],
+    ['Immer dabei', 'Transtrands FVO, 5. September 2026', [
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Horrmunden', 'Transtrands FVO auf iFiske, 5. September 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/979']]
+}, {
+  id: 'logarden', name: 'Logärden', stand: '2. Januar 2027', ab: '2025-05-27', jahr: 2025,
+  wo: 'Gelten für den Logärden in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Logärden nur mit der Schleppkarte schleppen, höchstens 4 Ruten pro Boot.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: null, n: 2, x: 'Forelle, Regenbogenforelle und Seesaibling zusammen höchstens 2.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Seesaibling: { m: 0, s: null, n: 2, x: 'Forelle, Regenbogenforelle und Seesaibling zusammen höchstens 2.' }
+  },
+  nie: 'Forelle, Regenbogenforelle und Seesaibling zusammen höchstens 2 pro Tag.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Logärden', qf: 'Regeln Logärden auf iFiske, 27. Mai 2025',
+  heute: [[null, 'Höchstens 4 Ruten pro Boot', 'Mit der Schleppkarte. Hinsen-Logärdens FVO']],
+  teile: [
+    ['Schleppen', 'Hinsen-Logärdens FVO, 27. Mai 2025', [
+      'Es braucht die Schleppkarte (Trollingkort), höchstens 4 Ruten pro Boot.',
+      'Mit der normalen Karte nur 1 Rute.']],
+    ['Besondere Stellen', 'Hinsen-Logärdens FVO, 27. Mai 2025', [
+      'Auf dem kleinen See Lilla Logärden ist Fischen vom Boot verboten.',
+      'Der Verein nennt eigene Öffnungszeiten und weitere Regeln auf hinsenlogarden.one. Dort vorher nachsehen.']],
+    ['Immer dabei', 'Hinsen-Logärdens FVO, 27. Mai 2025', [
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Logärden', 'Hinsen-Logärdens FVO auf iFiske, 27. Mai 2025, Schwedisch', 'https://www.ifiske.se/sv/rule/74']]
+}, {
+  id: 'anten', name: 'Anten', stand: '2. Januar 2027', ab: '2026-01-01', jahr: 2026,
+  wo: 'Gelten für den Anten in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Anten höchstens 6 Ruten pro Boot. Forelle ist vom 15. September bis 31. März geschützt.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0, x: 'Über 100 cm besser zurück.' },
+    Forelle: { m: 40, s: ['09-15', '03-31'], n: 0 },
+    Barsch: { m: 0, s: null, n: 0 },
+    Zander: { m: 0, s: null, n: 0, x: 'Über 70 cm besser zurück.' }
+  },
+  nie: 'Forelle erst ab 40 cm. Hecht über 100 cm und Zander über 70 cm besser zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Anten', qf: 'Regeln Anten auf iFiske, ohne Datum',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Beim Schleppen. Regeln Anten']],
+  teile: [
+    ['Schleppen', 'Regeln Anten, ohne Datum', [
+      'Schleppen (dragfiske) ist erlaubt, höchstens 6 Ruten pro Boot.']],
+    ['Besondere Stellen', 'Regeln Anten, ohne Datum', [
+      'In den Zuflüssen und im Abfluss ist Fischen verboten.']],
+    ['Immer dabei', 'Regeln Anten, ohne Datum', [
+      'Die Regeln auf iFiske haben kein Datum. Gelesen am 2. Januar 2027.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Anten', 'Anten auf iFiske, ohne Datum, Schwedisch', 'https://www.ifiske.se/sv/rule/664']]
+}, {
+  id: 'loenern', name: 'Lönern', stand: '2. Januar 2027', ab: '2024-09-03', jahr: 2024,
+  wo: 'Gelten für den Lönern in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Lönern höchstens 2 Köder beim Schleppen. Zander ist vom 10. Mai bis 20. Juni geschützt.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0, x: 'Über 80 cm muss er zurück.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Zander: { m: 50, s: ['05-10', '06-20'], n: 3, x: 'Über 70 cm muss er zurück.' }
+  },
+  nie: 'Zander nur von 50 bis 70 cm behalten, höchstens 3 pro Tag. Hecht über 80 cm zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Lönern', qf: 'Regeln Lönern auf iFiske, 3. September 2024',
+  heute: [[null, 'Höchstens 2 Köder', 'Beim Schleppen vom Boot, pro Person. Regeln Lönern']],
+  teile: [
+    ['Schleppen', 'Lönerns FVO, 3. September 2024', [
+      'Schleppen vom Boot ist erlaubt, höchstens 2 Ruten mit je 1 Köder.',
+      'Höchstens 1 Karte pro Person.']],
+    ['Immer dabei', 'Lönerns FVO, 3. September 2024', [
+      'Kinder unter 16 Jahren fischen nur vom Ufer aus ohne Karte.',
+      'Bei einem Verstoss kostet es 1500 schwedische Kronen.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Lönern', 'Lönerns FVO auf iFiske, 3. September 2024, Schwedisch', 'https://www.ifiske.se/sv/rule/47']]
+}, {
+  id: 'rogsjon', name: 'Rogsjön', stand: '2. Januar 2027', ab: '2027-01-01', jahr: 2027,
+  wo: 'Gelten für den Rogsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Rogsjön nur mit der besonderen Schleppkarte, höchstens 6 Ruten pro Boot.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: null, n: 1, x: 'Forelle und Seesaibling zusammen höchstens 1.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Seesaibling: { m: 0, s: null, n: 1, x: 'Forelle und Seesaibling zusammen höchstens 1.' }
+  },
+  nie: 'Höchstens 1 Edelfisch pro Tag, zum Beispiel Forelle oder Seesaibling.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Rogsjön', qf: 'Regeln Rogsjön auf iFiske, 1. Januar 2027',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Mit der Schleppkarte für Rällsjön und Rogsjön. Bjursås-Leksands FVO']],
+  teile: [
+    ['Schleppen', 'Bjursås-Leksands FVO, 1. Januar 2027', [
+      'Es braucht die besondere Karte für Schleppen auf Rällsjön und Rogsjön. Es gibt sie nur auf iFiske.',
+      'Höchstens 6 Ruten pro Boot, auch mit mehreren Karten.']],
+    ['Immer dabei', 'Bjursås-Leksands FVO, 1. Januar 2027', [
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Rogsjön', 'Bjursås-Leksands FVO auf iFiske, 1. Januar 2027, Schwedisch', 'https://www.ifiske.se/sv/rule/1355']]
+}, {
+  id: 'busjon', name: 'Busjön', stand: '2. Januar 2027', ab: '2026-11-12', jahr: 2026,
+  wo: 'Gelten für den Busjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Busjön ist Schleppen mit beliebig vielen Ruten erlaubt.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0, x: 'Über 80 cm besser zurück.' },
+    Forelle: { m: 0, s: null, n: 3, x: 'Alle Edelfische zusammen höchstens 3.' },
+    Barsch: { m: 0, s: null, n: 0, x: 'Über 40 cm besser zurück.' },
+    Felchen: { m: 0, s: null, n: 0 },
+    Seesaibling: { m: 0, s: null, n: 3, x: 'Alle Edelfische zusammen höchstens 3.' }
+  },
+  nie: 'Höchstens 3 Edelfische pro Tag. Hecht über 80 cm und Barsch über 40 cm besser zurücksetzen.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Busjön', qf: 'Regeln Busjön auf iFiske, 12. November 2026',
+  heute: [[null, 'Ruten ohne Höchstzahl', 'Gilt nur beim Schleppen, sonst 1 Rute pro Person. Regeln Busjön']],
+  teile: [
+    ['Schleppen', 'Västerdalälven-Busjön, 12. November 2026', [
+      'Beim Schleppen gibt es keine Höchstzahl an Ruten.']],
+    ['Immer dabei', 'Västerdalälven-Busjön, 12. November 2026', [
+      'Kinder und Jugendliche bis 16 Jahre fischen gratis.',
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Busjön', 'Busjön auf iFiske, 12. November 2026, Schwedisch', 'https://www.ifiske.se/sv/rule/983']]
+}, {
+  id: 'raellsjon', name: 'Rällsjön', stand: '2. Januar 2027', ab: '2027-01-01', jahr: 2027,
+  wo: 'Gelten für den Rällsjön in Schweden mit der Angelkarte von iFiske.',
+  hin: 'Auf dem Rällsjön nur mit der besonderen Schleppkarte, höchstens 6 Ruten pro Boot.',
+  arten: {
+    Hecht: { m: 0, s: null, n: 0 },
+    Forelle: { m: 0, s: null, n: 1, x: 'Forelle und Seesaibling zusammen höchstens 1.' },
+    Barsch: { m: 0, s: null, n: 0 },
+    Felchen: { m: 0, s: null, n: 0 },
+    Seesaibling: { m: 0, s: null, n: 1, x: 'Forelle und Seesaibling zusammen höchstens 1.' }
+  },
+  nie: 'Höchstens 1 Edelfisch pro Tag, zum Beispiel Forelle oder Seesaibling.',
+  zeit: null, rolle: false, bach: null, qs: 'Regeln Rällsjön', qf: 'Regeln Rällsjön auf iFiske, 1. Januar 2027',
+  heute: [[null, 'Höchstens 6 Ruten pro Boot', 'Mit der Schleppkarte für Rällsjön und Rogsjön. Bjursås-Leksands FVO']],
+  teile: [
+    ['Schleppen', 'Bjursås-Leksands FVO, 1. Januar 2027', [
+      'Es braucht die besondere Karte für Schleppen auf Rällsjön und Rogsjön. Es gibt sie nur auf iFiske.',
+      'Höchstens 6 Ruten pro Boot, auch mit mehreren Karten.']],
+    ['Immer dabei', 'Bjursås-Leksands FVO, 1. Januar 2027', [
+      'Die Angelkarte gibt es auf ifiske.se.',
+      'Die Regeln für Boote haben wir nicht geprüft.']]
+  ],
+  quellen: [
+    ['Regeln Rällsjön', 'Bjursås-Leksands FVO auf iFiske, 1. Januar 2027, Schwedisch', 'https://www.ifiske.se/sv/rule/1355']]
 }
 ];
